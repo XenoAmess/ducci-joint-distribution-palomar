@@ -1,88 +1,54 @@
-# Local algebra of two cyclic shifts
+# Recovering Smith exponents, integral invariant factors and Wendt matrices
 
-| Scope | Comparator target | Proof dependencies |
+| Scope | Comparator target | Main proof dependencies |
 | --- | --- | --- |
-| Coordinates and augmentation | DucciClaims.localShiftParameters | Ducci.LocalAlgebra.shift_parameters |
-| Coordinates and augmentation | DucciClaims.localAugC | Ducci.LocalAlgebra.aug_C |
-| Coordinates and augmentation | DucciClaims.localAugX | Ducci.LocalAlgebra.aug_x |
-| Coordinates and augmentation | DucciClaims.localAugY | Ducci.LocalAlgebra.aug_y |
-| Coordinates and augmentation | DucciClaims.localAugUnit | Ducci.LocalAlgebra.aug_unit |
-| Coordinates and augmentation | DucciClaims.localAugDecomposition | Ducci.LocalAlgebra.aug_decomposition |
-| Coordinates and augmentation | DucciClaims.localDecomposition | Ducci.LocalAlgebra.decomposition |
-| The residue field and the maximal ideal | DucciClaims.localResidueSurj | Ducci.LocalAlgebra.residue_surj |
-| The residue field and the maximal ideal | DucciClaims.localUnitIff | Ducci.LocalAlgebra.unit_iff |
-| The residue field and the maximal ideal | DucciClaims.localBlockLocal | Ducci.LocalAlgebra.block_local |
-| The residue field and the maximal ideal | DucciClaims.localResidueKernel | Ducci.LocalAlgebra.residue_kernel |
-| The residue field and the maximal ideal | DucciClaims.localMaximalIdeal | Ducci.LocalAlgebra.block_local, Ducci.LocalAlgebra.maximal_ideal |
-| Explicit p-adic convergence | DucciClaims.localCoordPower | Ducci.LocalAlgebra.coord_power |
-| Explicit p-adic convergence | DucciClaims.localPowBound | Ducci.LocalAlgebra.pow_bound |
-| Explicit p-adic convergence | DucciClaims.localTopologicalNilpotence | Ducci.LocalAlgebra.topological_nilpotence |
-| Explicit p-adic convergence | DucciClaims.localEvaluatePrefix | Ducci.LocalAlgebra.evaluate_prefix |
-| Change of coefficients | DucciClaims.localMapCycleMk | Ducci.LocalAlgebra.mapCycle_mk |
-| Change of coefficients | DucciClaims.localMapCycleShort | Ducci.LocalAlgebra.mapCycle_short |
-| Change of coefficients | DucciClaims.localMapCycleOnto | Ducci.LocalAlgebra.mapCycle_onto |
-| Division and passage to the inverse limit | DucciClaims.localSeriesExt | Ducci.LocalAlgebra.Levels.series_ext |
-| Division and passage to the inverse limit | DucciClaims.localSeriesComp | Ducci.LocalAlgebra.Levels.series_comp |
-| Division and passage to the inverse limit | DucciClaims.localSeriesComplete | Ducci.LocalAlgebra.Levels.series_complete |
-| Division and passage to the inverse limit | DucciClaims.localFiniteBasis | Ducci.LocalAlgebra.Levels.finite_basis |
-| Division and passage to the inverse limit | DucciClaims.localDivision | Ducci.LocalAlgebra.Levels.division |
-| Division and passage to the inverse limit | DucciClaims.localBasis | Ducci.LocalAlgebra.Levels.basis |
-| Division and passage to the inverse limit | DucciClaims.localCycleLevels | Ducci.LocalAlgebra.Levels.cycle |
-| The polynomial presentation | DucciClaims.localPairKer | Ducci.LocalAlgebra.pair_ker |
-| The polynomial presentation | DucciClaims.localShiftedMonic | Ducci.LocalAlgebra.shifted_monic |
-| The polynomial presentation | DucciClaims.localPolyLow | Ducci.LocalAlgebra.poly_low |
-| The polynomial presentation | DucciClaims.localPolyOnto | Ducci.LocalAlgebra.poly_onto |
-| The polynomial presentation | DucciClaims.localPolyKer | Ducci.LocalAlgebra.poly_ker |
-| The polynomial presentation | DucciClaims.localTwoPolyKernel | Ducci.LocalAlgebra.twoPoly_kernel |
-| The polynomial presentation | DucciClaims.localShiftedChar | Ducci.LocalAlgebra.shifted_char |
-| The polynomial presentation | DucciClaims.localPresentation | Ducci.LocalAlgebra.presentation |
-| The polynomial presentation | DucciClaims.localTruncated | Ducci.LocalAlgebra.truncated |
-| Full integral and reduced blocks | DucciClaims.localIntegralPresentation | Ducci.LocalAlgebra.integral_presentation |
-| Full integral and reduced blocks | DucciClaims.localFullLevels | Ducci.LocalAlgebra.fullLevels, Ducci.LocalAlgebra.Levels.cycle, Ducci.LocalAlgebra.levels |
-| Full integral and reduced blocks | DucciClaims.localReduction | Ducci.LocalAlgebra.reduction |
-| Full integral and reduced blocks | DucciClaims.localReductionModPrime | Ducci.LocalAlgebra.reduction_mod_prime |
-| Cramer pivot and the two invertible basis changes | DucciClaims.localMatrixUnit | Ducci.LocalAlgebra.matrix_unit |
-| Cramer pivot and the two invertible basis changes | DucciClaims.localCramerElimination | Ducci.LocalAlgebra.cramer_elimination |
-| Cramer pivot and the two invertible basis changes | DucciClaims.localSimpleElimination | Ducci.LocalAlgebra.simple_elimination |
-| Eliminating the time relation | DucciClaims.localLinearFactor | Ducci.LocalAlgebra.linear_factor |
-| Eliminating the time relation | DucciClaims.localBlockEvalUnit | Ducci.LocalAlgebra.blockEval_unit |
-| Eliminating the time relation | DucciClaims.localBlockEvalFactor | Ducci.LocalAlgebra.blockEval_factor |
-| Eliminating the time relation | DucciClaims.localModProjOnto | Ducci.LocalAlgebra.modProj_onto |
-| Eliminating the time relation | DucciClaims.localModProjKer | Ducci.LocalAlgebra.modProj_ker |
-| Eliminating the time relation | DucciClaims.localScalarQuotient | Ducci.LocalAlgebra.scalar_quotient, Ducci.LocalAlgebra.scalar_quotient_mk |
-| Matrix and scalar cokernels | DucciClaims.localDiagonalCokernel | Ducci.LocalAlgebra.diagonal_cokernel |
-| Matrix and scalar cokernels | DucciClaims.localEliminateTime | Ducci.LocalAlgebra.eliminate_time |
-| Matrix and scalar cokernels | DucciClaims.localMatrixUnitMap | Ducci.LocalAlgebra.matrix_unit_map |
-| The normalized block away from the zero locus | DucciClaims.localOutside | Ducci.LocalAlgebra.outside |
-| Unique characteristic-zero branch and complementary unit | DucciClaims.localBranch | Ducci.LocalAlgebra.branch |
-| Full local matrix reduction and exact cokernel at every pair of orders | DucciClaims.localMatrixBlock | Ducci.LocalAlgebra.matrix_block |
-| Integral lifts of separated roots of unity | DucciClaims.localIntegralRoots | Ducci.LocalAlgebra.integral_roots |
+| The unique coefficient-fixing substitution | DucciClaims.baseFrobenius | Ducci.BaseRecovery.frob_coeff, Ducci.BaseRecovery.frob_X |
+| Integral division and uniqueness | DucciClaims.baseDelta | Ducci.BaseRecovery.delta_eq, Ducci.BaseRecovery.delta_unique, Ducci.BaseRecovery.cancel_mul |
+| Precision after any number of iterations | DucciClaims.basePrecision | Ducci.BaseRecovery.precision |
+| All local tables exist with integral coordinates and all finite kernel sizes | DucciClaims.basePrimeProfile | Ducci.BaseRecovery.all_profiles |
+| The positive base list exists and is unique up to permutation | DucciClaims.baseListExists | basePrimeProfile, Ducci.Grid.nonunit_mass, Ducci.OddReturn.IsBase.perm |
+| Exact iteration supplies valid inputs at every precision | DucciClaims.baseInputExists | Ducci.BaseRecovery.digit_succ, Ducci.BaseRecovery.reduce_repr |
+| Precision independence for arbitrary choices of representatives | DucciClaims.baseInputIndependence | Ducci.BaseRecovery.finite_precision |
+| Every finite calculation counts the exponents above each threshold | DucciClaims.baseGcdDegrees | Ducci.BaseRecovery.finite_precision, Ducci.BaseRecovery.formula |
+| Multiplicities, stopping test and eventual termination at every adequate precision | DucciClaims.baseTermination | Ducci.BaseRecovery.recover, Ducci.BaseRecovery.finite_precision |
+| Sections exist and evaluation commutes with the unramified Frobenius | DucciClaims.baseEvaluation | Ducci.BaseRecovery.frob_eval, Ducci.BaseRecovery.loss_test, Ducci.BaseRecovery.sequence_test |
+| Cancellation in a translated tame power | DucciClaims.baseTranslation | Ducci.BaseRecovery.translated_dvd |
+| Successive gcds express the intersection of the residue zero sets | DucciClaims.baseRootTest | Ducci.BaseRecovery.chain_test, Ducci.BaseRecovery.chain_dvd |
+| Common roots have orders three and six | DucciClaims.baseCommonRoots | Ducci.BaseRecovery.common_root, Ducci.BaseRecovery.cubic_orders |
+| The monic gcd in characteristic zero | DucciClaims.baseFieldGcd | Ducci.BaseRecovery.common_monic, Ducci.BaseRecovery.common_degree, Ducci.BaseRecovery.field_gcd |
+| The integral gcd and both reduced polynomials | DucciClaims.baseIntegralGcd | Ducci.BaseRecovery.integer_gcd, Ducci.BaseRecovery.spatial_eq, Ducci.BaseRecovery.temporal_eq |
+| Exact sequence for cancelling a common monic factor | DucciClaims.baseExactSequence | Ducci.BaseRecovery.quotient_exact |
+| Cyclic words give the monic multiplication problem | DucciClaims.baseCyclic | Ducci.BaseRecovery.cyclic, Ducci.BaseRecovery.cyclic_step |
+| A unique power basis determines the reduced resultant | DucciClaims.basePowerCoordinates | Ducci.BaseRecovery.coordinates |
+| Rank and number of zero invariant factors | DucciClaims.baseRank | Ducci.BaseRecovery.diagonal_rank |
+| The absolute reduced resultant is the product of all nonzero entries | DucciClaims.baseResultantProduct | Ducci.BaseRecovery.resultant_product |
+| Exponent profile induced by every integral diagonal | DucciClaims.baseDiagonalProfile | Ducci.BaseRecovery.diagonal_profile |
+| Sorted finite exponents at each prime | DucciClaims.baseSorted | Ducci.BaseRecovery.sorted_exponents |
+| Reconstruction from the primes of the reduced resultant alone | DucciClaims.baseCandidatePrimes | baseResultantProduct, Ducci.BaseRecovery.diagonal_rank, Ducci.BaseRecovery.sorted_exponents, Ducci.BaseRecovery.coordinate_product |
+| Canonical integer reconstruction for all positive lengths and times | DucciClaims.baseIntegerRecovery | Ducci.BaseRecovery.integer_formula, basePowerCoordinates, basePrimeProfile |
+| Binomial formula for arbitrary integral iterates | DucciClaims.baseBinomial | Ducci.BaseRecovery.binomial |
+| All entries of the Wendt circulant | DucciClaims.baseWendt | Ducci.BaseRecovery.wendt_entry |
+| Smith coordinates for every square integral additive map | DucciClaims.baseSmithExistence | Ducci.IntegerSmith.integer_coordinates |
+| Existence of ordered integer coordinates for every return | DucciClaims.baseReturnSmith | Ducci.IntegerSmith.return_diagonal |
+| Complete singularity criterion for the integral return | DucciClaims.baseSingularity | Ducci.IntegerSmith.return_injective |
+| Unconditional integer Smith reconstruction and reduced resultant product | DucciClaims.baseReconstructed | Ducci.IntegerSmith.reconstructed |
+| The full Wendt action and singular orders | DucciClaims.baseWendtAction | Ducci.WendtCases.wendt_action, Ducci.WendtCases.singular, baseSingularity |
+| The correction polynomial has no exceptional rational points | DucciClaims.baseCorrectionEleven | Ducci.WendtCases.E_factor, Ducci.WendtCases.no_rational |
+| Degree twenty-nine gcd and the monic sextic factor | DucciClaims.baseWendtFactors | Ducci.WendtCases.sixth_degree, Ducci.WendtCases.sixth_orders, Ducci.WendtCases.gcd_degree |
+| Integral division by eleven and a coprime next digit | DucciClaims.baseWendtDigit | Ducci.WendtCases.numerator_eq, Ducci.WendtCases.quotient_mod, Ducci.WendtCases.digit_bezout |
+| The sharp bound at eleven and the first two levels | DucciClaims.baseWendtSharp | Ducci.WendtCases.sharp |
+| The singular Wendt matrix of order sixty with all multiplicities | DucciClaims.baseWendtSixty | Ducci.WendtCases.singular_sixty, Ducci.WendtCases.multiplicities |
 
-## Mathematical scope
+## Scope
 
-The main target localMatrixBlock starts from a normalized square matrix
-polynomial over the integral inverse-limit coefficient ring. Its determinant
-vanishes at the residue origin and its time derivative there is nonzero.
-It yields a common characteristic-zero root, a unit cofactor and two actual
-invertible changes of basis at every pair of cyclic orders. The cokernel
-has a surjection whose kernel is exactly the matrix image. The action of
-the original coefficient series agrees with its canonical projection into
-the quotient by the two displayed relations. The companion target
-localBranch proves uniqueness of the root near one and gives the unit factor.
-The nonvanishing case is covered by localOutside.
+The targets cover the polynomial gcd algorithm, termination and integral reconstruction in lines 1366–1410 of the manuscript, and the Wendt formula and order-sixty calculation in lines 1500–1518. The independent order-six example following those paragraphs lies outside this group.
 
-The local ring targets give the residue map, the unit test and the maximal
-ideal (p,x,y). The powers of x and y vanish to every requested precision
-with explicit exponent bounds. The polynomial presentation is given both
-by an evaluation map and its kernel and by an isomorphism. The family of
-all reductions is a complete inverse system, with the displayed projections.
-The first reduction is an explicit two-variable truncated polynomial ring.
-The tower is part of the mathematical input. The root lifting statement
-takes a separated family in the residue field and a tame order.
+The p-adic coefficient ring is represented by compatible residues. The targets `baseFrobenius` and `baseDelta` specify unique operators by their equations. The valuation tests include cancellation, the action of Frobenius on a lifted root, the one-step loss and its iterates, and preservation of zero. In `baseGcdDegrees` and `baseTermination` the prime is odd and the two positive base lengths are prime to it. The polynomial input can be any set of representatives consistent at the indicated precisions. Index i of the run is level i+1. The terminal degree is two for a spatial length divisible by three and time divisible by six, and zero otherwise.
+
+The target `basePrimeProfile` provides both integral coordinates and kernel counts at every precision for every prime. The target `baseSmithExistence` constructs integral Smith coordinates for every endomorphism of a finite-rank free abelian group in standard coordinates. The proof takes a smallest nonzero absolute entry among all changes of basis, establishes divisibility by Euclidean remainders, then eliminates and recurses on the remaining rank. The targets `baseReturnSmith` and `baseReconstructed` consequently require no supplied diagonal. The absolute resultant uses multiplication by the second reduced polynomial in the explicit power basis modulo the first. Given any Smith coordinates, `baseCandidatePrimes` needs profile information only at the prime divisors of that resultant. The zero count and injectivity test include every singular order.
+
+The Wendt targets include the entry formula, action, singularity when six divides the order, the sextic at eleven, its correction quotient and coprime next digit, the degree of the spatial and temporal gcd, and the sharp uniform bound. The order-sixty table includes all four multiplicities and its integral changes of coordinates. The bound counts only finite entries.
 
 ## Local verification
 
-The challenge imports only Mathlib modules. Solution imports LocalAlgebra.
-The receipt records the complete list of first-party dependencies, their
-source and object digests, the three local interface tests and the axiom
-audit. Official preflight and independent kernel checks remain separate.
+Challenge imports only Mathlib modules. Solution imports IntegerSmith and WendtCases, each built on BaseRecovery. Strict checks exact declaration types. Raw also checks shared definition bodies in the claims namespace. Compare checks normalized types and definition bodies. Audit lists all solution target axioms. The receipt identifies the reused modules and records direct imports, hashes, commands and logs. Official Palomar preflight is separate.

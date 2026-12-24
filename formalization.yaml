@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the two-variable local algebra, maximal ideal and matrix reduction in Section 2.
+    shifts to local symbols. This comparison covers the initial gcd algorithm, integer reconstruction and the Wendt example in Section 5.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers the two-variable local algebra, maximal ideal and matrix reduction in Section 2.
+    This comparison covers the initial gcd algorithm, integer reconstruction and the Wendt example in Section 5.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,223 +50,147 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Coordinates and augmentation"
-      lean: DucciClaims.localShiftParameters
+    - source: "The unique coefficient-fixing substitution"
+      lean: DucciClaims.baseFrobenius
       module: Solution
       status: proved
-    - source: "Coordinates and augmentation"
-      lean: DucciClaims.localAugC
+    - source: "Integral division and uniqueness"
+      lean: DucciClaims.baseDelta
       module: Solution
       status: proved
-    - source: "Coordinates and augmentation"
-      lean: DucciClaims.localAugX
+    - source: "Precision after any number of iterations"
+      lean: DucciClaims.basePrecision
       module: Solution
       status: proved
-    - source: "Coordinates and augmentation"
-      lean: DucciClaims.localAugY
+    - source: "All local tables exist with integral coordinates and all finite kernel sizes"
+      lean: DucciClaims.basePrimeProfile
       module: Solution
       status: proved
-    - source: "Coordinates and augmentation"
-      lean: DucciClaims.localAugUnit
+    - source: "The positive base list exists and is unique up to permutation"
+      lean: DucciClaims.baseListExists
       module: Solution
       status: proved
-    - source: "Coordinates and augmentation"
-      lean: DucciClaims.localAugDecomposition
+    - source: "Exact iteration supplies valid inputs at every precision"
+      lean: DucciClaims.baseInputExists
       module: Solution
       status: proved
-    - source: "Coordinates and augmentation"
-      lean: DucciClaims.localDecomposition
+    - source: "Precision independence for arbitrary choices of representatives"
+      lean: DucciClaims.baseInputIndependence
       module: Solution
       status: proved
-    - source: "The residue field and the maximal ideal"
-      lean: DucciClaims.localResidueSurj
+    - source: "Every finite calculation counts the exponents above each threshold"
+      lean: DucciClaims.baseGcdDegrees
       module: Solution
       status: proved
-    - source: "The residue field and the maximal ideal"
-      lean: DucciClaims.localUnitIff
+    - source: "Multiplicities, stopping test and eventual termination at every adequate precision"
+      lean: DucciClaims.baseTermination
       module: Solution
       status: proved
-    - source: "The residue field and the maximal ideal"
-      lean: DucciClaims.localBlockLocal
+    - source: "Sections exist and evaluation commutes with the unramified Frobenius"
+      lean: DucciClaims.baseEvaluation
       module: Solution
       status: proved
-    - source: "The residue field and the maximal ideal"
-      lean: DucciClaims.localResidueKernel
+    - source: "Cancellation in a translated tame power"
+      lean: DucciClaims.baseTranslation
       module: Solution
       status: proved
-    - source: "The residue field and the maximal ideal"
-      lean: DucciClaims.localMaximalIdeal
+    - source: "Successive gcds express the intersection of the residue zero sets"
+      lean: DucciClaims.baseRootTest
       module: Solution
       status: proved
-    - source: "Explicit p-adic convergence"
-      lean: DucciClaims.localCoordPower
+    - source: "Common roots have orders three and six"
+      lean: DucciClaims.baseCommonRoots
       module: Solution
       status: proved
-    - source: "Explicit p-adic convergence"
-      lean: DucciClaims.localPowBound
+    - source: "The monic gcd in characteristic zero"
+      lean: DucciClaims.baseFieldGcd
       module: Solution
       status: proved
-    - source: "Explicit p-adic convergence"
-      lean: DucciClaims.localTopologicalNilpotence
+    - source: "The integral gcd and both reduced polynomials"
+      lean: DucciClaims.baseIntegralGcd
       module: Solution
       status: proved
-    - source: "Explicit p-adic convergence"
-      lean: DucciClaims.localEvaluatePrefix
+    - source: "Exact sequence for cancelling a common monic factor"
+      lean: DucciClaims.baseExactSequence
       module: Solution
       status: proved
-    - source: "Change of coefficients"
-      lean: DucciClaims.localMapCycleMk
+    - source: "Cyclic words give the monic multiplication problem"
+      lean: DucciClaims.baseCyclic
       module: Solution
       status: proved
-    - source: "Change of coefficients"
-      lean: DucciClaims.localMapCycleShort
+    - source: "A unique power basis determines the reduced resultant"
+      lean: DucciClaims.basePowerCoordinates
       module: Solution
       status: proved
-    - source: "Change of coefficients"
-      lean: DucciClaims.localMapCycleOnto
+    - source: "Rank and number of zero invariant factors"
+      lean: DucciClaims.baseRank
       module: Solution
       status: proved
-    - source: "Division and passage to the inverse limit"
-      lean: DucciClaims.localSeriesExt
+    - source: "The absolute reduced resultant is the product of all nonzero entries"
+      lean: DucciClaims.baseResultantProduct
       module: Solution
       status: proved
-    - source: "Division and passage to the inverse limit"
-      lean: DucciClaims.localSeriesComp
+    - source: "Exponent profile induced by every integral diagonal"
+      lean: DucciClaims.baseDiagonalProfile
       module: Solution
       status: proved
-    - source: "Division and passage to the inverse limit"
-      lean: DucciClaims.localSeriesComplete
+    - source: "Sorted finite exponents at each prime"
+      lean: DucciClaims.baseSorted
       module: Solution
       status: proved
-    - source: "Division and passage to the inverse limit"
-      lean: DucciClaims.localFiniteBasis
+    - source: "Reconstruction from the primes of the reduced resultant alone"
+      lean: DucciClaims.baseCandidatePrimes
       module: Solution
       status: proved
-    - source: "Division and passage to the inverse limit"
-      lean: DucciClaims.localDivision
+    - source: "Canonical integer reconstruction for all positive lengths and times"
+      lean: DucciClaims.baseIntegerRecovery
       module: Solution
       status: proved
-    - source: "Division and passage to the inverse limit"
-      lean: DucciClaims.localBasis
+    - source: "Binomial formula for arbitrary integral iterates"
+      lean: DucciClaims.baseBinomial
       module: Solution
       status: proved
-    - source: "Division and passage to the inverse limit"
-      lean: DucciClaims.localCycleLevels
+    - source: "All entries of the Wendt circulant"
+      lean: DucciClaims.baseWendt
       module: Solution
       status: proved
-    - source: "The polynomial presentation"
-      lean: DucciClaims.localPairKer
+    - source: "Smith coordinates for every square integral additive map"
+      lean: DucciClaims.baseSmithExistence
       module: Solution
       status: proved
-    - source: "The polynomial presentation"
-      lean: DucciClaims.localShiftedMonic
+    - source: "Existence of ordered integer coordinates for every return"
+      lean: DucciClaims.baseReturnSmith
       module: Solution
       status: proved
-    - source: "The polynomial presentation"
-      lean: DucciClaims.localPolyLow
+    - source: "Complete singularity criterion for the integral return"
+      lean: DucciClaims.baseSingularity
       module: Solution
       status: proved
-    - source: "The polynomial presentation"
-      lean: DucciClaims.localPolyOnto
+    - source: "Unconditional integer Smith reconstruction and reduced resultant product"
+      lean: DucciClaims.baseReconstructed
       module: Solution
       status: proved
-    - source: "The polynomial presentation"
-      lean: DucciClaims.localPolyKer
+    - source: "The full Wendt action and singular orders"
+      lean: DucciClaims.baseWendtAction
       module: Solution
       status: proved
-    - source: "The polynomial presentation"
-      lean: DucciClaims.localTwoPolyKernel
+    - source: "The correction polynomial has no exceptional rational points"
+      lean: DucciClaims.baseCorrectionEleven
       module: Solution
       status: proved
-    - source: "The polynomial presentation"
-      lean: DucciClaims.localShiftedChar
+    - source: "Degree twenty-nine gcd and the monic sextic factor"
+      lean: DucciClaims.baseWendtFactors
       module: Solution
       status: proved
-    - source: "The polynomial presentation"
-      lean: DucciClaims.localPresentation
+    - source: "Integral division by eleven and a coprime next digit"
+      lean: DucciClaims.baseWendtDigit
       module: Solution
       status: proved
-    - source: "The polynomial presentation"
-      lean: DucciClaims.localTruncated
+    - source: "The sharp bound at eleven and the first two levels"
+      lean: DucciClaims.baseWendtSharp
       module: Solution
       status: proved
-    - source: "Full integral and reduced blocks"
-      lean: DucciClaims.localIntegralPresentation
-      module: Solution
-      status: proved
-    - source: "Full integral and reduced blocks"
-      lean: DucciClaims.localFullLevels
-      module: Solution
-      status: proved
-    - source: "Full integral and reduced blocks"
-      lean: DucciClaims.localReduction
-      module: Solution
-      status: proved
-    - source: "Full integral and reduced blocks"
-      lean: DucciClaims.localReductionModPrime
-      module: Solution
-      status: proved
-    - source: "Cramer pivot and the two invertible basis changes"
-      lean: DucciClaims.localMatrixUnit
-      module: Solution
-      status: proved
-    - source: "Cramer pivot and the two invertible basis changes"
-      lean: DucciClaims.localCramerElimination
-      module: Solution
-      status: proved
-    - source: "Cramer pivot and the two invertible basis changes"
-      lean: DucciClaims.localSimpleElimination
-      module: Solution
-      status: proved
-    - source: "Eliminating the time relation"
-      lean: DucciClaims.localLinearFactor
-      module: Solution
-      status: proved
-    - source: "Eliminating the time relation"
-      lean: DucciClaims.localBlockEvalUnit
-      module: Solution
-      status: proved
-    - source: "Eliminating the time relation"
-      lean: DucciClaims.localBlockEvalFactor
-      module: Solution
-      status: proved
-    - source: "Eliminating the time relation"
-      lean: DucciClaims.localModProjOnto
-      module: Solution
-      status: proved
-    - source: "Eliminating the time relation"
-      lean: DucciClaims.localModProjKer
-      module: Solution
-      status: proved
-    - source: "Eliminating the time relation"
-      lean: DucciClaims.localScalarQuotient
-      module: Solution
-      status: proved
-    - source: "Matrix and scalar cokernels"
-      lean: DucciClaims.localDiagonalCokernel
-      module: Solution
-      status: proved
-    - source: "Matrix and scalar cokernels"
-      lean: DucciClaims.localEliminateTime
-      module: Solution
-      status: proved
-    - source: "Matrix and scalar cokernels"
-      lean: DucciClaims.localMatrixUnitMap
-      module: Solution
-      status: proved
-    - source: "The normalized block away from the zero locus"
-      lean: DucciClaims.localOutside
-      module: Solution
-      status: proved
-    - source: "Unique characteristic-zero branch and complementary unit"
-      lean: DucciClaims.localBranch
-      module: Solution
-      status: proved
-    - source: "Full local matrix reduction and exact cokernel at every pair of orders"
-      lean: DucciClaims.localMatrixBlock
-      module: Solution
-      status: proved
-    - source: "Integral lifts of separated roots of unity"
-      lean: DucciClaims.localIntegralRoots
+    - source: "The singular Wendt matrix of order sixty with all multiplicities"
+      lean: DucciClaims.baseWendtSixty
       module: Solution
       status: proved

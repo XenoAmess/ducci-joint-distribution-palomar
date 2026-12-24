@@ -7,25 +7,42 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.Ideal.Quotient.Basic
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
 
 /-!
-# Local algebra of two cyclic shifts
+# Recovering Smith exponents from polynomial gcds
 
-Fix a prime p and compatible coefficient rings with a field at level one.
-Work over their inverse limit. In a block with shift orders p^s and p^r,
-the coordinates are the shifts minus one. The goals establish the local
-ring structure, power bounds, polynomial and power series presentations,
-and elimination for a normalized matrix polynomial. The presentation of
-the cokernel specifies an additive surjection, its kernel, and the action
-of the coefficient series. The simple derivative test applies also to a
-one by one matrix. The determinant need not have a nonrational tangent.
+The words are labelled and cyclic. The symbol of the integral return is
+(1+X)^d - 1 modulo X^n - 1. A finite exponent is encoded by some k,
+and an infinite exponent by none. In the polynomial run, index i
+corresponds to the gcd at level i+1. The input polynomials may be
+arbitrary representatives at the indicated finite precisions.
+
+The reduced resultant is the determinant of multiplication by the
+second reduced polynomial on the quotient by the first, in the power
+basis. Integer diagonal entries are nonnegative and the nonzero entries
+are arranged in divisibility order.
 -/
 @[expose] public section
+
 namespace Ducci
-open Function PowerSeries
+open Function
+
+/-- A word of length n modulo m, with sites labelled cyclically. -/
+abbrev Word (m n : ℕ) := ZMod n → ZMod m
+/-- Simultaneous addition of each letter and its right neighbour. -/
+def step {m n : ℕ} (x : Word m n) : Word m n := fun j => x j + x (j+1)
+/-- Number of fixed points of the d-th iterate. -/
+noncomputable def fixedCount (m n d : ℕ) := Nat.card {x : Word m n // IsPeriodicPt step d x}
+/-- Sum of exponents cut off at a, with none representing infinity. -/
+def truncMass (a : ℕ) (es : List (Option ℕ)) := (es.map fun e => min a (e.getD a)).sum
 /-- Reduction by one digit in the scalar ring. -/
 noncomputable def primeDrop (p a : ℕ) : ZMod (p^(a+1)) →+* ZMod (p^a) :=
   ZMod.castHom (show p^a ∣ p^(a+1) from pow_dvd_pow p (Nat.le_succ a)) _
+/-- Rank and kernel sizes prescribed by an exponent list at every precision. -/
+def KernelProfile (p d w : ℕ) (N : ℕ → ℕ) (xs : List (Option ℕ)) : Prop :=
+  xs.length = w ∧ ∀ a, N a = p^(d*truncMass a xs)
+
 section
 open PowerSeries
 variable {R : ℕ → Type*} [∀ a, CommRing (R a)] {p d : ℕ}
@@ -34,8 +51,8 @@ variable {π : ∀ a, R (a+1) →+* R a}
 def DigitCoordinates (p d : ℕ) (π : ∀ a, R (a+1) →+* R a)
     (e : ∀ a, R a ≃+ (Fin d → ZMod (p^a))) : Prop :=
   ∀ a x j, e a (π a x) j = primeDrop p a (e (a+1) x j)
-end
 
+end
 namespace Grid
 noncomputable section
 /-- Finite residue extension with compatible lifts at every precision. -/
@@ -49,6 +66,69 @@ structure Tower (p : ℕ) where
   co : DigitCoordinates p f π e
   field : IsField (R 1)
 attribute [instance] Tower.ring
+/-- The inverse limit of the prime power residue rings. -/
+def integralSubring (p : ℕ) : Subring (∀ a, ZMod (p^a)) where
+  carrier := {x | ∀ a, primeDrop p a (x (a+1)) = x a}
+  zero_mem' _ := map_zero _
+  one_mem' _ := map_one _
+  add_mem' {x y} hx hy a := by
+    change primeDrop p a (x (a+1) + y (a+1)) = x a + y a
+    rw [map_add,hx a,hy a]
+  neg_mem' {x} hx a := by
+    change primeDrop p a (-x (a+1)) = -x a
+    rw [map_neg,hx a]
+  mul_mem' {x y} hx hy a := by
+    change primeDrop p a (x (a+1) * y (a+1)) = x a * y a
+    rw [map_mul,hx a,hy a]
+/-- Ring of p-adic integers represented by compatible residues. -/
+abbrev Integral (p : ℕ) := ↥(integralSubring p)
+/-- A zero entry is encoded by `none`, including over the inverse limit. -/
+def limitEntry.{u_3} (R : Type u_3) [CommRing R] (p : ℕ) (e : Option ℕ) : R :=
+  match e with
+  | none => 0
+  | some k => p^k
+end
+end Grid
+theorem prime_one_field {p : ℕ} (hp : p.Prime) (x : ZMod (p^1)) (hx : x ≠ 0) :
+    IsUnit x := by
+  have : NeZero p := ⟨hp.ne_zero⟩
+  have unit (i : ℕ) (hi : (i : ZMod (p^1)) ≠ 0) : IsUnit (i : ZMod (p^1)) := by
+    rw [ZMod.isUnit_iff_coprime,pow_one,Nat.coprime_comm,hp.coprime_iff_not_dvd]
+    rw [Ne,ZMod.natCast_eq_zero_iff,pow_one] at hi
+    exact hi
+  simpa only [ZMod.natCast_zmod_val] using unit x.val (by rwa [ZMod.natCast_zmod_val])
+
+namespace Grid.Tower
+variable {p : ℕ}
+theorem scalar_unit (hp : p.Prime) (x : ZMod p) (hx : x ≠ 0) : IsUnit x := by
+  have h := prime_one_field hp
+  rw [pow_one] at h
+  exact h x hx
+
+end Grid.Tower
+namespace OddReturn
+noncomputable section
+open Grid Polynomial
+
+abbrev Exponents := List (Option ℕ)
+section Counting
+variable {p b t : ℕ}
+
+abbrev primeField (hp : p.Prime) : Field (ZMod p) :=
+  let _ : Nontrivial (ZMod p) := ZMod.nontrivial_iff.mpr hp.ne_one
+  Field.ofIsUnitOrEqZero (fun x => or_iff_not_imp_right.mpr (Tower.scalar_unit hp x))
+
+
+end Counting
+/-- The positive entries of a base Smith list, retaining infinities. -/
+def IsBase (p b t : ℕ) (C : Exponents) : Prop :=
+  some 0 ∉ C ∧ ∀ a, fixedCount (p^a) b t = p^truncMass a C
+end
+end OddReturn
+
+namespace Grid
+noncomputable section
+
 namespace Tower
 variable {p : ℕ} (T : Tower p)
 
@@ -68,6 +148,7 @@ def limitSubring : Subring (∀ a, T.R a) where
     rw [map_mul,hx a,hy a]
 
 abbrev Limit := ↥T.limitSubring
+
 def proj (a : ℕ) : T.Limit →+* T.R a where
   toFun x := x.1 a
   map_add' _ _ := rfl
@@ -80,458 +161,369 @@ end Tower
 end
 end Grid
 
-section
-variable {R : Type*} [CommRing R]
-/-- Quotient by the principal ideal generated by h. -/
-abbrev SeriesBlock (h : PowerSeries R) := PowerSeries R ⧸ Ideal.span {h}
-/-- Canonical projection to the power series quotient. -/
-noncomputable def blockMap (h : PowerSeries R) : PowerSeries R →+* SeriesBlock h :=
-  Ideal.Quotient.mk (Ideal.span {h})
-/-- Image of coefficients as constant series modulo h. -/
-noncomputable def constantIn (h : PowerSeries R) : R →+* SeriesBlock h :=
-  (blockMap h).comp PowerSeries.C
-end
-/-- Order q relation in the local coordinate X. -/
-noncomputable def cycleRel.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) : PowerSeries R := (1+X)^q-1
-/-- The cyclic shift represented by 1+X in the quotient. -/
-noncomputable def cycleRoot.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) :=
-  blockMap (cycleRel R q) (1+X)
-/-- The coefficient ring with one local shift adjoined. -/
-abbrev CyclicBlock.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) := SeriesBlock (cycleRel R q)
-/-- First impose the spatial relation on coefficients of the time polynomial. -/
-noncomputable def spatialEval.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) :
-    Polynomial (PowerSeries R) →+* Polynomial (CyclicBlock R q) :=
-  Polynomial.mapRingHom (blockMap (cycleRel R q))
-/-- Evaluate the time polynomial at the second shift. -/
-noncomputable def timeEval.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) :
-    Polynomial R →+* SeriesBlock (cycleRel R q) :=
-  Polynomial.eval₂RingHom (constantIn (cycleRel R q)) (cycleRoot R q)
-
-section
-variable {R : Type*} [CommRing R]
-noncomputable def highPart (w : ℕ) (z : PowerSeries R) : PowerSeries R :=
-  PowerSeries.mk fun i => coeff (i+w) z
-noncomputable def shortSeries (w : ℕ) : (Fin w → R) →ₗ[R] PowerSeries R where
-  toFun x := PowerSeries.mk fun j => if hj : j < w then x ⟨j,hj⟩ else 0
-  map_add' x y := by
-    apply PowerSeries.ext
-    intro i
-    rw [map_add,coeff_mk,coeff_mk,coeff_mk]
-    split <;> simp
-  map_smul' r x := by
-    apply PowerSeries.ext
-    intro i
-    simp only [RingHom.id_apply,coeff_smul,coeff_mk]
-    split <;> simp
-noncomputable def shortMap (w : ℕ) (h : PowerSeries R) :
-    (Fin w → R) →ₗ[R] SeriesBlock h :=
-  (Ideal.Quotient.mkₐ R (Ideal.span {h})).toLinearMap.comp (shortSeries w)
-noncomputable def cycleAug (R : Type*) [CommRing R] (q : ℕ) :
-    SeriesBlock (cycleRel R q) →+* R :=
-  Ideal.Quotient.lift _ constantCoeff (by
-    intro f hf
-    obtain ⟨h,rfl⟩ := Ideal.mem_span_singleton.mp hf
-    simp [cycleRel])
-end
-
-namespace Grid
+namespace UniformReturn
 noncomputable section
-structure Roots (R : Type*) [CommRing R] (b : ℕ) where
-  val : Fin b → R
-  pow_eq_one : ∀ i, val i ^ b = 1
-  separated : ∀ i j, i ≠ j → IsUnit (val i - val j)
+open Grid Polynomial
+variable {p : ℕ}
+local instance residueField (T : Tower p) : Field (T.R 1) := T.field.toField
+structure SectionLift (T : Tower p) where
+  val : T.R 1 → T.Limit
+  section_eq : ∀ x, T.red (val x) = x
+  zero : val 0 = 0
+  torsion : ∀ x, x ≠ 0 → val x ^ (p^T.f - 1) = 1
+open OddReturn
 
-variable {R : Type*} [CommRing R] {b q : ℕ}
-abbrev Block (R : Type*) [CommRing R] (q l : ℕ) := CyclicBlock (CyclicBlock R q) l
-abbrev Symbol2 (R : Type*) [CommRing R] := Polynomial (Polynomial R)
-def intoX (R : Type*) [CommRing R] (q : ℕ) : R →+* CyclicBlock R q :=
-  constantIn (cycleRel R q)
+def finiteAbove (k : ℕ) (xs : Exponents) : ℕ :=
+  ((xs : Multiset (Option ℕ)).filter fun x => k ≤ x.getD 0).card
+def Profile (p n d : ℕ) (xs : Exponents) :=
+  KernelProfile p 1 n (fun a => fixedCount (p^a) n d) xs
 
-def intoY (R : Type*) [CommRing R] (q l : ℕ) : CyclicBlock R q →+* Block R q l :=
-  constantIn (cycleRel (CyclicBlock R q) l)
-def localX (q l : ℕ) (x : R) : Block R q l :=
-  intoY R q l (intoX R q x * cycleRoot R q)
-
-def localY (q l : ℕ) (y : R) : Block R q l :=
-  intoY R q l (intoX R q y) * cycleRoot (CyclicBlock R q) l
-
-def localC (R : Type*) [CommRing R] (q l : ℕ) : R →+* Block R q l :=
-  (intoY R q l).comp (intoX R q)
-namespace MonicExtension
-open Polynomial
-variable {R : Type} [CommRing R] {n : ℕ}
-def low (x : Fin n → R) : Polynomial R := ∑ i, Polynomial.C (x i) * Polynomial.X ^ i.val
-end MonicExtension
 end
-end Grid
+end UniformReturn
 
-namespace CyclotomicDepth
+namespace BaseRecovery
 noncomputable section
-def specialize {A B : Type} [CommRing A] [CommRing B] (f : A →+* B)
-    {h : PowerSeries A} {g : PowerSeries B} (eq : PowerSeries.map f h = g) :
-    SeriesBlock h →+* SeriesBlock g :=
-  Ideal.Quotient.lift (Ideal.span {h}) ((blockMap g).comp (PowerSeries.map f))
-    (by
-      intro z hz
-      obtain ⟨v,hv⟩ := Ideal.mem_span_singleton.mp hz
-      apply (Ideal.Quotient.eq_zero_iff_dvd _ _).mpr
-      exact ⟨PowerSeries.map f v,by rw [hv,map_mul,eq]⟩)
+open Grid Polynomial UniformReturn
+variable {p b t : ℕ}
+def spatial (R : Type) [CommRing R] (b : ℕ) : R[X] := X^b - 1
+def temporal (R : Type) [CommRing R] (t : ℕ) : R[X] := (1+X)^t - 1
+def above (j : ℕ) (C : OddReturn.Exponents) :=
+  ((C : Multiset (Option ℕ)).filter (fun e => j ≤ e.getD j)).card
+def singular (n d : ℕ) : Prop := 3 ∣ n ∧ 6 ∣ d
+instance singularDecidable (n d : ℕ) : Decidable (singular n d) := by unfold singular; infer_instance
+
+def common (R : Type) [CommRing R] (n d : ℕ) : R[X] :=
+  if singular n d then X^2+X+1 else 1
+abbrev Both (F G : ℤ[X]) := ℤ[X] ⧸ Ideal.span {F,G}
+abbrev Single (F : ℤ[X]) := ℤ[X] ⧸ Ideal.span {F}
+abbrev mkBoth (F G : ℤ[X]) : ℤ[X] →+* Both F G := Ideal.Quotient.mk _
+
+variable {n d : ℕ}
+def integerStep (x : ZMod n → ℤ) := fun j => x j + x (j+1)
+
+def Diagonal (n d : ℕ) (xs : List ℕ) : Prop :=
+  xs.length = n ∧
+    ∃ u v : (ZMod n → ℤ) ≃+ (Fin xs.length → ℤ),
+      ∀ x i, v (integerStep^[d] x - x) i = (xs.get i:ℤ) * u x i
+def exponent (p m : ℕ) := if m=0 then (none : Option ℕ) else some (m.factorization p)
+def sortedFinite (xs : List (Option ℕ)) : List ℕ :=
+  (xs.filterMap id).mergeSort fun a b => decide (a ≤ b)
+
+def rebuild (R k z : ℕ) (E : ℕ → List (Option ℕ)) : List ℕ :=
+  (List.ofFn fun i : Fin k =>
+    ∏ p ∈ R.primeFactors, p ^ ((sortedFinite (E p))[i.val]?.getD 0)) ++ List.replicate z 0
+def indexDistance (i j : ℕ) := i-j+(j-i)
+abbrev VectorZ (k : ℕ) := Fin k → ℤ
+abbrev mkSingle (F : ℤ[X]) : ℤ[X] →+* Single F := Ideal.Quotient.mk _
+def multiply (F G : ℤ[X]) : Single F →+ Single F :=
+  AddMonoidHom.mk' (fun x => mkSingle F G * x) (fun _ _ => mul_add _ _ _)
+def reducedF (n d : ℕ) := spatial ℤ n /ₘ common ℤ n d
+def reducedG (n d : ℕ) := temporal ℤ d /ₘ common ℤ n d
+
 end
-end CyclotomicDepth
+end BaseRecovery
 end Ducci
-
-namespace Ducci.LocalAlgebra
-noncomputable section
-open PowerSeries Function Grid
-
-variable {p : ℕ} {A B : Type} [CommRing A] [CommRing B]
-
-/-! The coordinates of the two formal series quotients are the shifts minus one. -/
-def coord (A : Type) [CommRing A] (q : ℕ) : CyclicBlock A q := blockMap (cycleRel A q) X
-def x (A : Type) [CommRing A] (q l : ℕ) := intoY A q l (coord A q)
-def y (A : Type) [CommRing A] (q l : ℕ) := coord (CyclicBlock A q) l
-def aug (A : Type) [CommRing A] (q l : ℕ) : Block A q l →+* A :=
-  (cycleAug A q).comp (cycleAug (CyclicBlock A q) l)
-/-! Taking a cyclic block commutes with the inverse limit of all reductions.
-This permits division a second time over the first cyclic block. -/
-structure Levels (p : ℕ) (A : Type) [CommRing A] where
-  R : ℕ → Type
-  [ring : ∀ a, CommRing (R a)]
-  down : ∀ a, R (a+1) →+* R a
-  proj : ∀ a, A →+* R a
-  nil : ∀ a, (p:R a)^a = 0
-  comp : ∀ a z, down a (proj (a+1) z) = proj a z
-  sep : ∀ z w, (∀ a, proj a z = proj a w) → z = w
-  complete : ∀ z : ∀ a, R a, (∀ a, down a (z (a+1)) = z a) → ∃ w, ∀ a, proj a w = z a
-  onto : ∀ a, Surjective (proj a)
-  ker : ∀ a z, proj a z = 0 ↔ (p:A)^a ∣ z
-
-attribute [instance] Levels.ring
-def mapCycle (f : A →+* B) (q : ℕ) : CyclicBlock A q →+* CyclicBlock B q :=
-  CyclotomicDepth.specialize f (by simp [cycleRel])
-section
-open Polynomial
-local notation "Z" => Polynomial.X
-
-def shifted (A : Type) [CommRing A] (q : ℕ) : Polynomial A := (1+Z)^q-1
-def poly (A : Type) [CommRing A] (q : ℕ) : Polynomial A →+* CyclicBlock A q :=
-  Polynomial.eval₂RingHom (intoX A q) (coord A q)
-def twoPoly (A : Type) [CommRing A] (q l : ℕ) : Symbol2 A →+* Block A q l :=
-  (poly (CyclicBlock A q) l).comp (Polynomial.mapRingHom (poly A q))
-end
-abbrev ModBy (A : Type) [CommRing A] (c : A) := A ⧸ Ideal.span {c}
-section
-open Matrix
-variable {I : Type*} [Fintype I] [DecidableEq I]
-def diag (i : I) (z : A) : Matrix I I A :=
-  Matrix.diagonal (fun j => if j = i then z else 1)
-end
-def blockEval (A : Type) [CommRing A] (q l : ℕ) :
-    Polynomial (PowerSeries A) →+* Block A q l :=
-  (timeEval (CyclicBlock A q) l).comp (spatialEval A q)
-abbrev TwoRelations (q l : ℕ) (U : PowerSeries A) :=
-  PowerSeries A ⧸ Ideal.span {cycleRel A q,U^l-1}
-
-def modProj (a : A) : A →+* ModBy A a := Ideal.Quotient.mk _
-def twoProj (q l : ℕ) (U : PowerSeries A) : PowerSeries A →+* TwoRelations q l U :=
-  Ideal.Quotient.mk _
-section
-open Matrix
-variable {I : Type*} [Fintype I] [DecidableEq I]
-
-/-- A presentation of the cokernel by a surjective additive map with
-the given kernel and scalar action. -/
-def Presents (M : Matrix I I A) (φ : A →+* B) : Prop :=
-  ∃ f : (I → A) →+ B, Surjective f ∧
-    (∀ v, f v = 0 ↔ ∃ w, M *ᵥ w = v) ∧ ∀ a v, f (a • v) = φ a * f v
-end
-section
-open Matrix
-variable {I : Type*} [Fintype I] [DecidableEq I]
-
-/-- The scalar action of A[[X]] on this presentation is the canonical one. -/
-def BlockCokernel (M : Matrix I I (Polynomial (PowerSeries A)))
-    (q l : ℕ) (U : PowerSeries A) : Prop :=
-  ∃ φ : Block A q l →+* TwoRelations q l U,
-    (∀ z, φ (intoY A q l (blockMap (cycleRel A q) z)) = twoProj q l U z) ∧
-    Presents ((blockEval A q l).mapMatrix M) φ
-end
-end
-end Ducci.LocalAlgebra
 
 namespace DucciClaims
 noncomputable section
-open Ducci Ducci.Grid Ducci.LocalAlgebra PowerSeries Function
-variable {p : ℕ} {A B : Type} [CommRing A] [CommRing B]
-
-theorem localShiftParameters (q l : ℕ) (z w : A) :
-    localX q l z = localC A q l z * (1+x A q l) ∧
-    localY q l w = localC A q l w * (1+y A q l) := by sorry
-
-theorem localAugC (q l : ℕ) (c : A) : aug A q l (localC A q l c) = c := by sorry
-
-theorem localAugX (q l : ℕ) : aug A q l (x A q l) = 0 := by sorry
-
-theorem localAugY (q l : ℕ) : aug A q l (y A q l) = 0 := by sorry
-
-theorem localAugUnit (q l : ℕ) (z : Block A q l) : IsUnit z ↔ IsUnit (aug A q l z) := by sorry
-
-theorem localAugDecomposition (q : ℕ) (z : CyclicBlock A q) :
-    ∃ v, z = intoX A q (cycleAug A q z) + coord A q * v := by sorry
-
-theorem localDecomposition (q l : ℕ) (z : Block A q l) :
-    ∃ u v, z = localC A q l (aug A q l z) + (u*x A q l + v*y A q l) := by sorry
-
-section
-variable (T : Tower p) (hp : p.Prime)
-
-include hp in
-theorem localResidueSurj (q l : ℕ) : Surjective (T.red.comp (aug T.Limit q l)) := by sorry
-
-include hp in
-theorem localUnitIff (q l : ℕ) (z : Block T.Limit q l) :
-    IsUnit z ↔ T.red.comp (aug T.Limit q l) z ≠ 0 := by sorry
-
-include hp in
-theorem localBlockLocal (q l : ℕ) : IsLocalRing (Block T.Limit q l) := by sorry
-
-include hp in
-theorem localResidueKernel (q l : ℕ) :
-    (T.red.comp (aug T.Limit q l)).ker =
-      Ideal.span {(p:Block T.Limit q l),x T.Limit q l,y T.Limit q l} := by sorry
-
-include hp in
-theorem localMaximalIdeal (q l : ℕ) :
-    ∃ h : IsLocalRing (Block T.Limit q l),
-      letI := h
-      IsLocalRing.maximalIdeal (Block T.Limit q l) =
-        Ideal.span {(p:Block T.Limit q l),x T.Limit q l,y T.Limit q l} := by sorry
-
-end
-
-theorem localCoordPower (hp : p.Prime) (s : ℕ) :
-    (p:CyclicBlock A (p^s)) ∣ coord A (p^s) ^ (p^s) := by sorry
-
-theorem localPowBound {b c : A} {i : ℕ} (h : b ∣ c^i) (a n : ℕ) (hn : i*a ≤ n) :
-    b^a ∣ c^n := by sorry
-
-theorem localTopologicalNilpotence (hp : p.Prime) (s r a : ℕ) :
-    (∀ n, p^s*a ≤ n → (p:Block A (p^s) (p^r))^a ∣ x A (p^s) (p^r)^n) ∧
-    (∀ n, p^r*a ≤ n → (p:Block A (p^s) (p^r))^a ∣ y A (p^s) (p^r)^n) := by sorry
-
-theorem localEvaluatePrefix (hp : p.Prime) (s a : ℕ) (f : PowerSeries A) :
-    (p:CyclicBlock A (p^s))^a ∣ blockMap (cycleRel A (p^s)) f -
-      ∑ j : Fin (p^s*a), intoX A (p^s) (coeff j.val f) * coord A (p^s)^j.val := by sorry
-
-theorem localMapCycleMk (f : A →+* B) (q : ℕ) (z : PowerSeries A) :
-    mapCycle f q (blockMap (cycleRel A q) z) =
-      blockMap (cycleRel B q) (PowerSeries.map f z) := by sorry
-
-theorem localMapCycleShort (f : A →+* B) (q : ℕ) (v : Fin q → A) :
-    mapCycle f q (shortMap q (cycleRel A q) v) =
-      shortMap q (cycleRel B q) (fun j => f (v j)) := by sorry
-
-theorem localMapCycleOnto {f : A →+* B} (h : Surjective f) (q : ℕ) :
-    Surjective (mapCycle f q) := by sorry
-
-section
-variable (L : Levels p A) (hp : p.Prime) (s : ℕ)
-
-theorem localSeriesExt (u v : PowerSeries A)
-    (h : ∀ a, PowerSeries.map (L.proj a) u = PowerSeries.map (L.proj a) v) : u = v := by sorry
-
-theorem localSeriesComp (z : PowerSeries A) (a : ℕ) :
-    PowerSeries.map (L.down a) (PowerSeries.map (L.proj (a+1)) z) =
-      PowerSeries.map (L.proj a) z := by sorry
-
-theorem localSeriesComplete (z : ∀ a, PowerSeries (L.R a))
-    (co : ∀ a, PowerSeries.map (L.down a) (z (a+1)) = z a) :
-    ∃ w, ∀ a, PowerSeries.map (L.proj a) w = z a := by sorry
-
-include hp in
-theorem localFiniteBasis (a : ℕ) :
-    Bijective (shortMap (p^s) (cycleRel (L.R a) (p^s))) := by sorry
-
-include L hp in
-theorem localDivision (z : PowerSeries A) :
-    ∃ v, highPart (p^s) (cycleRel A (p^s)*v) = highPart (p^s) z := by sorry
-
-include L hp in
-theorem localBasis : Bijective (shortMap (p^s) (cycleRel A (p^s))) := by sorry
-
-include L hp in
-theorem localCycleLevels :
-    ∃ V : Levels p (CyclicBlock A (p^s)),
-      ∀ a, ∃ e : V.R a ≃+* CyclicBlock (L.R a) (p^s),
-        ∀ z, e (V.proj a z) = mapCycle (L.proj a) (p^s) z := by sorry
-
-end
-
-theorem localPairKer {D : Type} [CommRing D] (f : A →+* B) (g : B →+* D)
-    (u v : A) (sur : Surjective f) (hf : ∀ z, f z = 0 ↔ u ∣ z)
-    (hg : ∀ z, g z = 0 ↔ f v ∣ z) (z : A) :
-    g (f z) = 0 ↔ z ∈ Ideal.span {u,v} := by sorry
-
-section
-open Polynomial
-local notation "Z" => Polynomial.X
-
-theorem localShiftedMonic [Nontrivial A] {q : ℕ} (hq : q ≠ 0) :
-    (shifted A q).Monic ∧ (shifted A q).degree = q := by sorry
-
-theorem localPolyLow {q : ℕ} (v : Fin q → A) :
-    poly A q (MonicExtension.low v) = shortMap q (cycleRel A q) v := by sorry
-
-theorem localPolyOnto {q : ℕ} (basis : Bijective (shortMap q (cycleRel A q))) :
-    Surjective (poly A q) := by sorry
-
-theorem localPolyKer [Nontrivial A] {q : ℕ} (hq : q ≠ 0)
-    (basis : Bijective (shortMap q (cycleRel A q))) (P : Polynomial A) :
-    poly A q P = 0 ↔ shifted A q ∣ P := by sorry
-
-theorem localTwoPolyKernel [Nontrivial A] {q l : ℕ} (hq : q ≠ 0) (hl : l ≠ 0)
-    (b : Bijective (shortMap q (cycleRel A q)))
-    (c : Bijective (shortMap l (cycleRel (CyclicBlock A q) l))) :
-    Surjective (twoPoly A q l) ∧ ∀ P, twoPoly A q l P = 0 ↔
-      P ∈ Ideal.span {Polynomial.C (shifted A q),shifted (Polynomial A) l} := by sorry
-
-theorem localShiftedChar (hp : p.Prime) (hz : (p:A) = 0) (s : ℕ) :
-    shifted A (p^s) = Z^(p^s) := by sorry
-
-theorem localPresentation [Nontrivial A] {q l : ℕ} (hq : q ≠ 0) (hl : l ≠ 0)
-    (b : Bijective (shortMap q (cycleRel A q)))
-    (c : Bijective (shortMap l (cycleRel (CyclicBlock A q) l))) :
-    Nonempty ((Symbol2 A ⧸ Ideal.span {Polynomial.C (shifted A q),shifted (Polynomial A) l}) ≃+*
-      Block A q l) := by sorry
-
-theorem localTruncated (hp : p.Prime) [Nontrivial A] (hz : (p:A) = 0) (s r : ℕ) :
-    Nonempty ((Symbol2 A ⧸ Ideal.span {Polynomial.C ((Z : Polynomial A)^(p^s)),Z^(p^r)}) ≃+*
-      Block A (p^s) (p^r)) := by sorry
-
-end
-
-section
-variable (T : Tower p) (hp : p.Prime) (s r : ℕ)
-
-include hp in
-theorem localIntegralPresentation :
-    Nonempty ((Symbol2 T.Limit ⧸ Ideal.span {Polynomial.C (shifted T.Limit (p^s)),
-      shifted (Polynomial T.Limit) (p^r)}) ≃+* Block T.Limit (p^s) (p^r)) := by sorry
-
-include hp in
-theorem localFullLevels :
-    ∃ V : Levels p (Block T.Limit (p^s) (p^r)),
-      ∀ a, ∃ e : V.R a ≃+* Block (T.R a) (p^s) (p^r),
-        ∀ z, e (V.proj a z) = mapCycle (mapCycle (T.proj a) (p^s)) (p^r) z := by sorry
-
-include hp in
-theorem localReduction (a : ℕ) :
-    Nonempty (ModBy (Block T.Limit (p^s) (p^r)) ((p:Block T.Limit (p^s) (p^r))^a) ≃+*
-      Block (T.R a) (p^s) (p^r)) := by sorry
-
-include hp in
-theorem localReductionModPrime :
-    Nonempty (ModBy (Block T.Limit (p^s) (p^r)) p ≃+*
-      (Symbol2 (T.R 1) ⧸ Ideal.span {Polynomial.C ((Polynomial.X : Polynomial (T.R 1))^(p^s)),Polynomial.X^(p^r)})) := by sorry
-
-end
-
-section
-open Matrix
-variable {I : Type*} [Fintype I] [DecidableEq I]
-
-theorem localMatrixUnit (M : Matrix I I A) (h : IsUnit M.det) : IsUnit M := by sorry
-
-theorem localCramerElimination (M : Matrix I I A) (i : I) (v : I → A)
-    (h : IsUnit (M.cramer v i)) :
-    ∃ L R : (Matrix I I A)ˣ, (L : Matrix I I A) * M * R = diag i M.det := by sorry
-
-theorem localSimpleElimination [IsLocalRing A] (φ : Polynomial B →+* A)
-    (M : Matrix I I (Polynomial B)) (h : IsUnit (φ M.det.derivative)) :
-    ∃ i j : I, IsUnit ((φ.mapMatrix M).adjugate i j) ∧
-      ∃ L R : (Matrix I I A)ˣ, (L : Matrix I I A) * φ.mapMatrix M * R = diag i (φ M.det) := by sorry
-
-end
-
-theorem localLinearFactor [Nontrivial A] {l : ℕ} (hl : l ≠ 0)
-    (basis : Bijective (shortMap l (cycleRel A l)))
-    (u : A) {C : Type} [CommRing C] (g : CyclicBlock A l →+* C)
-    (onto : Surjective g)
-    (ker : ∀ z, g z = 0 ↔ cycleRoot A l - intoX A l u ∣ z) :
-    Surjective (g.comp (intoX A l)) ∧
-      ∀ a, g (intoX A l a) = 0 ↔ u^l-1 ∣ a := by sorry
-
-theorem localBlockEvalUnit (q l : ℕ) (P : Polynomial (PowerSeries A)) :
-    IsUnit (blockEval A q l P) ↔ IsUnit (constantCoeff (P.eval 1)) := by sorry
-
-theorem localBlockEvalFactor (q l : ℕ) (P Q : Polynomial (PowerSeries A)) (U : PowerSeries A)
-    (eq : P = (Polynomial.X - Polynomial.C U)*Q) (unit : IsUnit (Q.eval 1))
-    (z : Block A q l) :
-    blockEval A q l P ∣ z ↔
-      cycleRoot (CyclicBlock A q) l - intoY A q l (blockMap (cycleRel A q) U) ∣ z := by sorry
-
-theorem localModProjOnto (a : A) : Surjective (modProj a) := by sorry
-
-theorem localModProjKer (a z : A) : modProj a z = 0 ↔ a ∣ z := by sorry
-
-theorem localScalarQuotient [Nontrivial A] {q l : ℕ} (hl : l ≠ 0)
-    (basis : Bijective (shortMap l (cycleRel (CyclicBlock A q) l)))
-    (P Q : Polynomial (PowerSeries A)) (U : PowerSeries A)
-    (eq : P = (Polynomial.X - Polynomial.C U)*Q) (unit : IsUnit (Q.eval 1)) :
-    ∃ e : TwoRelations q l U ≃+* ModBy (Block A q l) (blockEval A q l P),
-      ∀ z, e (twoProj q l U z) =
-        modProj (A := Block A q l) (blockEval A q l P)
-          (intoY A q l (blockMap (cycleRel A q) z)) := by sorry
-
-section
-open Matrix
-variable {I : Type*} [Fintype I] [DecidableEq I]
-
-theorem localDiagonalCokernel (M : Matrix I I A) (φ : A →+* B)
-    (onto : Surjective φ) (d : A) (ker : ∀ a, φ a = 0 ↔ d ∣ a)
-    (i : I) (L R : (Matrix I I A)ˣ)
-    (eq : (L : Matrix I I A)*M*R = diag i d) : Presents M φ := by sorry
-
-theorem localEliminateTime [Nontrivial A] {q l : ℕ} (hl : l ≠ 0)
-    (basis : Bijective (shortMap l (cycleRel (CyclicBlock A q) l)))
-    (M : Matrix I I (Polynomial (PowerSeries A))) (Q : Polynomial (PowerSeries A))
-    (U : PowerSeries A) (eq : M.det = (Polynomial.X - Polynomial.C U)*Q)
-    (unit : IsUnit (Q.eval 1)) (i : I) (L R : (Matrix I I (Block A q l))ˣ)
-    (elim : (L : Matrix I I (Block A q l)) * (blockEval A q l).mapMatrix M * R =
-      diag i (blockEval A q l M.det)) : BlockCokernel M q l U := by sorry
-
-theorem localMatrixUnitMap (φ : B →+* A) (M : Matrix I I B) (h : IsUnit (φ M.det)) :
-    IsUnit (φ.mapMatrix M) := by sorry
-
-variable (T : Tower p) (hp : p.Prime)
-    (M : Matrix I I (Polynomial (PowerSeries T.Limit)))
-
-include hp in
-theorem localOutside (nonzero : T.red (constantCoeff (M.det.eval 1)) ≠ 0) (s r : ℕ) :
-    IsUnit ((blockEval T.Limit (p^s) (p^r)).mapMatrix M) := by sorry
-
-include hp in
-theorem localBranch (zero : T.red (constantCoeff (M.det.eval 1)) = 0)
-    (simple : T.red (constantCoeff (M.det.derivative.eval 1)) ≠ 0) :
-    ∃ U, T.red (constantCoeff U) = 1 ∧ M.det.IsRoot U ∧
-      (∃ Q, M.det = (Polynomial.X - Polynomial.C U)*Q ∧ IsUnit (Q.eval 1)) ∧
-      ∀ V, T.red (constantCoeff V) = 1 → M.det.IsRoot V → V = U := by sorry
-
-include hp in
-theorem localMatrixBlock (zero : T.red (constantCoeff (M.det.eval 1)) = 0)
-    (simple : T.red (constantCoeff (M.det.derivative.eval 1)) ≠ 0) :
-    ∃ U, T.red (constantCoeff U) = 1 ∧ M.det.IsRoot U ∧
-      ∀ s r : ℕ, let φ := blockEval T.Limit (p^s) (p^r)
-      (∃ i j : I, IsUnit ((φ.mapMatrix M).adjugate i j) ∧
-        ∃ L R : (Matrix I I (Block T.Limit (p^s) (p^r)))ˣ,
-          (L : Matrix I I (Block T.Limit (p^s) (p^r))) * φ.mapMatrix M * R = diag i (φ M.det)) ∧
-        BlockCokernel M (p^s) (p^r) U := by sorry
-
-end
-
-theorem localIntegralRoots (T : Tower p) (hp : p.Prime) {b : ℕ} (hb : Nat.Coprime b p)
-    (z : Roots (T.R 1) b) :
-    ∃ w : Roots T.Limit b, ∀ i, T.red (w.val i) = z.val i := by sorry
+open Ducci Ducci.Grid Ducci.UniformReturn Ducci.BaseRecovery Polynomial
+open Ducci.OddReturn (Exponents IsBase)
+variable {p b t n d k z : ℕ}
+
+def baseStep {p n : ℕ} (x : ZMod n → Integral p) : ZMod n → Integral p :=
+  fun i => x i + x (i+1)
+
+def baseProjection (p a : ℕ) : Integral p →+* ZMod (p^a) where
+  toFun x := x.1 a
+  map_add' _ _ := rfl
+  map_mul' _ _ := rfl
+  map_zero' := rfl
+  map_one' := rfl
+
+def baseReduce (p : ℕ) : Integral p →+* ZMod p :=
+  (ZMod.castHom (show p ∣ p^1 by simp) (ZMod p)).comp (baseProjection p 1)
+
+def baseActual (p n d : ℕ) (xs : Exponents) : Prop :=
+  Profile p n d xs ∧
+    ∃ u v : (ZMod n → Integral p) ≃ₗ[Integral p] (Fin xs.length → Integral p),
+      ∀ x i, v (baseStep^[d] x - x) i =
+        limitEntry (Integral p) p (xs.get i) * u x i
+
+open scoped Classical in
+def baseSmithList (p n d : ℕ) : Exponents :=
+  if h : ∃ xs, baseActual p n d xs then h.choose else []
+abbrev RingAt (p b : ℕ) := (Integral p)[X] ⧸ Ideal.span {spatial (Integral p) b}
+
+def reduce (p b : ℕ) : (Integral p)[X] →+* RingAt p b := Ideal.Quotient.mk _
+def scalar (p b : ℕ) : Integral p →+* RingAt p b := (reduce p b).comp Polynomial.C
+def coord (p b : ℕ) : RingAt p b := reduce p b X
+def seed (p b t : ℕ) : RingAt p b := reduce p b (temporal (Integral p) t)
+
+/-- The substituted endomorphism fixes the scalars. -/
+def baseLift (φ : RingAt p b →+* RingAt p b) : Prop :=
+  (∀ x, φ (scalar p b x) = scalar p b x) ∧ φ (coord p b) = (coord p b)^p
+
+/-- The operation is specified by its integral equation. -/
+def baseOperation (δ : RingAt p b → RingAt p b) : Prop :=
+  ∃ φ : RingAt p b →+* RingAt p b, baseLift φ ∧ ∀ u, φ u - u^p = p * δ u
+
+/-- Computation through level N+1, discarding one digit at each step. -/
+def baseInput (δ : RingAt p b → RingAt p b) (t N : ℕ)
+    (P : ℕ → (Integral p)[X]) : Prop :=
+  (p:RingAt p b)^(N+1) ∣ reduce p b (P 0) - seed p b t ∧
+  ∀ i < N, (p:RingAt p b)^(N-i) ∣ reduce p b (P (i+1)) - δ (reduce p b (P i))
+
+/-- The first gcd has index zero. -/
+def baseRun (hp : p.Prime) (b : ℕ) (P : ℕ → (Integral p)[X]) : ℕ → (ZMod p)[X] :=
+  let _ : NeZero p := ⟨hp.ne_zero⟩
+  let _ := OddReturn.primeField hp
+  Nat.rec (EuclideanDomain.gcd (X^b-1) ((P 0).map (baseReduce p))) (fun i H =>
+    EuclideanDomain.gcd H ((P (i+1)).map (baseReduce p)))
+
+/-- The additive power basis in the quotient by a monic polynomial. -/
+def basePowerBasis {F : ℤ[X]} (e : VectorZ F.natDegree ≃+ Single F) : Prop :=
+  ∀ x, e x = mkSingle F (∑ i, Polynomial.C (x i) * X ^ i.val)
+
+/-- The determinant formula for a monic resultant. -/
+def baseResultant {F : ℤ[X]} (e : VectorZ F.natDegree ≃+ Single F) (G : ℤ[X]) : ℤ :=
+  (LinearMap.toMatrix' ((e.symm.toAddMonoidHom.comp (multiply F G)).comp
+    e.toAddMonoidHom).toIntLinearMap).det
+
+
+theorem baseFrobenius (p b : ℕ) :
+    ∃! φ : RingAt p b →+* RingAt p b, baseLift φ := by sorry
+
+theorem baseDelta (hp : p.Prime) (b : ℕ) [NeZero b] :
+    Function.Injective (fun u : RingAt p b => (p:RingAt p b)*u) ∧
+    ∃! δ : RingAt p b → RingAt p b, baseOperation δ := by sorry
+
+theorem basePrecision (hp : p.Prime) [NeZero b] {δ : RingAt p b → RingAt p b}
+    (h : baseOperation δ) (u v : RingAt p b) (j a : ℕ)
+    (hu : (p:RingAt p b)^(a+j) ∣ u-v) :
+    (p:RingAt p b)^a ∣ δ^[j] u - δ^[j] v := by sorry
+
+theorem basePrimeProfile (hp : p.Prime) [NeZero n] [NeZero d] :
+    baseActual p n d (baseSmithList p n d) := by sorry
+
+theorem baseListExists (hp : p.Prime) [NeZero b] [NeZero t] :
+    let L := (baseSmithList p b t).filter (· != some 0)
+    IsBase p b t L ∧ ∀ C, IsBase p b t C → List.Perm L C := by sorry
+
+theorem baseInputExists (hp : p.Prime) [NeZero b] {δ : RingAt p b → RingAt p b}
+    (h : baseOperation δ) (t : ℕ) :
+    ∃ P : ℕ → (Integral p)[X], P 0 = temporal (Integral p) t ∧
+      (∀ j, reduce p b (P j) = δ^[j] (seed p b t)) ∧ ∀ N, baseInput δ t N P := by sorry
+
+theorem baseInputIndependence (hp : p.Prime) [NeZero b] {δ : RingAt p b → RingAt p b}
+    (h : baseOperation δ) (t N : ℕ) (P Q : ℕ → (Integral p)[X])
+    (hP : baseInput δ t N P) (hQ : baseInput δ t N Q) :
+    ∀ j ≤ N, (baseRun hp b P j).natDegree = (baseRun hp b Q j).natDegree := by sorry
+
+theorem baseGcdDegrees (hp : p.Prime) (odd : p ≠ 2) [NeZero b] [NeZero t]
+    (hb : b.Coprime p) (ht : t.Coprime p) {C : Exponents} (hc : IsBase p b t C)
+    {δ : RingAt p b → RingAt p b} (h : baseOperation δ) (N : ℕ)
+    (P : ℕ → (Integral p)[X]) (hP : baseInput δ t N P) :
+    ∀ j ≤ N, above (j+1) C = (baseRun hp b P j).natDegree := by sorry
+
+theorem baseTermination (hp : p.Prime) (odd : p ≠ 2) [NeZero b] [NeZero t]
+    (hb : b.Coprime p) (ht : t.Coprime p) {C : Exponents} (hc : IsBase p b t C)
+    {δ : RingAt p b → RingAt p b} (h : baseOperation δ) :
+    let r := if singular b t then 2 else 0
+    C.count none = r ∧ ∃ a, ∀ N (P : ℕ → (Integral p)[X]), baseInput δ t N P →
+      ∀ i ≤ N, let H := baseRun hp b P
+        above (i+1) C = (H i).natDegree ∧
+        (i+1 ≤ N → C.count (some (i+1)) = (H i).natDegree - (H (i+1)).natDegree) ∧
+        ((H i).natDegree = r ↔ ∀ k, some k ∈ C → k ≤ i) ∧
+        (a ≤ i → (H i).natDegree = r) := by sorry
+
+theorem baseEvaluation (hp : p.Prime) [NeZero b] (T : Tower p)
+    (φ : RingAt p b →+* RingAt p b) (hφ : baseLift φ)
+    {δ : RingAt p b → RingAt p b} (h : baseOperation δ) :
+    Nonempty (SectionLift T) ∧ ∀ (L : SectionLift T) (x : T.R 1), x^b = 1 →
+      ∃ (f : Integral p →+* T.Limit) (σ : T.Limit ≃+* T.Limit)
+        (g : RingAt p b →+* T.Limit),
+        Function.Injective f ∧ (∀ a, σ (f a) = f a) ∧
+        (∀ y, σ (L.val y) = L.val y^p) ∧
+        (∀ P, g (reduce p b P) = P.eval₂ f (L.val x)) ∧
+        ∀ u, g (φ u) = σ (g u) ∧ (g u = 0 → g (δ u) = 0) ∧
+          ∀ j : ℕ,
+            ((p:T.Limit)^(j+1) ∣ g u ↔ (p:T.Limit) ∣ g u ∧ (p:T.Limit)^j ∣ g (δ u)) ∧
+            ((p:T.Limit)^(j+1) ∣ g u ↔ (p:T.Limit)^j ∣ g u ∧ (p:T.Limit) ∣ g (δ^[j] u)) := by sorry
+
+theorem baseTranslation (hp : p.Prime) (T : Tower p) [CharP (T.R 1) p] [NeZero t]
+    (ht : t.Coprime p) (x y : T.Limit) (hy : y^t=1) (eq : T.red x = T.red y) (j : ℕ) :
+    (p:T.Limit)^j ∣ x^t-1 ↔ (p:T.Limit)^j ∣ x-y := by sorry
+
+theorem baseRootTest (hp : p.Prime) (b t : ℕ) [NeZero b] {δ : RingAt p b → RingAt p b}
+    (h : baseOperation δ) :
+    ∃ P : ℕ → (Integral p)[X], P 0 = temporal (Integral p) t ∧
+      (∀ j, reduce p b (P j) = δ^[j] (seed p b t)) ∧
+      (∀ j, baseRun hp b P j ∣ X^b - 1) ∧
+      ∀ (T : Tower p) [CharP (T.R 1) p] (L : SectionLift T),
+        ∃ f : ZMod p →+* T.R 1, Function.Injective f ∧
+          ∀ (x : T.R 1) (j : ℕ), (baseRun hp b P j).eval₂ f x = 0 ↔
+            x^b=1 ∧ (1+x)^t=1 ∧ (p:T.Limit)^(j+1) ∣ (1+L.val x)^t - 1 := by sorry
+
+theorem baseCommonRoots {R : Type} [CommRing R] [IsDomain R] [CharZero R] (hn : 0 < n) (hd : 0 < d) (x : R) :
+    (x^n=1 ∧ (1+x)^d=1 ↔ singular n d ∧ x^2+x+1=0) ∧
+      (x^2+x+1=0 → orderOf x = 3 ∧ orderOf (1+x) = 6) := by sorry
+
+theorem baseFieldGcd (K : Type) [Field K] [CharZero K] (hn : 0 < n) (hd : 0 < d) :
+    (common K n d).Monic ∧
+    (common K n d).natDegree = (if singular n d then 2 else 0) ∧
+    ∀ P : K[X], P ∣ common K n d ↔ P ∣ spatial K n ∧ P ∣ temporal K d := by sorry
+
+theorem baseIntegralGcd (n d : ℕ) [NeZero n] [NeZero d] :
+    (common ℤ n d).Monic ∧ (reducedF n d).Monic ∧
+    (common ℤ n d).natDegree = (if singular n d then 2 else 0) ∧
+    spatial ℤ n = common ℤ n d * reducedF n d ∧
+    temporal ℤ d = common ℤ n d * reducedG n d ∧
+    ∀ P : ℤ[X], P ∣ common ℤ n d ↔ P ∣ spatial ℤ n ∧ P ∣ temporal ℤ d := by sorry
+
+theorem baseExactSequence (F G Z : ℤ[X]) (mo : Z.Monic) :
+    ∃ (i : Both F G →+ Both (Z*F) (Z*G)) (π : Both (Z*F) (Z*G) →+* Single Z),
+      (∀ P, i (mkBoth F G P) = mkBoth (Z*F) (Z*G) (Z*P)) ∧
+      (∀ P, π (mkBoth (Z*F) (Z*G) P) = Ideal.Quotient.mk _ P) ∧
+      Function.Injective i ∧ Function.Surjective π ∧
+      (∀ x, π x = 0 ↔ ∃ y, i y = x) ∧
+      Nonempty (Single Z ≃+ (Fin Z.natDegree → ℤ)) := by sorry
+
+theorem baseCyclic (n : ℕ) [NeZero n] :
+    ∃ e : (ZMod n → ℤ) ≃+ Single (spatial ℤ n),
+      (∀ x, e (integerStep x) = (1+mkSingle (spatial ℤ n) X) * e x) ∧
+      (∀ d x, e (integerStep^[d] x - x) = multiply (spatial ℤ n) (temporal ℤ d) (e x)) := by sorry
+
+theorem basePowerCoordinates (F : ℤ[X]) (h : F.Monic) :
+    ∃! e : VectorZ F.natDegree ≃+ Single F, basePowerBasis e := by sorry
+
+theorem baseRank [NeZero n] [NeZero d] (a : Fin k → ℕ) (pos : ∀ i, a i ≠ 0)
+    (diag : Diagonal n d (List.ofFn a ++ List.replicate z 0)) :
+    z = (if singular n d then 2 else 0) ∧ (reducedF n d).natDegree = k := by sorry
+
+theorem baseResultantProduct [NeZero n] [NeZero d] (a : Fin k → ℕ) (pos : ∀ i, a i ≠ 0)
+    (diag : Diagonal n d (List.ofFn a ++ List.replicate z 0))
+    (e : VectorZ (reducedF n d).natDegree ≃+ Single (reducedF n d)) (he : basePowerBasis e) :
+    (baseResultant e (reducedG n d)).natAbs = ∏ i, a i := by sorry
+
+theorem baseDiagonalProfile (hp : p.Prime) {xs : List ℕ} (h : Diagonal n d xs) :
+    Profile p n d (xs.map (exponent p)) := by sorry
+
+theorem baseSorted (hp : p.Prime) (a : Fin k → ℕ) (pos : ∀ i, a i ≠ 0)
+    (ordered : ∀ i j, i < j → a i ∣ a j)
+    (diag : Diagonal n d (List.ofFn a ++ List.replicate z 0)) {E : Exponents}
+    (he : Profile p n d E) :
+    sortedFinite E = List.ofFn fun i => (a i).factorization p := by sorry
+
+theorem baseCandidatePrimes [NeZero n] [NeZero d] (a : Fin k → ℕ) (pos : ∀ i, a i ≠ 0)
+    (ordered : ∀ i j, i < j → a i ∣ a j)
+    (diag : Diagonal n d (List.ofFn a ++ List.replicate z 0))
+    (e : VectorZ (reducedF n d).natDegree ≃+ Single (reducedF n d)) (he : basePowerBasis e) :
+    let R := (baseResultant e (reducedG n d)).natAbs
+    R ≠ 0 ∧ ∀ E : ℕ → Exponents, (∀ p ∈ R.primeFactors, Profile p n d (E p)) →
+      rebuild R (reducedF n d).natDegree (common ℤ n d).natDegree E =
+        List.ofFn a ++ List.replicate z 0 := by sorry
+
+theorem baseIntegerRecovery (n d : ℕ) [NeZero n] [NeZero d] :
+    let F := reducedF n d
+    let G := reducedG n d
+    ∃ e : VectorZ F.natDegree ≃+ Single F, basePowerBasis e ∧
+      (∀ p, p.Prime → baseActual p n d (baseSmithList p n d)) ∧
+      ∀ {k z : ℕ} (a : Fin k → ℕ), (∀ i, a i ≠ 0) → (∀ i j, i < j → a i ∣ a j) →
+        Diagonal n d (List.ofFn a ++ List.replicate z 0) →
+        let R := (baseResultant e G).natAbs
+        R ≠ 0 ∧ rebuild R F.natDegree (common ℤ n d).natDegree (fun p => baseSmithList p n d) =
+          List.ofFn a ++ List.replicate z 0 := by sorry
+
+theorem baseBinomial (x : ZMod n → ℤ) (m : ℕ) (i : ZMod n) :
+    integerStep^[m] x i = ∑ k ∈ Finset.range (m+1), (m.choose k:ℤ)*x (i+k) := by sorry
+
+theorem baseWendt [NeZero n] (i j : ZMod n) :
+    let x := fun l : ZMod n => if l=j then (1:ℤ) else 0
+    (integerStep^[n] x - x) i = n.choose (indexDistance i.val j.val) := by sorry
+
+theorem baseSmithExistence (g : VectorZ n →+ VectorZ n) :
+    ∃ (k z : ℕ) (a : Fin k → ℕ), (∀ i, a i ≠ 0) ∧ (∀ i j, i < j → a i ∣ a j) ∧
+      let xs := List.ofFn a ++ List.replicate z 0
+      xs.length = n ∧ ∃ u v : VectorZ n ≃+ VectorZ xs.length,
+        ∀ x i, v (g x) i = (xs.get i:ℤ) * u x i := by sorry
+
+theorem baseReturnSmith (n d : ℕ) [NeZero n] :
+    ∃ (k z : ℕ) (a : Fin k → ℕ), (∀ i, a i ≠ 0) ∧ (∀ i j, i < j → a i ∣ a j) ∧
+      Diagonal n d (List.ofFn a ++ List.replicate z 0) := by sorry
+
+theorem baseSingularity (n d : ℕ) [NeZero n] [NeZero d] :
+    Function.Injective (fun x : ZMod n → ℤ => integerStep^[d] x - x) ↔ ¬ singular n d := by sorry
+
+theorem baseReconstructed (n d : ℕ) [NeZero n] [NeZero d] :
+    let F := reducedF n d
+    let G := reducedG n d
+    ∃ e : VectorZ F.natDegree ≃+ Single F, basePowerBasis e ∧
+      let R := (baseResultant e G).natAbs
+      let z := (common ℤ n d).natDegree
+      let xs := rebuild R F.natDegree z (fun p => baseSmithList p n d)
+      R ≠ 0 ∧ Diagonal n d xs ∧ ∃ a : Fin F.natDegree → ℕ,
+        (∀ i, a i ≠ 0) ∧ (∀ i j, i < j → a i ∣ a j) ∧ R = ∏ i, a i ∧
+        xs = List.ofFn a ++ List.replicate z 0 := by sorry
+def baseH (hp : p.Prime) (b t : ℕ) : Polynomial (ZMod p) :=
+  let _ : NeZero p := ⟨hp.ne_zero⟩
+  let _ := OddReturn.primeField hp
+  EuclideanDomain.gcd (X^b-1) ((1+X)^t-1)
+
+/-- The Wendt matrix in the indicial order of the labelled sites. -/
+def baseWendtMatrix (n : ℕ) : Matrix (ZMod n) (ZMod n) ℤ :=
+  Matrix.of fun i j => (n.choose (indexDistance i.val j.val) : ℤ)
+
+/-- The given integral lift of the second level. -/
+def baseB (R : Type) [CommRing R] : R[X] :=
+  X^6+3*X^5+7*X^4+9*X^3+7*X^2+3*X+1
+
+def baseDigit (R : Type) [CommRing R] : R[X] := 4+X+5*X^2+8*X^3+4*X^4
+
+def baseCorrection (p : ℕ) : ℤ[X] :=
+  ∑ i ∈ Finset.range p, Polynomial.C ((p.choose i / p : ℕ) : ℤ) * X ^ i
+
+def baseE (K : Type*) [CommRing K] (p : ℕ) : K[X] :=
+  (baseCorrection p).map (Int.castRingHom K)
+
+def baseNumerator (O : Type*) [CommRing O] (p i : ℕ) (H : O[X]) :=
+  ((baseE O p).comp (X^(p^i))) %ₘ H
+def baseStatistic (p j n d : ℕ) := finiteAbove ((n*d).factorization p + j) (baseSmithList p n d)
+def baseRecurrence (p : ℕ) (B : ℕ → (ZMod p)[X]) : Prop :=
+  ∀ j, 2 ≤ j → B j ≠ 1 →
+    ∀ H : (Integral p)[X], H.Monic → H.map (baseReduce p) = B j →
+      ∃ q : (Integral p)[X],
+        baseNumerator (Integral p) p (j-1) H = Polynomial.C ((p:Integral p)^(j-1)) * q ∧
+        ∀ b : (ZMod p)[X], b ∣ B (j+1) ↔ b ∣ B j ∧ b ∣ q.map (baseReduce p)
+
+theorem baseWendtAction (n : ℕ) [NeZero n] :
+    (∀ x, (baseWendtMatrix n).mulVec x = integerStep^[n] x - x) ∧
+    (Function.Injective (baseWendtMatrix n).mulVec ↔ ¬ 6 ∣ n) ∧
+    (6 ∣ n → (baseWendtMatrix n).det = 0) := by sorry
+
+theorem baseCorrectionEleven (R : Type) [CommRing R] [CharP R 11] :
+    baseE R 11 = (X*(1+X))*(X^2+X+1)*baseB R ∧
+    ∃ A B : R[X], A * baseE R 11 + B * (X^11-X) = X*(1+X) := by sorry
+
+theorem baseWendtFactors (hp : Nat.Prime 11) :
+    (baseB (ZMod 11)).Monic ∧ (baseB (ZMod 11)).natDegree = 6 ∧
+    (baseB (ZMod 11) ∣ X^60-1 ∧ baseB (ZMod 11) ∣ (1+X)^60-1) ∧
+    (baseH hp 60 60).natDegree = 29 := by sorry
+
+theorem baseWendtDigit :
+    (∃ q : ℤ[X], baseNumerator ℤ 11 1 (baseB ℤ) = Polynomial.C (11:ℤ)*q ∧
+      q.map (Int.castRingHom (ZMod 11)) = baseDigit (ZMod 11)) ∧
+    IsCoprime (baseB (ZMod 11)) (baseDigit (ZMod 11)) := by sorry
+
+theorem baseWendtSharp :
+    ∃ B : ℕ → (ZMod 11)[X], baseRecurrence 11 B ∧ B 2 = baseB (ZMod 11) ∧ B 3 = 1 ∧
+      (∀ n d, 0 < n → 0 < d → baseStatistic 11 2 n d ≤ 6 ∧ baseStatistic 11 3 n d = 0) ∧
+      baseStatistic 11 2 60 60 = 6 := by sorry
+
+theorem baseWendtSixty :
+    let xs := baseSmithList 11 60 60
+    (baseWendtMatrix 60).det = 0 ∧ baseActual 11 60 60 xs ∧
+      xs.count (some 0) = 31 ∧ xs.count (some 1) = 21 ∧
+      xs.count (some 2) = 6 ∧ xs.count none = 2 := by sorry
 
 end
 end DucciClaims

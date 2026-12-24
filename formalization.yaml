@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the repeated diagonal step and the dyadic examples in Section 2.
+    shifts to local symbols. This comparison covers the corank bounds, contact identities and boundary orders in Section 3.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers the repeated diagonal step and the dyadic examples in Section 2.
+    This comparison covers the corank bounds, contact identities and boundary orders in Section 3.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,235 +50,115 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Lemma 2.1 from the original compatible series"
-      lean: DucciClaims.diagonalStep
+    - source: "The origin and both open axes for all integral matrices"
+      lean: DucciClaims.boundaryEdges
       module: Solution
       status: proved
-    - source: "Decomposition U=1+XC+p\u03b2 and slope"
-      lean: DucciClaims.diagonalPrepare
+    - source: "The positive order test and exact contact deficit for all integral matrices"
+      lean: DucciClaims.boundaryInterior
       module: Solution
       status: proved
-    - source: "Identification with the original multiplication kernel"
-      lean: DucciClaims.diagonalCountsEq
+    - source: "Compatible linear Smith forms without determinant hypotheses"
+      lean: DucciClaims.boundaryDiagonal
       module: Solution
       status: proved
-    - source: "Recovery of every exponent up to permutation"
-      lean: DucciClaims.diagonalDetermine
+    - source: "Edge equivalence for any splitting tower and kernel profile"
+      lean: DucciClaims.boundaryEquivalence
       module: Solution
       status: proved
-    - source: "Independence of the order of a list"
-      lean: DucciClaims.diagonalPermutation
+    - source: "Positive orders for any splitting tower and kernel profile"
+      lean: DucciClaims.boundaryPositive
       module: Solution
       status: proved
-    - source: "Existence and uniqueness at every index"
-      lean: DucciClaims.diagonalList
+    - source: "Logarithmic slopes from the first two kernel counts"
+      lean: DucciClaims.boundaryTwoCounts
       module: Solution
       status: proved
-    - source: "Initial one-dimensional profile"
-      lean: DucciClaims.diagonalInitial
+    - source: "Global sum of local coranks and rigidity at equality"
+      lean: DucciClaims.boundaryCorank
       module: Solution
       status: proved
-    - source: "The divided recursion respects arbitrary changes of coefficients"
-      lean: DucciClaims.diagonalProjectDivided
+    - source: "Corank one at the origin"
+      lean: DucciClaims.boundaryOrigin
       module: Solution
       status: proved
-    - source: "The intermediate relation commutes with reduction"
-      lean: DucciClaims.diagonalProjectH
+    - source: "Time derivative on the open time axis"
+      lean: DucciClaims.boundaryVertical
       module: Solution
       status: proved
-    - source: "The cycle relation commutes with reduction"
-      lean: DucciClaims.diagonalProjectF
+    - source: "Spatial derivative on the open space axis"
+      lean: DucciClaims.boundaryHorizontal
       module: Solution
       status: proved
-    - source: "Order of H at every finite precision"
-      lean: DucciClaims.diagonalHOrder
+    - source: "Cardinality of a finite field kernel"
+      lean: DucciClaims.boundaryKernel
       module: Solution
       status: proved
-    - source: "The upper relation before division by p"
-      lean: DucciClaims.diagonalUpperRelation
+    - source: "Vanishing determinant forces nonzero corank"
+      lean: DucciClaims.boundaryPositiveCorank
       module: Solution
       status: proved
-    - source: "Unit factors in the two quotients"
-      lean: DucciClaims.diagonalAssociates
+    - source: "Lower bound on every local shift block"
+      lean: DucciClaims.boundaryBlockCorank
       module: Solution
       status: proved
-    - source: "The first exchange and the unit change"
-      lean: DucciClaims.diagonalLowerExchange
+    - source: "Stronger lower bound when the required partials vanish"
+      lean: DucciClaims.boundarySingular
       module: Solution
       status: proved
-    - source: "The first shift of kernel counts"
-      lean: DucciClaims.diagonalFirstShift
+    - source: "A block of orders one and one is the residual kernel"
+      lean: DucciClaims.boundaryAtOne
       module: Solution
       status: proved
-    - source: "The last shift of kernel counts"
-      lean: DucciClaims.diagonalFinalShift
+    - source: "A unit cofactor reduces the kernel count to the determinant"
+      lean: DucciClaims.boundaryPivot
       module: Solution
       status: proved
-    - source: "Addition of two including infinite entries"
-      lean: DucciClaims.diagonalTwoRaises
+    - source: "Minimal local kernel forces a simple time derivative"
+      lean: DucciClaims.boundaryAxisNecessary
       module: Solution
       status: proved
-    - source: "Restoring the unit entries before the last shift"
-      lean: DucciClaims.diagonalAddUnits
+    - source: "The signed depth and all counts for a normalized matrix on one axis"
+      lean: DucciClaims.boundaryAxisProfile
       module: Solution
       status: proved
-    - source: "The complete chain of intermediate profiles"
-      lean: DucciClaims.diagonalDoubleExchange
+    - source: "Reading contact from the local kernel at precision two"
+      lean: DucciClaims.boundaryContactCount
       module: Solution
       status: proved
-    - source: "Order of a unit times a power of p"
-      lean: DucciClaims.diagonalExactDepth
+    - source: "Independence of contact under exchange of simple directions"
+      lean: DucciClaims.boundaryExchange
       module: Solution
       status: proved
-    - source: "The first dyadic intermediate relation"
-      lean: DucciClaims.diagonalFirstH
+    - source: "Boundary truncation mass as a sum of shifted depths"
+      lean: DucciClaims.boundaryMass
       module: Solution
       status: proved
-    - source: "Its constant coefficient is four"
-      lean: DucciClaims.diagonalHConstant
+    - source: "Exact valuation in a prime power binomial row"
+      lean: DucciClaims.boundaryChoose
       module: Solution
       status: proved
-    - source: "The two multipliers are not associates modulo four and X"
-      lean: DucciClaims.diagonalDyadicModFour
+    - source: "Indices surviving modulo the square of the prime"
+      lean: DucciClaims.boundarySurvivors
       module: Solution
       status: proved
-    - source: "The multiplication rule in the first dyadic quotient"
-      lean: DucciClaims.diagonalPairProduct
+    - source: "Binary first step for two factors separated by a unit"
+      lean: DucciClaims.boundaryBinary
       module: Solution
       status: proved
-    - source: "The triangular two by two action and determinant"
-      lean: DucciClaims.diagonalDyadicMatrix
+    - source: "Growth of scalar kernel sizes past the first binary step"
+      lean: DucciClaims.boundaryStep
       module: Solution
       status: proved
-    - source: "Admissibility of the constant slope example"
-      lean: DucciClaims.diagonalThreeTower
+    - source: "Scalar profile with the binary sign correction"
+      lean: DucciClaims.boundaryScalar
       module: Solution
       status: proved
-    - source: "The branch 3+cX in tangent coordinates"
-      lean: DucciClaims.diagonalThreeRepr
+    - source: "Necessary and sufficient local tests for each compatible chart"
+      lean: DucciClaims.boundaryPoint
       module: Solution
       status: proved
-    - source: "Exact lists at zero and one and failure of the ordinary prediction"
-      lean: DucciClaims.diagonalThreeException
-      module: Solution
-      status: proved
-    - source: "Existence of a tower and slope realizing both exceptional lists"
-      lean: DucciClaims.diagonalThreeExists
-      module: Solution
-      status: proved
-    - source: "Projection after discarding low coefficients"
-      lean: DucciClaims.diagonalHighMap
-      module: Solution
-      status: proved
-    - source: "Additivity of the correction operator"
-      lean: DucciClaims.diagonalCorrectionAdd
-      module: Solution
-      status: proved
-    - source: "Each iterate gains a factor of p"
-      lean: DucciClaims.diagonalCorrectionSmall
-      module: Solution
-      status: proved
-    - source: "Telescoping identity for finite inverses"
-      lean: DucciClaims.diagonalFiniteSumInverse
-      module: Solution
-      status: proved
-    - source: "The division equation as a unit times a correction"
-      lean: DucciClaims.diagonalHighFactor
-      module: Solution
-      status: proved
-    - source: "The explicit finite geometric inverse"
-      lean: DucciClaims.diagonalFiniteInverse
-      module: Solution
-      status: proved
-    - source: "Unique division in the characteristic-zero ring"
-      lean: DucciClaims.diagonalIntegralDivision
-      module: Solution
-      status: proved
-    - source: "Unique quotient and short remainder"
-      lean: DucciClaims.diagonalIntegralRemainder
-      module: Solution
-      status: proved
-    - source: "The short basis of a finite residual order quotient"
-      lean: DucciClaims.diagonalShortBasis
-      module: Solution
-      status: proved
-    - source: "Geometric sum for J"
-      lean: DucciClaims.diagonalGeometricJ
-      module: Solution
-      status: proved
-    - source: "The pth power difference without cancellation of p"
-      lean: DucciClaims.diagonalPthDifference
-      module: Solution
-      status: proved
-    - source: "The lifting identity for a multiple of p"
-      lean: DucciClaims.diagonalLiftFormula
-      module: Solution
-      status: proved
-    - source: "The constant term of the divided series"
-      lean: DucciClaims.diagonalMiddleConstant
-      module: Solution
-      status: proved
-    - source: "The finite residual order criterion"
-      lean: DucciClaims.diagonalOrderIff
-      module: Solution
-      status: proved
-    - source: "Integral order of the cycle relation"
-      lean: DucciClaims.diagonalIntegralF
-      module: Solution
-      status: proved
-    - source: "All lower coefficients and the first possible coefficient of H"
-      lean: DucciClaims.diagonalLeadingSymbol
-      module: Solution
-      status: proved
-    - source: "The order criterion in terms of the residue slope"
-      lean: DucciClaims.diagonalIntegralH
-      module: Solution
-      status: proved
-    - source: "The two free quotients of the same rank"
-      lean: DucciClaims.diagonalIntegralBases
-      module: Solution
-      status: proved
-    - source: "Divisibility at the origin after the first step"
-      lean: DucciClaims.diagonalDyadicEven
-      module: Solution
-      status: proved
-    - source: "The implicit factor has unit complementary factor at one"
-      lean: DucciClaims.diagonalUnitFactor
-      module: Solution
-      status: proved
-    - source: "Existence of the branch and diagonal profiles of the original matrix"
-      lean: DucciClaims.diagonalMatrixProfile
-      module: Solution
-      status: proved
-    - source: "Full lists for unequal orders and both axes"
-      lean: DucciClaims.diagonalRectangular
-      module: Solution
-      status: proved
-    - source: "Signed product depth in the exceptional example"
-      lean: DucciClaims.diagonalThreeProduct
-      module: Solution
-      status: proved
-    - source: "The sign evaluation agrees with the slope at precision one"
-      lean: DucciClaims.diagonalFirstDigit
-      module: Solution
-      status: proved
-    - source: "Explicit and distinct residues of the four signed halves"
-      lean: DucciClaims.diagonalFourDigits
-      module: Solution
-      status: proved
-    - source: "Every finite precision of a signed order"
-      lean: DucciClaims.diagonalSignOrder
-      module: Solution
-      status: proved
-    - source: "Divisibility of all four signed evaluations of the determinant"
-      lean: DucciClaims.diagonalSignedTest
-      module: Solution
-      status: proved
-    - source: "A nonzero first digit forces depth one"
-      lean: DucciClaims.diagonalSingleLayer
-      module: Solution
-      status: proved
-    - source: "Maximal signed depth and the sum at all positive caps"
-      lean: DucciClaims.diagonalSignedSum
+    - source: "One splitting tower and a common diagonal for both tests at every order"
+      lean: DucciClaims.boundaryAllOrders
       module: Solution
       status: proved

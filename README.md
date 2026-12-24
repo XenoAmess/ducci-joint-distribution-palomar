@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers the exported odd-prime and rational tangent comparisons in Section 9.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/b2db8e5c8214e54fb399af959bb061c26ac92f90)
+This comparison covers the exported restricted-coordinate comparisons in Section 9.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/93c8b0961bef7b81c3c96b5506c042d6af50a056)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

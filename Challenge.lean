@@ -154,18 +154,18 @@ noncomputable def constantIn (h : PowerSeries R) : R →+* SeriesBlock h :=
   (blockMap h).comp PowerSeries.C
 end
 /-- Order q relation in the local coordinate X. -/
-noncomputable def cycleRel (R : Type*) [CommRing R] (q : ℕ) : PowerSeries R := (1+X)^q-1
+noncomputable def cycleRel.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) : PowerSeries R := (1+X)^q-1
 /-- The cyclic shift represented by 1+X in the quotient. -/
-noncomputable def cycleRoot (R : Type*) [CommRing R] (q : ℕ) :=
+noncomputable def cycleRoot.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) :=
   blockMap (cycleRel R q) (1+X)
 /-- The coefficient ring with one local shift adjoined. -/
-abbrev CyclicBlock (R : Type*) [CommRing R] (q : ℕ) := SeriesBlock (cycleRel R q)
+abbrev CyclicBlock.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) := SeriesBlock (cycleRel R q)
 /-- First impose the spatial relation on coefficients of the time polynomial. -/
-noncomputable def spatialEval (R : Type*) [CommRing R] (q : ℕ) :
+noncomputable def spatialEval.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) :
     Polynomial (PowerSeries R) →+* Polynomial (CyclicBlock R q) :=
   Polynomial.mapRingHom (blockMap (cycleRel R q))
 /-- Evaluate the time polynomial at the second shift. -/
-noncomputable def timeEval (R : Type*) [CommRing R] (q : ℕ) :
+noncomputable def timeEval.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) :
     Polynomial R →+* SeriesBlock (cycleRel R q) :=
   Polynomial.eval₂RingHom (constantIn (cycleRel R q)) (cycleRoot R q)
 /-- Kernel size for the two local shifts of orders n and d. -/
@@ -189,15 +189,18 @@ structure Roots (R : Type*) [CommRing R] (b : ℕ) where
   pow_eq_one : ∀ i, val i ^ b = 1
   separated : ∀ i j, i ≠ j → IsUnit (val i - val j)
 /-- Two cyclic coordinates, time followed by space. -/
-abbrev Array2 (R : Type*) (n d : ℕ) := ZMod d → ZMod n → R
+abbrev Array2.{u_2} (R : Type u_2) (n d : ℕ) := ZMod d → ZMod n → R
 /-- Inner polynomial in space, outer polynomial in time. -/
-abbrev Symbol2 (R : Type*) [CommRing R] := Polynomial (Polynomial R)
+abbrev Symbol2.{u_2} (R : Type u_2) [CommRing R] := Polynomial (Polynomial R)
 /-- Pairs of indices of the two root systems. -/
 abbrev Charts (b t : ℕ) := Fin b × Fin t
 variable {R : Type*} [CommRing R] {b t : ℕ}
 /-- Forward translation by the two exponents of each monomial. -/
 def act {n d : ℕ} (P : Symbol2 R) (x : Array2 R n d) : Array2 R n d :=
   P.sum fun j f => f.sum fun i c => fun t a => c * x (t+j) (a+i)
+/-- Apply a coefficient homomorphism in both polynomial variables. -/
+def mapSymbol {S : Type*} [CommRing S] (φ : R →+* S) : Symbol2 R →+* Symbol2 S :=
+  Polynomial.mapRingHom (Polynomial.mapRingHom φ)
 variable {I : Type*} [Fintype I]
 /-- Matrix polynomial acting on an array for each component. -/
 def matrixAct {n d : ℕ} (A : Matrix I I (Symbol2 R)) (x : I → Array2 R n d) :
@@ -205,9 +208,6 @@ def matrixAct {n d : ℕ} (A : Matrix I I (Symbol2 R)) (x : I → Array2 R n d) 
 /-- Number of arrays killed by the original matrix action. -/
 def globalCount (n d : ℕ) (A : Matrix I I (Symbol2 R)) :=
   Nat.card {x : I → Array2 R n d // matrixAct A x = 0}
-/-- Apply a coefficient homomorphism in both polynomial variables. -/
-def mapSymbol {S : Type*} [CommRing S] (φ : R →+* S) : Symbol2 R →+* Symbol2 S :=
-  Polynomial.mapRingHom (Polynomial.mapRingHom φ)
 /-- Evaluate at the spatial root ζ and time root η. -/
 def value (P : Symbol2 R) (ζ η : R) := (P.eval (Polynomial.C η)).eval ζ
 /-- Test the admissible sign pairs at precision a, allowing a minus sign
@@ -221,7 +221,7 @@ def independentAt (p : ℕ) (P : Symbol2 R) (ζ η : R) : Prop :=
     η * value P.derivative ζ η ≠ 0 ∧ ∀ c : R, c = c^p →
       ζ * (P.eval (Polynomial.C η)).derivative.eval ζ + c * (η * value P.derivative ζ η) ≠ 0
 /-- Residue zeros on the rectangular root grid. -/
-def zeroGrid {S : Type*} [CommRing S] (P : Symbol2 S) (z : Roots S b) (w : Roots S t) :
+def zeroGrid.{u_4} {S : Type u_4} [CommRing S] (P : Symbol2 S) (z : Roots S b) (w : Roots S t) :
     Finset (Charts b t) := by
   classical
   exact Finset.univ.filter (fun u => value P (z.val u.1) (w.val u.2) = 0)
@@ -305,7 +305,7 @@ def liftEvent {K S : Type*} [Field K] [DecidableEq K] {m : ℕ}
   | none => ¬∃ s, f s + z 0 = 0
   | some (s,k) => f s + z 0 = 0 ∧ zeroRun m (Fin.tail z) = k.val
 /-- Single-orbit factor for field size Q and e signs. -/
-def liftMultiplicity {S : Type*} {m : ℕ} (Q e : ℕ) (r : LiftChoice S m) : ℕ :=
+def liftMultiplicity.{u_2} {S : Type u_2} {m : ℕ} (Q e : ℕ) (r : LiftChoice S m) : ℕ :=
   match r with
   | none => (Q-e)*Q^m
   | some (_,k) => if k.val = m then 1 else (Q-1)*Q^(m-k.val-1)

@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers Smith list thresholds, coefficient extraction and orbit probabilities in Section 4.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/0f87ba1c2ce853c684fad9d8c140206ccdaced1a)
+This comparison covers free coefficients, congruences and the distribution of threshold tables.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/b11bf5d4fdb9b013623bdb49ff937db938a5335c)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

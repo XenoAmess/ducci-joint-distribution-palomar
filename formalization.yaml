@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers Smith list thresholds, coefficient extraction and orbit probabilities in Section 4.
+    shifts to local symbols. This comparison covers free coefficients, congruences and the distribution of threshold tables.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers Smith list thresholds, coefficient extraction and orbit probabilities in Section 4.
+    This comparison covers free coefficients, congruences and the distribution of threshold tables.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,167 +50,43 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Corollaries 4.3 and 4.6, heights determine capped or complete entries"
-      lean: DucciClaims.heightRecovery
+    - source: "Corollary 4.6 and Theorem 4.7, determinant samples"
+      lean: DucciClaims.sampleValueRecord
       module: Solution
       status: proved
-    - source: "Corollary 4.6, Smith height as an orbit sum"
-      lean: DucciClaims.orbitHeight
+    - source: "Corollary 4.6 and Theorem 4.7, determinant samples"
+      lean: DucciClaims.sampleActualTable
       module: Solution
       status: proved
-    - source: "Corollary 4.6, signed divisibility equals Family.table"
-      lean: DucciClaims.measuredTable
+    - source: "Corollary 4.6 and Theorem 4.7, determinant samples"
+      lean: DucciClaims.sampleTableFrequency
       module: Solution
       status: proved
-    - source: "Corollary 4.6, unique actual record tuple for all orders"
-      lean: DucciClaims.recordTable
+    - source: "Theorem 4.7, samples on free positions"
+      lean: DucciClaims.sampleRestrictedValue
       module: Solution
       status: proved
-    - source: "Corollary 4.6 and Theorem 4.7, integral input through all observed heights"
-      lean: DucciClaims.integralTable
+    - source: "Theorem 4.7, samples on free positions"
+      lean: DucciClaims.sampleFreeRepresentatives
       module: Solution
       status: proved
-    - source: "Corollary 4.6, single-orbit probabilities"
-      lean: DucciClaims.emptyMass
+    - source: "Theorem 4.1 and Corollary 4.6, signed polynomial values"
+      lean: DucciClaims.sampleRectangleValue
       module: Solution
       status: proved
-    - source: "Corollary 4.6, single-orbit probabilities"
-      lean: DucciClaims.cappedMass
+    - source: "Theorem 4.1 and Corollary 4.6, signed polynomial values"
+      lean: DucciClaims.sampleStripValue
       module: Solution
       status: proved
-    - source: "Corollary 4.6, single-orbit probabilities"
-      lean: DucciClaims.interiorMass
+    - source: "Theorem 4.7, samples on free positions"
+      lean: DucciClaims.sampleReductionKernel
       module: Solution
       status: proved
-    - source: "Corollary 4.6, single-orbit probabilities"
-      lean: DucciClaims.totalMass
+    - source: "Theorem 4.7, samples on free positions"
+      lean: DucciClaims.sampleFreeDigits
       module: Solution
       status: proved
-    - source: "Corollary 4.6, single-orbit probabilities"
-      lean: DucciClaims.orbitFactor
-      module: Solution
-      status: proved
-    - source: "Section 4, recovery of signed counts"
-      lean: DucciClaims.readTail
-      module: Solution
-      status: proved
-    - source: "Section 4, recovery of signed counts"
-      lean: DucciClaims.tailDifference
-      module: Solution
-      status: proved
-    - source: "Section 4, recovery of signed counts"
-      lean: DucciClaims.tableFit
-      module: Solution
-      status: proved
-    - source: "Section 4, recovery of signed counts"
-      lean: DucciClaims.oddInverse
-      module: Solution
-      status: proved
-    - source: "Section 4, recovery of signed counts"
-      lean: DucciClaims.binaryInverse
-      module: Solution
-      status: proved
-    - source: "Section 4, recovery of signed counts"
-      lean: DucciClaims.oddCheck
-      module: Solution
-      status: proved
-    - source: "Section 4, recovery of signed counts"
-      lean: DucciClaims.binaryCheck
-      module: Solution
-      status: proved
-    - source: "Section 4, recovery of signed counts"
-      lean: DucciClaims.fitWeights
-      module: Solution
-      status: proved
-    - source: "Section 4, recovery of signed counts"
-      lean: DucciClaims.fitDifferences
-      module: Solution
-      status: proved
-    - source: "Section 4, recovery of signed counts"
-      lean: DucciClaims.fitUnique
-      module: Solution
-      status: proved
-    - source: "Section 4, sampling and coefficient extraction"
-      lean: DucciClaims.markedCoefficient
-      module: Solution
-      status: proved
-    - source: "Section 4, sampling and coefficient extraction"
-      lean: DucciClaims.tableCoefficient
-      module: Solution
-      status: proved
-    - source: "Section 4, sampling and coefficient extraction"
-      lean: DucciClaims.expandedCoefficient
-      module: Solution
-      status: proved
-    - source: "Section 4, sampling and coefficient extraction"
-      lean: DucciClaims.positiveCoefficient
-      module: Solution
-      status: proved
-    - source: "Section 4, sampling and coefficient extraction"
-      lean: DucciClaims.rejectMismatch
-      module: Solution
-      status: proved
-    - source: "Section 4, sampling and coefficient extraction"
-      lean: DucciClaims.rejectNegative
-      module: Solution
-      status: proved
-    - source: "Section 4, sampling and coefficient extraction"
-      lean: DucciClaims.rejectOdd
-      module: Solution
-      status: proved
-    - source: "Section 4, sampling and coefficient extraction"
-      lean: DucciClaims.binarySeven
-      module: Solution
-      status: proved
-    - source: "Section 4, sampling and coefficient extraction"
-      lean: DucciClaims.binaryThree
-      module: Solution
-      status: proved
-    - source: "Section 4, three coefficients over the field of five elements"
-      lean: DucciClaims.cubeFormula
-      module: Solution
-      status: proved
-    - source: "Section 4, three coefficients over the field of five elements"
-      lean: DucciClaims.fiveOrbit
-      module: Solution
-      status: proved
-    - source: "Section 4, three coefficients over the field of five elements"
-      lean: DucciClaims.fiveKernel
-      module: Solution
-      status: proved
-    - source: "Section 4, three coefficients over the field of five elements"
-      lean: DucciClaims.fiveDepth
-      module: Solution
-      status: proved
-    - source: "Section 4, three coefficients over the field of five elements"
-      lean: DucciClaims.fiveCounts
-      module: Solution
-      status: proved
-    - source: "Section 4, three coefficients over the field of five elements"
-      lean: DucciClaims.fiveResidueGrid
-      module: Solution
-      status: proved
-    - source: "Section 4, three coefficients over the field of five elements"
-      lean: DucciClaims.fiveSlope
-      module: Solution
-      status: proved
-    - source: "Section 4, three coefficients over the field of five elements"
-      lean: DucciClaims.fiveTableValues
-      module: Solution
-      status: proved
-    - source: "Section 4, three coefficients over the field of five elements"
-      lean: DucciClaims.fiveHistogram
-      module: Solution
-      status: proved
-    - source: "Section 4, probability of determinant heights including all rejection cases"
-      lean: DucciClaims.heightProbability
-      module: Solution
-      status: proved
-    - source: "Section 4, exact coefficient formula on box perturbations"
-      lean: DucciClaims.boxHeightLaw
-      module: Solution
-      status: proved
-    - source: "Section 4, exact coefficient formula on return polynomial perturbations"
-      lean: DucciClaims.stripHeightLaw
+    - source: "Theorem 4.7, samples on free positions"
+      lean: DucciClaims.sampleSquare
       module: Solution
       status: proved

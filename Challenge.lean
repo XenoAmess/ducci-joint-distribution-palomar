@@ -7,33 +7,22 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.Ideal.Quotient.Basic
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
-
 /-!
-# Local Smith forms for two cyclic shifts and modular Ducci systems
+# Recovery and tangencies for two cyclic shifts
 
-For any odd prime this file gives the Smith exponents and the kernel sizes
-of every Ducci return in terms of the positive exponents of the return
-at orders coprime to that prime. Here `none` denotes an infinite exponent
-and `some 0` denotes a unit.
+The depth convention is none for infinity, some k for a finite exponent k.
+An uncapped observation retains all exponents, including the zero diagonal.
+The input to the matrix contact theorem is the determinant family. Its
+implicit branch, maximizing twists and exponent lists are outputs.
 -/
 @[expose] public section
-
 namespace Ducci
-open Function
-
-/-- A word of length n modulo m, with sites labelled cyclically. -/
-abbrev Word (m n : ℕ) := ZMod n → ZMod m
-/-- Simultaneous addition of each letter and its right neighbour. -/
-def step {m n : ℕ} (x : Word m n) : Word m n := fun j => x j + x (j+1)
-/-- Number of fixed points of the d-th iterate. -/
-noncomputable def fixedCount (m n d : ℕ) := Nat.card {x : Word m n // IsPeriodicPt step d x}
+open Function PowerSeries
 /-- Sum of exponents cut off at a, with none representing infinity. -/
 def truncMass (a : ℕ) (es : List (Option ℕ)) := (es.map fun e => min a (e.getD a)).sum
 /-- Reduction by one digit in the scalar ring. -/
 noncomputable def primeDrop (p a : ℕ) : ZMod (p^(a+1)) →+* ZMod (p^a) :=
   ZMod.castHom (show p^a ∣ p^(a+1) from pow_dvd_pow p (Nat.le_succ a)) _
-/-- Modular image of a diagonal entry of given exponent. Infinity evaluates to zero. -/
-def diagEntry (p a : ℕ) (e : Option ℕ) : ZMod (p^a) := (p : ZMod (p^a))^(e.getD a)
 namespace Grid
 noncomputable section
 /-- A complete set of b-th roots of unity separated by unit differences. -/
@@ -63,6 +52,11 @@ def globalCount (n d : ℕ) (A : Matrix I I (Symbol2 R)) :=
   Nat.card {x : I → Array2 R n d // matrixAct A x = 0}
 /-- Evaluate at the spatial root ζ and time root η. -/
 def value (P : Symbol2 R) (ζ η : R) := (P.eval (Polynomial.C η)).eval ζ
+/-- Test the admissible sign pairs at precision a, allowing a minus sign
+only at two and only along an axis with positive valuation. -/
+def signedValueZero (p s r : ℕ) (P : Symbol2 R) (ζ η : R) : Prop :=
+  (value P ζ η = 0) ∨ (p = 2 ∧ 0 < r ∧ value P ζ (-η) = 0) ∨
+    (p = 2 ∧ 0 < s ∧ value P (-ζ) η = 0) ∨ (p = 2 ∧ 0 < s ∧ 0 < r ∧ value P (-ζ) (-η) = 0)
 /-- At each zero the logarithmic derivatives are independent over the prime field. -/
 def independentAt (p : ℕ) (P : Symbol2 R) (ζ η : R) : Prop :=
   value P ζ η = 0 →
@@ -73,13 +67,24 @@ def zeroGrid.{u_4} {S : Type u_4} [CommRing S] (P : Symbol2 S) (z : Roots S b) (
     Finset (Charts b t) := by
   classical
   exact Finset.univ.filter (fun u => value P (z.val u.1) (w.val u.2) = 0)
+/-- The finite intermediate exponents with their multiplicities. -/
+def middleRow (p s r count k : ℕ) :=
+  (List.range k).flatMap (fun i =>
+    List.replicate (count * ((p-1)*p^i)) (some (s+r+1-2*(i+1))))
+/-- Full proposed list, with units, intermediate entries and one terminal entry per zero. -/
+def entries (p s r m : ℕ) (Z : Finset (Charts b t)) (depth : Charts b t → Option ℕ) :=
+  List.replicate (m*(b*p^s)*(t*p^r) - Z.card*p^min s r) (some 0) ++
+  middleRow p s r Z.card (min s r) ++ Z.toList.map (fun u => (depth u).map (fun c => c+(s+r)))
 end
 end Grid
 
 /-- Rank and kernel sizes prescribed by an exponent list at every precision. -/
 def KernelProfile (p d w : ℕ) (N : ℕ → ℕ) (xs : List (Option ℕ)) : Prop :=
   xs.length = w ∧ ∀ a, N a = p^(d*truncMass a xs)
-
+/-- Reduction by one digit, including ring sizes and the p-annihilator. -/
+def DigitDrop {R S : Type*} [CommRing R] [CommRing S] (p a d : ℕ) (π : R →+* S) : Prop :=
+  Function.Surjective π ∧ (∀ z, (p:R)*z = 0 ↔ π z = 0) ∧
+  (p:R)^(a+1) = 0 ∧ Nat.card R = (p^(a+1))^d ∧ Nat.card S = (p^a)^d
 section
 open PowerSeries
 variable {R : ℕ → Type*} [∀ a, CommRing (R a)] {p d : ℕ}
@@ -88,8 +93,8 @@ variable {π : ∀ a, R (a+1) →+* R a}
 def DigitCoordinates (p d : ℕ) (π : ∀ a, R (a+1) →+* R a)
     (e : ∀ a, R a ≃+ (Fin d → ZMod (p^a))) : Prop :=
   ∀ a x j, e a (π a x) j = primeDrop p a (e (a+1) x j)
-
 end
+
 namespace Grid
 noncomputable section
 /-- Finite residue extension with compatible lifts at every precision. -/
@@ -119,6 +124,24 @@ def integralSubring (p : ℕ) : Subring (∀ a, ZMod (p^a)) where
     rw [map_mul,hx a,hy a]
 /-- Ring of p-adic integers represented by compatible residues. -/
 abbrev Integral (p : ℕ) := ↥(integralSubring p)
+/-- Projection to precision a. -/
+def projection (p a : ℕ) : Integral p →+* ZMod (p^a) where
+  toFun x := x.1 a
+  map_add' _ _ := rfl
+  map_mul' _ _ := rfl
+  map_zero' := rfl
+  map_one' := rfl
+/-- Reduce the entries of an integral matrix polynomial at each precision. -/
+def levels {p : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
+    (A : Matrix I I (Symbol2 (Integral p))) (a : ℕ) := (mapSymbol (projection p a)).mapMatrix A
+
+section
+variable {p : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
+
+/-- Projection of the spatial polynomial alone. -/
+def spatialLevels (P : Matrix I I (Polynomial (Integral p))) (a : ℕ) :=
+  (Polynomial.mapRingHom (projection p a)).mapMatrix P
+end
 section
 open PowerSeries
 variable {R : Type*} [CommRing R] {b q : ℕ}
@@ -128,678 +151,595 @@ def normalize (ζ η : R) : Symbol2 R →+* Polynomial (PowerSeries R) :=
   Polynomial.eval₂RingHom
     (Polynomial.C.comp (Polynomial.eval₂RingHom PowerSeries.C (PowerSeries.C ζ * (1+X))))
     (Polynomial.C (PowerSeries.C η) * Polynomial.X)
-section
-variable {t : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
-def chartMatrix (z : Roots R b) (w : Roots R t) (A : Matrix I I (Symbol2 R)) (u : Charts b t) :=
-  (normalize (z.val u.1) (w.val u.2)).mapMatrix A
 end
 end
+noncomputable section
 section
 variable {R : Type*} [CommRing R] {n d : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
 
 def timeSymbol (P : Matrix I I (Polynomial R)) : Matrix I I (Symbol2 R) :=
   Matrix.diagonal (fun _ => Polynomial.X) - Polynomial.C.mapMatrix P
-/-- The one by one symbol Y-P(X). -/
-def scalarTime (P : Polynomial R) : Symbol2 R := Polynomial.X - Polynomial.C P
+
+/-- P evaluated on the forward spatial shift. -/
+def spatialAct (P : Matrix I I (Polynomial R)) (x : I → ZMod n → R) : I → ZMod n → R :=
+  fun i => ∑ j, (P i j).sum fun k c => fun a => c * x j (a+k)
+
+/-- P(S_n)^d - I on the original labelled states. -/
+def returnAct (d : ℕ) (P : Matrix I I (Polynomial R)) (x : I → ZMod n → R) :
+    I → ZMod n → R :=
+  (spatialAct P)^[d] x - x
+
+def returnCount (n d : ℕ) (P : Matrix I I (Polynomial R)) :=
+  Nat.card {x : I → ZMod n → R // returnAct d P x = 0}
 
 def ducciP (R : Type*) [CommRing R] : Matrix (Fin 1) (Fin 1) (Polynomial R) :=
   Matrix.of fun _ _ => 1 + Polynomial.X
 end
-
-/-- A zero entry is encoded by `none`, including over the inverse limit. -/
-def limitEntry.{u_3} (R : Type u_3) [CommRing R] (p : ℕ) (e : Option ℕ) : R :=
-  match e with
-  | none => 0
-  | some k => p^k
 end
+/-! Recovery of the signed data at a finite cap or at every depth. -/
+variable {b t : ℕ}
+/-- Only the first increase in either order affects the sign choices at two. -/
+def orderType (p i : ℕ) := if p = 2 then min i 1 else 0
+/-- The signed depth data used by the integral theorem on its zero grid.
+The same roots are used for every pair of orders. -/
+def signedData {R : ℕ → Type*} [∀ a, CommRing (R a)] (p : ℕ)
+    (Z : Finset (Charts b t)) (G : ∀ a, Symbol2 (R a))
+    (ζ : ∀ a, Fin b → R a) (η : ∀ a, Fin t → R a)
+    (d : ℕ → ℕ → Charts b t → Option ℕ) : Prop :=
+  ∀ s r, ∀ u ∈ Z, ∀ a : ℕ,
+    signedValueZero p s r (G (a+1)) (ζ (a+1) u.1) (η (a+1) u.2) ↔
+      a+1 ≤ (d s r u).getD (a+1)
+/-- An observed list after a specified common number of units is removed. -/
+def represents (p m : ℕ) (Z : Finset (Charts b t))
+    (d : ℕ → ℕ → Charts b t → Option ℕ)
+    (L : ℕ → ℕ → List (Option ℕ)) (removed : ℕ → ℕ → ℕ) : Prop :=
+  ∀ s r, (entries p s r m Z (d s r)).Perm
+    (List.replicate (removed s r) (some 0) ++ L s r)
+variable {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
+/-- Agreement with the original kernel counts at all precisions. -/
+def isListing {p : ℕ} (b t : ℕ) (A : Matrix I I (Symbol2 (Integral p)))
+    (L : ℕ → ℕ → List (Option ℕ)) (removed : ℕ → ℕ → ℕ) : Prop :=
+  ∀ s r, KernelProfile p 1 (Fintype.card I * (b*p^s) * (t*p^r))
+    (fun a => globalCount (b*p^s) (t*p^r) (levels A a))
+    (List.replicate (removed s r) (some 0) ++ L s r)
 end Grid
-noncomputable section
-def LinearSmithCoordinates {V : Type*} [AddCommGroup V] (p a : ℕ)
-    [Module (ZMod (p^a)) V] (es : List (Option ℕ)) (T : V → V) : Prop :=
-  ∃ u v : V ≃ₗ[ZMod (p^a)] (Fin es.length → ZMod (p^a)),
-    ∀ x i, v (T x) i = diagEntry p a (es.get i) * (u x) i
-
-section Towers
-
-variable {V : ℕ → Type*} [∀ a, AddCommGroup (V a)]
-
-def LinearSmithTower (p : ℕ) [∀ a, Module (ZMod (p^a)) (V a)]
-    (drop : ∀ a, V (a+1) → V a) (es : List (Option ℕ)) (T : ∀ a, V a → V a) : Prop :=
-  ∃ u v : ∀ a, V a ≃ₗ[ZMod (p^a)] (Fin es.length → ZMod (p^a)),
-    (∀ a x i, primeDrop p a (u (a+1) x i) = u a (drop a x) i) ∧
-    (∀ a x i, primeDrop p a (v (a+1) x i) = v a (drop a x) i) ∧
-    ∀ a x i, v a (T a x) i = diagEntry p a (es.get i) * u a x i
-
-end Towers
-
-namespace Diagonal
-abbrev Level (p a : ℕ) := ZMod (p^a)
-end Diagonal
-
-namespace LinearDiagonal
-open Diagonal
-variable {I : Type*}
-def reduce (p : ℕ) (I : Type*) (a : ℕ) (x : I → Level p (a+1)) : I → Level p a :=
-  fun i => primeDrop p a (x i)
-
-abbrev Presentation (p : ℕ) (es : List (Option ℕ))
-    (T : ∀ a, (I → Level p a) → I → Level p a) :=
-  LinearSmithTower (V := fun a => I → Level p a) p (reduce p I) es T
-end LinearDiagonal
-namespace BinaryReturn
-open Grid
-def integralStep {p n : ℕ} (x : ZMod n → Integral p) : ZMod n → Integral p :=
-  fun i => x i + x (i+1)
-end BinaryReturn
+/-- The exponent B at the 2-adic order r of a return time divisible by three. -/
+def cubeExponent (a s r : ℕ) :=
+  if r = 0 then 2*min a (s+1)
+  else 2*a + ∑ j ∈ Finset.range (min s r), 2^(j+1)*min a (s+r+1-2*(j+1))
+section
+variable {R : Type*} [CommRing R]
+/-- Quotient by the principal ideal generated by h. -/
+abbrev SeriesBlock (h : PowerSeries R) := PowerSeries R ⧸ Ideal.span {h}
+/-- Canonical projection to the power series quotient. -/
+noncomputable def blockMap (h : PowerSeries R) : PowerSeries R →+* SeriesBlock h :=
+  Ideal.Quotient.mk (Ideal.span {h})
+/-- Image of coefficients as constant series modulo h. -/
+noncomputable def constantIn (h : PowerSeries R) : R →+* SeriesBlock h :=
+  (blockMap h).comp PowerSeries.C
 end
-
+/-- Order q relation in the local coordinate X. -/
+noncomputable def cycleRel.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) : PowerSeries R := (1+X)^q-1
+/-- The cyclic shift represented by 1+X in the quotient. -/
+noncomputable def cycleRoot.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) :=
+  blockMap (cycleRel R q) (1+X)
+/-- The coefficient ring with one local shift adjoined. -/
+abbrev CyclicBlock.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) := SeriesBlock (cycleRel R q)
+/-- First impose the spatial relation on coefficients of the time polynomial. -/
+noncomputable def spatialEval.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) :
+    Polynomial (PowerSeries R) →+* Polynomial (CyclicBlock R q) :=
+  Polynomial.mapRingHom (blockMap (cycleRel R q))
+/-- Evaluate the time polynomial at the second shift. -/
+noncomputable def timeEval.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) :
+    Polynomial R →+* SeriesBlock (cycleRel R q) :=
+  Polynomial.eval₂RingHom (constantIn (cycleRel R q)) (cycleRoot R q)
+/-- Kernel size for the two local shifts of orders n and d. -/
+noncomputable def shiftBlockCount {R : Type*} [CommRing R] {I : Type*} [Fintype I] [DecidableEq I]
+    (n d : ℕ) (A : Matrix I I (Polynomial (PowerSeries R))) :=
+  Nat.card {x // ((timeEval (CyclicBlock R n) d).mapMatrix
+    ((spatialEval R n).mapMatrix A)).mulVec x = 0}
+/-- Initial order in the residue ring modulo c. -/
+def InitialOrder {R : Type*} [CommRing R] (c : R) (w : ℕ) (h : PowerSeries R) : Prop :=
+  IsUnit (coeff w h) ∧ ∀ j < w, c ∣ coeff j h
+/-- Kernel size of multiplication by z modulo h. -/
+noncomputable def blockCount {R : Type*} [CommRing R] (h z : PowerSeries R) :=
+  Nat.card {x : SeriesBlock h // blockMap h z*x = 0}
+/-- Add one to each finite exponent and retain infinite exponents. -/
 def raiseEntries (xs : List (Option ℕ)) := xs.map (Option.map Nat.succ)
-
-def towerList (p k : ℕ) (e : Option ℕ) : List (Option ℕ) :=
-  (List.range k).flatMap (fun j =>
-    List.replicate ((p-1)*p^(k-(j+1))) (some (2*j+1))) ++ [e.map (fun v => v+2*k)]
-
-def shiftEntries (n : ℕ) (xs : List (Option ℕ)) := xs.map (Option.map fun v => v+n)
-
+/-- Two successive list exchanges at a rational tangent. -/
 def contactStep (a b q : ℕ) (xs : List (Option ℕ)) :=
-  List.replicate (q-b) (some 1) ++ List.replicate (b-a) (some 2) ++
-    raiseEntries (raiseEntries xs)
-
+  List.replicate (q-b) (some 1) ++ List.replicate (b-a) (some 2) ++ raiseEntries (raiseEntries xs)
+/-- One list exchange from rank b to q. -/
+def exchangeTail (q b : ℕ) (xs : List (Option ℕ)) :=
+  List.replicate (q-b) (some 1) ++ raiseEntries xs
+/-- Lift 1+z to its p^i power and subtract one. -/
+noncomputable def iterLift {R : Type*} [CommRing R] (p : ℕ) (z : R) (i : ℕ) := (1+z)^(p^i)-1
+/-- Add n to finite exponents and preserve infinity. -/
+def shiftEntries (n : ℕ) (xs : List (Option ℕ)) := xs.map (Option.map fun v => v+n)
+/-- e entries differing by at most one and summing to the given depth, or all infinite. -/
+def balancedEntries (e : ℕ) : Option ℕ → List (Option ℕ)
+  | none => List.replicate e none
+  | some m => List.replicate (e-m%e) (some (m/e)) ++ List.replicate (m%e) (some (m/e+1))
+/-- Iterate the ordinary contact rule starting at layer j. -/
 def contactIterations (p A B j : ℕ) (xs : List (Option ℕ)) : ℕ → List (Option ℕ)
   | 0 => xs
   | n+1 => contactStep (A*p^(j+n)) (B*p^(j+n)) (A*p^(j+n+1))
       (contactIterations p A B j xs n)
-
-
-def localEntries (p s r : ℕ) (z : Option ℕ) :=
-  List.replicate (p^s - p^min s r) (some 0) ++
-    shiftEntries (max s r-min s r) (towerList p (min s r) z)
-
-section
-open PowerSeries
-variable {R : Type*} [CommRing R]
-abbrev SeriesBlock (h : PowerSeries R) := PowerSeries R ⧸ Ideal.span {h}
-
-noncomputable def blockMap (h : PowerSeries R) : PowerSeries R →+* SeriesBlock h :=
-  Ideal.Quotient.mk (Ideal.span {h})
-
-noncomputable def iterLift (p : ℕ) (z : R) (i : ℕ) := (1+z)^(p^i)-1
-
-noncomputable def blockCount (h l : PowerSeries R) :=
-  Nat.card {x : SeriesBlock h // blockMap h l*x = 0}
-
-noncomputable def constantIn (h : PowerSeries R) : R →+* SeriesBlock h :=
-  (blockMap h).comp PowerSeries.C
-
-noncomputable def cycleRel (R : Type*) [CommRing R] (q : ℕ) : PowerSeries R := (1+X)^q-1
-
-noncomputable def cycleRoot (R : Type*) [CommRing R] (q : ℕ) :=
-  blockMap (cycleRel R q) (1+X)
-
-noncomputable def timeEval (R : Type*) [CommRing R] (q : ℕ) :
-    Polynomial R →+* SeriesBlock (cycleRel R q) :=
-  Polynomial.eval₂RingHom (constantIn (cycleRel R q)) (cycleRoot R q)
-
-abbrev CyclicBlock (R : Type*) [CommRing R] (q : ℕ) :=
-  SeriesBlock (cycleRel R q)
-
-noncomputable def spatialEval (R : Type*) [CommRing R] (q : ℕ) :
-    Polynomial (PowerSeries R) →+* Polynomial (CyclicBlock R q) :=
-  Polynomial.mapRingHom (blockMap (cycleRel R q))
-
-variable {I : Type*} [Fintype I] [DecidableEq I]
-
-noncomputable def shiftBlockCount (n d : ℕ) (A : Matrix I I (Polynomial (PowerSeries R))) :=
-  Nat.card {x // ((timeEval (CyclicBlock R n) d).mapMatrix
-    ((spatialEval R n).mapMatrix A)).mulVec x = 0}
-end
-
-section
-variable {R : ℕ → Type*} [∀ a, CommRing (R a)]
-noncomputable def scalarDepth (x : ∀ a, R a) : Option ℕ := by
+/-- The first precision detecting a nonzero value, counted from zero. -/
+noncomputable def scalarDepth {R : ℕ → Type*} [∀ i, CommRing (R i)] (x : ∀ a, R a) : Option ℕ := by
   classical
   exact if h : ∃ n, x (n+1) ≠ 0 then some (Nat.find h) else none
-end
-
-theorem prime_one_field {p : ℕ} (hp : p.Prime) (x : ZMod (p^1)) (hx : x ≠ 0) :
-    IsUnit x := by
-  have : NeZero p := ⟨hp.ne_zero⟩
-  have unit (i : ℕ) (hi : (i : ZMod (p^1)) ≠ 0) : IsUnit (i : ZMod (p^1)) := by
-    rw [ZMod.isUnit_iff_coprime,pow_one,Nat.coprime_comm,hp.coprime_iff_not_dvd]
-    rw [Ne,ZMod.natCast_eq_zero_iff,pow_one] at hi
-    exact hi
-  simpa only [ZMod.natCast_zmod_val] using unit x.val (by rwa [ZMod.natCast_zmod_val])
-
-namespace Grid.Tower
-variable {p : ℕ}
-theorem scalar_unit (hp : p.Prime) (x : ZMod p) (hx : x ≠ 0) : IsUnit x := by
-  have h := prime_one_field hp
-  rw [pow_one] at h
-  exact h x hx
-
-
-end Grid.Tower
-
-namespace Grid.OddContact
-noncomputable section
+/-- A maximizing twist and its capped contact order. -/
+def BestTwist {R : Type*} [CommRing R] (p s : ℕ) (U : PowerSeries R) (k e : ℕ) :=
+  k < p^s ∧ e ≤ p^s ∧ X^e ∣ U-(1+X)^k ∧
+    ∀ b < p^s, ∀ n ≤ p^s, X^n ∣ U-(1+X)^b → n ≤ e
+/-- The iterated list with its final shift, including the critical first step. -/
+def twistEntries (p s j e ρ : ℕ) (T S : List (Option ℕ)) :=
+  shiftEntries (j-s+ρ) (if (p-1)*p^ρ ≤ e then
+    contactIterations p (p^ρ) e 1 (exchangeTail (p*p^ρ) e S) (s-(ρ+1))
+  else contactIterations p (p^ρ) e 0 T (s-ρ))
+/-- Contact read directly from evaluations of the reduced determinant. -/
+def DeterminantContact {R : Type*} [CommRing R] (p : ℕ)
+    (G : Polynomial (PowerSeries R)) (e : ℕ) :=
+  e ≤ p ∧ (∃ a < p, X^e ∣ G.eval ((1+X)^a)) ∧
+    ∀ a < p, ∀ j ≤ p, X^j ∣ G.eval ((1+X)^a) → j ≤ e
+end Ducci
+namespace Ducci.Grid.OddContact
 open PowerSeries
-variable {R : Type*} [CommRing R] {p : ℕ}
-
+noncomputable section
+variable {R : Type*} [CommRing R]
 /-- Solve y T = 1 + x(1+X), with v the inverse of y. -/
 def branch (x v : R) : PowerSeries R :=
   PowerSeries.C ((1+x)*v) + PowerSeries.C (x*v)*X
 
+/-- Remove the chosen power of the spatial shift. -/
 def contact (U : PowerSeries R) (k : ℕ) : PowerSeries R :=
   U * invOfUnit ((1+X)^k) 1 - 1
-
-def weighted (x y : R) : Matrix (Fin 1) (Fin 1) (Symbol2 R) :=
-  Matrix.of fun _ _ =>
-    Polynomial.C (Polynomial.C y) * Polynomial.X -
-      Polynomial.C (1 + Polynomial.C x * Polynomial.X)
-
-def oneRoot (R : Type*) [CommRing R] : Roots R 1 where
-  val _ := 1
-  pow_eq_one _ := one_pow 1
-  separated i j h := (h (Subsingleton.elim i j)).elim
-
 end
-end Grid.OddContact
-
-namespace OddReturn
+end Ducci.Grid.OddContact
+namespace Ducci
+/-- Count exponents strictly above a, with infinity counted at every level. -/
+def aboveLevel (a : ℕ) (es : List (Option ℕ)) : ℕ :=
+  (es.map fun e => if a < e.getD (a+1) then 1 else 0).sum
+namespace SlopeTest
+open PowerSeries Grid
 noncomputable section
-open Grid Polynomial
-
-abbrev Exponents := List (Option ℕ)
-
-def localRat (p s r : ℕ) (c : Option ℕ) : Exponents :=
-  shiftEntries (max s r-min s r)
-    (if p=3 ∧ 0<min s r then contactIterations p 1 2 1 [some 1,none,none] (min s r-1)
-      else contactIterations p 1 2 0 [c] (min s r))
-
-def mass (p s r a : ℕ) (c : Option ℕ) (rational : Prop) : ℕ := by
-  classical
-  exact if rational then truncMass a (localRat p s r c)
-    else truncMass a (localEntries p s r c)
-
-def row (p s r h count : ℕ) : Exponents :=
-  (List.range (min s r)).flatMap (fun i =>
-    List.replicate (count*p^i) (some (s+r+h-2*(i+1))))
-
-def ordinary (p b s r M R : ℕ) (C : Exponents) : Exponents :=
-  List.replicate (b*p^s-M*p^min s r) (some 0) ++
-    row p s r 1 ((p-1)*M-R) ++ row p s r 2 R ++ shiftEntries (s+r) C
-
-def entries (p b t s r M R : ℕ) (C : Exponents) : Exponents :=
-  let l := ordinary p b s r M R C
-  if p=3 ∧ 0<min s r ∧ Even t then
-    none :: none :: ((l.erase (some (s+r))).erase (some (s+r+1)))
-  else l
-
-def weight (p total a h k : ℕ) :=
-  ∑ i ∈ Finset.range k, p^i * min a (total+h-2*(i+1))
-
-def term (total a : ℕ) (c : Option ℕ) := min a ((c.map fun v => v+total).getD a)
-
-def exceptionCount (p t s r : ℕ) : ℕ :=
-  if p=3 ∧ 0<min s r ∧ Even t then 1 else 0
-
-section Gathering
-variable {ι : Type*} (Z : Finset ι) (rat : ι → Prop) [DecidablePred rat] (c : ι → Option ℕ)
-
-def baseList (Z : Finset ι) (c : ι → Option ℕ) : Exponents := Z.toList.map c
-end Gathering
-
-section Counting
-variable {p b t : ℕ}
-
-abbrev primeField (hp : p.Prime) : Field (ZMod p) :=
-  let _ : Nontrivial (ZMod p) := ZMod.nontrivial_iff.mpr hp.ne_one
-  Field.ofIsUnitOrEqZero (fun x => or_iff_not_imp_right.mpr (Tower.scalar_unit hp x))
-
-def H (hp : p.Prime) (b t : ℕ) : Polynomial (ZMod p) :=
-  let _ : NeZero p := ⟨hp.ne_zero⟩
-  let _ := primeField hp
-  EuclideanDomain.gcd (X^b-1) ((1+X)^t-1)
-
-def M (hp : p.Prime) (b t : ℕ) : ℕ := (H hp b t).natDegree
-
-def R (hp : p.Prime) (b t : ℕ) : ℕ :=
-  let _ : NeZero p := ⟨hp.ne_zero⟩
-  let _ := primeField hp
-  (EuclideanDomain.gcd (H hp b t) (X^(p-1)-1)).natDegree
-
-def symbol (K : Type) [CommRing K] : Symbol2 K := scalarTime (1+Polynomial.X)
-def pairs {K : Type} [CommRing K] (z : Roots K b) (w : Roots K t) :=
-  zeroGrid (symbol K) z w
-
-end Counting
-
-section Geometry
-variable {p b t : ℕ}
-
-def A (K : Type) [CommRing K] := timeSymbol (ducciP K)
-
-variable (S : Tower p)
-  (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t)
-  (cz : ∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i)
-  (cw : ∀ a j, S.π a ((W (a+1)).val j) = (W a).val j)
-
-def depth (u : Charts b t) :=
-  scalarDepth (fun a => (W a).val u.2 - (1 + (Z a).val u.1))
-
-def atChart (u : Charts b t) (a : ℕ) :=
-  chartMatrix (Z a) (W a) (A (S.R a)) u
-end Geometry
-
-section Assembly
-variable {p b t : ℕ} [NeZero b] [NeZero t] (S : Tower p)
-  (hp : p.Prime) (odd : p ≠ 2) (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
-  (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t)
-  (cz : ∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i)
-  (cw : ∀ a j, S.π a ((W (a+1)).val j) = (W a).val j)
-
-def rational (u : Charts b t) := (Z 1).val u.1 = (Z 1).val u.1 ^ p
-
-def localMass (s r a : ℕ) (u : Charts b t) :=
-  mass p s r a (depth S Z W u) (rational S Z u)
-
-def base := baseList (pairs (Z 1) (W 1)) (depth S Z W)
-
-end Assembly
-
-/-- The positive entries of a base Smith list, retaining infinities. -/
-def IsBase (p b t : ℕ) (C : Exponents) : Prop :=
-  some 0 ∉ C ∧ ∀ a, fixedCount (p^a) b t = p^truncMass a C
-
-section Orbits
-variable {p b t : ℕ} [NeZero b] [NeZero t] (S : Tower p)
-  (hp : p.Prime) (odd : p ≠ 2) (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
-  (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t)
-  (cz : ∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i)
-  (cw : ∀ a j, S.π a ((W (a+1)).val j) = (W a).val j)
-
-def adjacent (u v : ↥(pairs (Z 1) (W 1))) : Prop :=
-  (Z 1).val u.val.1 ^ p = (Z 1).val v.val.1 ∧
-  (W 1).val u.val.2 ^ p = (W 1).val v.val.2
-
-abbrev orbitRelation := Relation.EqvGen.setoid (adjacent S Z W)
-
-def orbitMass (s r a : ℕ) : ℕ :=
-  let E := orbitRelation S Z W
-  let _ := Fintype.ofFinite (Quotient E)
-  ∑ q : Quotient E,
-    Nat.card {u // Quotient.mk E u = q} * localMass S Z W s r a q.out.val
-end Orbits
+/-- The derivative ratio avoids the prime field. -/
+def transverse.{u_3} (p : ℕ) {K : Type u_3} [CommRing K] (G : Polynomial (PowerSeries K)) :=
+  ∀ z : K, z = z^p → coeff 1 (G.eval 1) + z*constantCoeff (G.derivative.eval 1) ≠ 0
+/- Exchange the two indeterminates. -/
+open Polynomial in
+def exchange.{u_3} (K : Type u_3) [CommRing K] : Symbol2 K →+* Symbol2 K :=
+  eval₂RingHom (eval₂RingHom (Polynomial.C.comp Polynomial.C) Polynomial.X)
+    (Polynomial.C Polynomial.X)
+variable {K : Type*} [CommRing K]
+/-- Nonvanishing derivative in the second coordinate. -/
+def simpleY (G : Polynomial (PowerSeries K)) := constantCoeff (G.derivative.eval 1) ≠ 0
+/-- Choose a simple direction compatible with the order of the two cycles. -/
+def oriented (p s r : ℕ) (G H : Polynomial (PowerSeries K)) (e : ℕ) :=
+  (s ≤ r ∧ simpleY G ∧ DeterminantContact p G e) ∨
+  (r ≤ s ∧ simpleY H ∧ DeterminantContact p H e)
+/-- Contact on the normalized chart, allowing either direction at equal orders. -/
+def pointContact.{u_3} {K : Type u_3} [CommRing K] (p s r : ℕ) (P : Symbol2 K) (z w : K) :=
+  oriented p s r (normalize z w P) (normalize w z (exchange K P))
 end
-end OddReturn
+end SlopeTest
 end Ducci
 
 namespace DucciClaims
-open Ducci Ducci.Grid
-
-section Return
-open OddReturn
-
-/-- Theorem 5.2, integral return at all positive lengths and times. -/
-theorem integralOddReturn {p n d : ℕ} (hp : p.Prime) (odd : p ≠ 2)
-    (hn : 0 < n) (hd : 0 < d) :
-    let s := n.factorization p
-    let r := d.factorization p
-    let b := n / p^s
-    let t := d / p^r
-    (∃ C, IsBase p b t C) ∧
-    ∀ C, IsBase p b t C →
-      let xs := OddReturn.entries p b t s r (M hp b t) (R hp b t) C
-      C.length = M hp b t ∧
-      KernelProfile p 1 n (fun a => fixedCount (p^a) n d) xs ∧
-      ∃ u v : (ZMod n → Integral p) ≃ₗ[Integral p] (Fin xs.length → Integral p),
-        ∀ x i, v (BinaryReturn.integralStep^[d] x - x) i =
-          limitEntry (Integral p) p (xs.get i) * u x i := by sorry
-
-/-- Theorem 5.2, compatible linear coordinates at every precision. -/
-theorem oddSmith {p b t : ℕ} [NeZero b] [NeZero t]
-    (hp : p.Prime) (odd : p ≠ 2) (hb : Nat.Coprime b p) (ht : Nat.Coprime t p) :
-    (∃ C, IsBase p b t C) ∧
-    ∀ C, IsBase p b t C → C.length = M hp b t ∧
-      ∀ s r,
-        let xs := OddReturn.entries p b t s r (M hp b t) (R hp b t) C
-        KernelProfile p 1 (b*p^s) (fun a => fixedCount (p^a) (b*p^s) (t*p^r)) xs ∧
-        LinearDiagonal.Presentation p xs
-          (fun a (x : Word (p^a) (b*p^s)) => step^[t*p^r] x - x) := by sorry
-
-/-- Theorem 5.2, positive Smith list at the base orders. -/
-theorem oddPositiveBase {p b t : ℕ} (hp : p.Prime) {xs : Exponents}
-    (h : LinearDiagonal.Presentation p xs (fun a (x : Word (p^a) b) => step^[t] x - x)) :
-    IsBase p b t (xs.filter (· != some 0)) := by sorry
-
-/-- Theorem 5.2, uniqueness of the positive multiset. -/
-theorem oddBaseUnique {p b t : ℕ} (hp : p.Prime) {C D : Exponents}
-    (h : IsBase p b t C) (g : IsBase p b t D) : C.Perm D := by sorry
-
-/-- Theorem 5.2, independence of the ordering of the base list. -/
-theorem oddTablePermutation {C D : Exponents} (h : C.Perm D) (p b t s r M R : ℕ) :
-    (OddReturn.entries p b t s r M R C).Perm (OddReturn.entries p b t s r M R D) := by sorry
-
-/-- Theorem 5.2, base list from the lifted pairs. -/
-theorem oddBaseFromRoots {p b t : ℕ} [NeZero b] [NeZero t] (S : Tower p)
-    (hp : p.Prime) (odd : p ≠ 2) (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
-    (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t)
-    (cz : ∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i)
-    (cw : ∀ a j, S.π a ((W (a+1)).val j) = (W a).val j) :
-    IsBase p b t (base S Z W) := by sorry
-
-section Counting
-open Polynomial
-variable {p b t : ℕ} {K : Type} [Field K] (z : Roots K b) (w : Roots K t)
-
-/-- Theorem 5.2, equation for a residue pair. -/
-theorem oddZeroPair (u : Charts b t) : u ∈ pairs z w ↔ w.val u.2 = 1+z.val u.1 := by sorry
-
-/-- Theorem 5.2, distinctness of the listed roots. -/
-theorem oddRootInjective (z : Roots K b) : Function.Injective z.val := by sorry
-
-/-- Theorem 5.2, uniqueness above a shared root. -/
-theorem oddPairProjection {u v : Charts b t} (hu : u ∈ pairs z w) (hv : v ∈ pairs z w)
-    (h : z.val u.1 = z.val v.1) : u = v := by sorry
-
-/-- Theorem 5.2, bound on the number of shared roots. -/
-theorem oddZeroBound : (pairs z w).card ≤ b := by sorry
-
-variable [NeZero b] [NeZero t]
-
-/-- Theorem 5.2, degree of a selected divisor. -/
-theorem oddCountGcd (hp : p.Prime) (φ : ZMod p →+* K)
-    (P : Polynomial (ZMod p)) (dv : P ∣ X^b-1) (Q : K → Prop) [DecidablePred Q]
-    (test : ∀ x, P.eval₂ φ x = 0 ↔ x^b = 1 ∧ (1+x)^t = 1 ∧ Q x) :
-    ((pairs z w).filter fun u => Q (z.val u.1)).card = P.natDegree := by sorry
-
-/-- Theorem 5.2, degree formula for all shared roots. -/
-theorem oddSharedRoots (hp : p.Prime) (φ : ZMod p →+* K) : (pairs z w).card = M hp b t := by sorry
-
-/-- Theorem 5.2, degree formula for the rational roots. -/
-theorem oddRationalRoots (hp : p.Prime) (φ : ZMod p →+* K) [DecidableEq K] :
-    ((pairs z w).filter fun u => z.val u.1 = z.val u.1 ^ p).card = R hp b t := by sorry
-
-end Counting
-
-section Third
-variable {b t : ℕ} [NeZero b] [NeZero t]
-
-/-- Theorem 5.2, nonvanishing of the listed roots. -/
-theorem oddRootNonzero {K : Type} [CommRing K] [Nontrivial K] (z : Roots K b) (i : Fin b) :
-    z.val i ≠ 0 := by sorry
-
-/-- Theorem 5.2, the only possible rational pair at three. -/
-theorem ternaryPair {K : Type} [Field K] (three : (3:K) = 0)
-    (z : Roots K b) (w : Roots K t) (u : Charts b t)
-    (hu : u ∈ pairs z w) (fixed : z.val u.1 = z.val u.1 ^ 3) :
-    z.val u.1 = 1 ∧ w.val u.2 = -1 ∧ Even t := by sorry
-
-/-- Theorem 5.2, parity test at three. -/
-theorem ternaryPairCount {K : Type} [Field K] [DecidableEq K] (three : (3:K) = 0)
-    (z : Roots K b) (w : Roots K t) :
-    ((pairs z w).filter fun u => z.val u.1 = z.val u.1 ^ 3).card =
-      if Even t then 1 else 0 := by sorry
-
-/-- Theorem 5.2, base depth one at the ternary pair. -/
-theorem ternaryBaseDepth (S : Tower 3) (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t)
-    (hb : Nat.Coprime b 3) (ht : Nat.Coprime t 3)
-    (cz : ∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i)
-    (cw : ∀ a j, S.π a ((W (a+1)).val j) = (W a).val j)
-    (u : Charts b t) (hu : u ∈ pairs (Z 1) (W 1))
-    (fixed : (Z 1).val u.1 = (Z 1).val u.1 ^ 3)
-    (c : Option ℕ) (hd : ∀ a : ℕ, (W (a+1)).val u.2 = 1+(Z (a+1)).val u.1 ↔
-      a+1 ≤ c.getD (a+1)) : c = some 1 := by sorry
-
-end Third
-
-section Geometry
-variable {p b t : ℕ}
-
-/-- Theorem 5.2, change of coefficients for the time symbol. -/
-theorem oddMapSymbol {K L : Type} [CommRing K] [CommRing L] (φ : K →+* L) :
-    (mapSymbol φ).mapMatrix (A K) = A L := by sorry
-
-/-- Theorem 5.2, determinant of the return symbol. -/
-theorem oddSymbolDet (K : Type) [CommRing K] : (A K).det = OddReturn.symbol K := by sorry
-
-/-- Theorem 5.2, independence at nonrational zeros. -/
-theorem oddRegular {K : Type} [Field K] (hp : p.Prime) (hzero : (p:K) = 0)
-    {x y : K} (hy : y ≠ 0) (hx : y = 1+x → x ≠ x^p) :
-    independentAt p (OddReturn.symbol K) x y := by sorry
-
-variable (S : Tower p)
-  (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t)
-  (cz : ∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i)
-  (cw : ∀ a j, S.π a ((W (a+1)).val j) = (W a).val j)
-
-include cz cw in
-/-- Theorem 5.2, zero test for the base depth. -/
-theorem oddDepthTest (hp : p.Prime) (u : Charts b t) (a : ℕ) :
-    (W a).val u.2 = 1 + (Z a).val u.1 ↔ a ≤ (depth S Z W u).getD a := by sorry
-
-/-- Theorem 5.2, determinant at a lifted pair. -/
-theorem oddChartDet (u : Charts b t) (a : ℕ) :
-    (atChart S Z W u a).det =
-      Grid.normalize ((Z a).val u.1) ((W a).val u.2) (OddReturn.symbol (S.R a)) := by sorry
-
-include cz cw in
-/-- Theorem 5.2, reduction of the chart determinants. -/
-theorem oddChartCompatibility (u : Charts b t) (a : ℕ) :
-    (atChart S Z W u (a+1)).det.map (PowerSeries.map (S.π a)) =
-      (atChart S Z W u a).det := by sorry
-
-/-- Theorem 5.2, vanishing at the origin. -/
-theorem oddChartOrigin (u : Charts b t) :
-    PowerSeries.constantCoeff ((atChart S Z W u 1).det.eval 1) = 0 ↔
-      u ∈ pairs (Z 1) (W 1) := by sorry
-
-variable [NeZero t]
-
-include cz cw in
-/-- Theorem 5.2, local count away from rational zeros. -/
-theorem oddNonrational (hp : p.Prime) (odd : p ≠ 2) (s r a : ℕ) (u : Charts b t)
-    (limit : u ∈ pairs (Z 1) (W 1) → (Z 1).val u.1 ≠ (Z 1).val u.1 ^ p) :
-    shiftBlockCount (p^s) (p^r) (atChart S Z W u (a+1)) =
-      p^(S.f * (if u ∈ pairs (Z 1) (W 1) then
-        truncMass (a+1) (localEntries p s r (depth S Z W u)) else 0)) := by sorry
-
-end Geometry
-
-section Assembly
-variable {p b t : ℕ} [NeZero b] [NeZero t] (S : Tower p)
-  (hp : p.Prime) (odd : p ≠ 2) (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
-  (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t)
-  (cz : ∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i)
-  (cw : ∀ a j, S.π a ((W (a+1)).val j) = (W a).val j)
-include hp odd hb ht cz cw
-
-/-- Theorem 5.2, all local counts. -/
-theorem oddChartMass (s r a : ℕ) (u : Charts b t) :
-    shiftBlockCount (p^s) (p^r) (atChart S Z W u (a+1)) =
-    p^(S.f * (if u ∈ pairs (Z 1) (W 1) then localMass S Z W s r (a+1) u else 0)) := by sorry
-
-/-- Theorem 5.2, fixed points from the sum over pairs. -/
-theorem oddFixedPerPair (s r a : ℕ) :
-    fixedCount (p^(a+1)) (b*p^s) (t*p^r) =
-      p^(∑ u ∈ pairs (Z 1) (W 1), localMass S Z W s r (a+1) u) := by sorry
-
-/-- Theorem 5.2, complete list on a given splitting tower. -/
-theorem oddSplitProfile (s r : ℕ) :
-    KernelProfile p 1 (b*p^s)
-      (fun a => fixedCount (p^a) (b*p^s) (t*p^r))
-      (OddReturn.entries p b t s r (M hp b t) (R hp b t) (base S Z W)) := by sorry
-
-end Assembly
-
-section Orbits
-variable {p b t : ℕ} [NeZero b] [NeZero t] (S : Tower p)
-  (hp : p.Prime) (odd : p ≠ 2) (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
-  (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t)
-  (cz : ∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i)
-  (cw : ∀ a j, S.π a ((W (a+1)).val j) = (W a).val j)
-include hp hb ht cz cw
-
-/-- Theorem 5.2, constancy of the local contribution under Frobenius. -/
-theorem oddOrbitMassConstant (s r a : ℕ) {u v : ↥(pairs (Z 1) (W 1))}
-    (h : adjacent S Z W u v) :
-    localMass S Z W s r a u.val = localMass S Z W s r a v.val := by sorry
-
-include odd in
-/-- Theorem 5.2, sum over Frobenius orbits with multiplicity. -/
-theorem oddFixedPerOrbit (s r a : ℕ) :
-    fixedCount (p^(a+1)) (b*p^s) (t*p^r) = p^(orbitMass S Z W s r (a+1)) := by sorry
-
-end Orbits
-
-/-- Theorem 5.2, one quadratic contact step. -/
-theorem oddStepMass (a u i p : ℕ) (xs : Exponents) :
-    truncMass a (shiftEntries u (contactStep (1*p^i) (2*p^i) (1*p^(i+1)) xs)) =
-      ((p-2)*p^i)*min a (1+u) + p^i*min a (2+u) + truncMass a (shiftEntries (u+2) xs) := by sorry
-
-/-- Theorem 5.2, ordinary contact layers. -/
-theorem oddContactMass (a u p k : ℕ) (c : Option ℕ) :
-    truncMass a (shiftEntries u (contactIterations p 1 2 0 [c] k)) =
-      (p-2) * weight p (u+2*k) a 1 k + weight p (u+2*k) a 2 k + term (u+2*k) a c := by sorry
-
-/-- Theorem 5.2, correction propagated through later layers. -/
-theorem ternaryMass (a u k : ℕ) :
-    truncMass a (shiftEntries u (contactIterations 3 1 2 1 [some 1,none,none] k)) +
-      min a (u+2*(k+1)) + min a (u+2*(k+1)+1) =
-    truncMass a (shiftEntries u (contactIterations 3 1 2 0 [some 1] (k+1))) + 2*a := by sorry
-
-/-- Theorem 5.2, rational contribution outside the ternary case. -/
-theorem oddRationalMass (p s r a : ℕ) (c : Option ℕ) (h : ¬(p=3 ∧ 0<min s r)) :
-    truncMass a (localRat p s r c) =
-      (p-2) * weight p (s+r) a 1 (min s r) + weight p (s+r) a 2 (min s r) +
-      term (s+r) a c := by sorry
-
-/-- Theorem 5.2, the two infinite entries at three. -/
-theorem ternaryReplacement (s r a : ℕ) (h : 0<min s r) :
-    truncMass a (localRat 3 s r (some 1)) + min a (s+r) + min a (s+r+1) =
-      (3-2) * weight 3 (s+r) a 1 (min s r) + weight 3 (s+r) a 2 (min s r) +
-      term (s+r) a (some 1) + 2*a := by sorry
-
-/-- Theorem 5.2, nonrational contribution. -/
-theorem oddNonrationalMass (p s r a : ℕ) (c : Option ℕ) :
-    truncMass a (localEntries p s r c) =
-      (p-1) * weight p (s+r) a 1 (min s r) + term (s+r) a c := by sorry
-
-/-- Theorem 5.2, truncated sum for a middle row. -/
-theorem oddRowMass (p s r a h count : ℕ) :
-    truncMass a (row p s r h count) = count * weight p (s+r) a h (min s r) := by sorry
-
-/-- Theorem 5.2, sum for the four rows before correction. -/
-theorem oddOrdinaryMass (p b s r a M R : ℕ) (C : Exponents) :
-    truncMass a (ordinary p b s r M R C) =
-      ((p-1)*M-R)*weight p (s+r) a 1 (min s r) + R*weight p (s+r) a 2 (min s r) +
-      truncMass a (shiftEntries (s+r) C) := by sorry
-
-/-- Theorem 5.2, multiplicity in a middle row. -/
-theorem oddRowLength (p s r h count : ℕ) :
-    (row p s r h count).length = count * ∑ i ∈ Finset.range (min s r), p^i := by sorry
-
-/-- Theorem 5.2, geometric sum for the multiplicities. -/
-theorem oddRowsSum {p : ℕ} (hp : 0 < p) (k : ℕ) :
-    (p-1) * (∑ i ∈ Finset.range k, p^i) + 1 = p^k := by sorry
-
-/-- Theorem 5.2, return width before correction. -/
-theorem oddTableLength {p b s r M R : ℕ} {C : Exponents} (hp : 2 ≤ p)
-    (low : R ≤ M) (high : M ≤ b) (len : C.length = M) :
-    (ordinary p b s r M R C).length = b*p^s := by sorry
-
-/-- Theorem 5.2, width and truncated sum after correction. -/
-theorem ternaryTable {p b t s r M R : ℕ} {C : Exponents}
-    (has : p=3 → 0<min s r → Even t → 0<R ∧ some 1 ∈ C) :
-    let xs := ordinary p b s r M R C
-    let ys := OddReturn.entries p b t s r M R C
-    ys.length = xs.length ∧ ∀ a, truncMass a ys +
-      exceptionCount p t s r * (min a (s+r)+min a (s+r+1)) =
-      truncMass a xs + exceptionCount p t s r * (2*a) := by sorry
-
-section Gathering
-variable {ι : Type*} (Z : Finset ι) (rat : ι → Prop) [DecidablePred rat] (c : ι → Option ℕ)
-
-/-- Theorem 5.2, one base exponent per root. -/
-theorem oddBaseCard : (baseList Z c).length = Z.card := by sorry
-
-/-- Theorem 5.2, shifted sum over the base list. -/
-theorem oddBaseMass (u a : ℕ) :
-    truncMass a (shiftEntries u (baseList Z c)) = ∑ i ∈ Z, term u a (c i) := by sorry
-
-/-- Theorem 5.2, aggregation without labels. -/
-theorem oddGather {p b t : ℕ} (hp : 2 ≤ p) (s r a : ℕ)
-    (third : p=3 → (Z.filter rat).card = if Even t then 1 else 0)
-    (one : p=3 → ∀ i ∈ Z, rat i → c i = some 1) :
-    (∑ i ∈ Z, mass p s r a (c i) (rat i)) =
-      truncMass a (OddReturn.entries p b t s r Z.card (Z.filter rat).card (baseList Z c)) := by sorry
-
-end Gathering
-end Return
-
-section Contact
-open PowerSeries OddContact
-section Series
-variable {R : Type*} [CommRing R] {p a : ℕ}
-
-/-- Theorem 5.2, affine equation in the normalized coordinates. -/
-theorem oddNormalize (x y : R) :
-    ((normalize x y).mapMatrix (timeSymbol (ducciP R))).det =
-      Polynomial.C (PowerSeries.C y) * Polynomial.X -
-        Polynomial.C (1+PowerSeries.C x * (1+X)) := by sorry
-
-/-- Theorem 5.2, solution of the affine equation. -/
-theorem oddBranchRoot (x y v : R) (inv : y*v = 1) :
-    ((normalize x y).mapMatrix (timeSymbol (ducciP R))).det.IsRoot (branch x v) := by sorry
-
-/-- Theorem 5.2, unit derivative of the equation. -/
-theorem oddBranchSimple (x y : R) (hy : IsUnit y) :
-    IsUnit (constantCoeff
-      (((normalize x y).mapMatrix (timeSymbol (ducciP R))).det.derivative.eval 1)) := by sorry
-
-/-- Theorem 5.2, constant term of the branch. -/
-theorem oddBranchOrigin (x v : R) : constantCoeff (branch x v) = (1+x)*v := by sorry
-
-/-- Theorem 5.2, removal of the matching power. -/
-theorem oddContactFactor (U : PowerSeries R) (k : ℕ) :
-    (1+X)^k * (1 + contact U k) = U := by sorry
-
-/-- Theorem 5.2, difference after clearing the unit. -/
-theorem oddContactDifference (U : PowerSeries R) (k : ℕ) :
-    (1+X)^k * contact U k = U - (1+X)^k := by sorry
-
-/-- Theorem 5.2, constant term after removing the power. -/
-theorem oddContactOrigin (U : PowerSeries R) (k : ℕ) :
-    constantCoeff (contact U k) = constantCoeff U - 1 := by sorry
-
-/-- Theorem 5.2, reduction of the contact series. -/
-theorem oddContactReduction {T : Type*} [CommRing T] (π : R →+* T) (U : PowerSeries R) (k : ℕ) :
-    PowerSeries.map π (contact U k) = contact (PowerSeries.map π U) k := by sorry
-
-/-- Theorem 5.2, linear coefficient of the matching power. -/
-theorem oddLinearTerm (k : ℕ) :
-    coeff 1 ((1+X : PowerSeries R)^k) = (k : R) := by sorry
-
-/-- Theorem 5.2, twice the quadratic coefficient of the matching power. -/
-theorem oddQuadraticTerm (k : ℕ) :
-    2 * coeff 2 ((1+X : PowerSeries R)^k) = (k : R) * (k-1) := by sorry
-
-/-- Theorem 5.2, exact order two at a rational tangent. -/
-theorem oddQuadraticContact [IsDomain R] (x v : R) (k : ℕ)
+open Ducci Ducci.Grid Function PowerSeries
+/-- The determinant extended to the coefficient ring using its scalar map.
+The additive coordinates imply that the scalar map factors through ZMod (p^a). -/
+noncomputable def gridDet {R : Type*} [CommRing R] {p f a : ℕ} {I : Type*}
+    [Fintype I] [DecidableEq I] (e : R ≃+ (Fin f → ZMod (p^a)))
+    (A : Matrix I I (Symbol2 (ZMod (p^a)))) : Symbol2 R :=
+  mapSymbol (ZMod.castHom (ringChar.dvd (show ((p^a : ℕ) : R) = 0 by
+    have h : (p^a : ℕ) • (1:R) = 0 := by
+      apply e.injective
+      rw [map_nsmul,map_zero]
+      funext i
+      simp only [Pi.smul_apply,nsmul_eq_mul,ZMod.natCast_self,zero_mul,Pi.zero_apply]
+    simpa [nsmul_eq_mul] using h)) R) A.det
+
+/-- N is the cap on the terminal depth. None keeps the full list. -/
+def cap (shift : ℕ) (N e : Option ℕ) : Option ℕ :=
+  N.elim e (fun k => some (min (shift+k) (e.getD (shift+k))))
+/-- Equality up to permutation after truncation at s+r+N. -/
+def agree (s r : ℕ) (N : Option ℕ) (xs ys : List (Option ℕ)) : Prop :=
+  (xs.map (cap (s+r) N)).Perm (ys.map (cap (s+r) N))
+open Ducci.Grid.OddContact
+open Ducci.SlopeTest
+
+theorem cubeSymmetry (a s r : ℕ) (hs : 0 < s) (hr : 0 < r) :
+    cubeExponent a s r = cubeExponent a r s := by sorry
+
+theorem observedLists (s r n : ℕ) (xs ys : List (Option ℕ)) :
+    (agree s r none xs ys ↔ xs.Perm ys) ∧
+    (agree s r (some n) xs ys ↔
+      (xs.map fun e => min (s+r+n) (e.getD (s+r+n))).Perm
+        (ys.map fun e => min (s+r+n) (e.getD (s+r+n)))) := by sorry
+
+theorem cancelRows {b t : ℕ} (p s r m : ℕ) (N : Option ℕ) (Z : Finset (Charts b t))
+    (d e : Charts b t → Option ℕ) :
+    agree s r N (entries p s r m Z d) (entries p s r m Z e) ↔
+      (Z.toList.map (fun u => cap 0 N (d u))).Perm
+        (Z.toList.map (fun u => cap 0 N (e u))) := by sorry
+
+theorem representative (p s r : ℕ) :
+    orderType p s ≤ 1 ∧ orderType p r ≤ 1 ∧
+      (p ≠ 2 → orderType p s = 0 ∧ orderType p r = 0) := by sorry
+
+theorem signedType {R : Type*} [CommRing R] (p s r : ℕ) (P : Symbol2 R) (ζ η : R) :
+    signedValueZero p (orderType p s) (orderType p r) P ζ η ↔ signedValueZero p s r P ζ η := by sorry
+
+theorem depthType {b t : ℕ} {R : ℕ → Type*} [∀ a, CommRing (R a)] {p : ℕ}
+    {Z : Finset (Charts b t)} {G : ∀ a, Symbol2 (R a)}
+    {ζ : ∀ a, Fin b → R a} {η : ∀ a, Fin t → R a}
+    {d : ℕ → ℕ → Charts b t → Option ℕ} (data : signedData p Z G ζ η d)
+    (s r : ℕ) {u : Charts b t} (hu : u ∈ Z) :
+    d (orderType p s) (orderType p r) u = d s r u := by sorry
+
+theorem fourOrders {b t : ℕ} {R : ℕ → Type*} [∀ a, CommRing (R a)] {p m : ℕ}
+    {Z : Finset (Charts b t)} {G G' : ∀ a, Symbol2 (R a)}
+    {ζ : ∀ a, Fin b → R a} {η : ∀ a, Fin t → R a}
+    {ζ' : ∀ a, Fin b → R a} {η' : ∀ a, Fin t → R a}
+    {d e : ℕ → ℕ → Charts b t → Option ℕ}
+    {L M : ℕ → ℕ → List (Option ℕ)} {removed : ℕ → ℕ → ℕ}
+    (x : signedData p Z G ζ η d) (y : signedData p Z G' ζ' η' e)
+    (l : represents p m Z d L removed) (k : represents p m Z e M removed)
+    (N : Option ℕ) (s r : ℕ) :
+    agree s r N (L s r) (M s r) ↔
+    agree (orderType p s) (orderType p r) N
+      (L (orderType p s) (orderType p r)) (M (orderType p s) (orderType p r)) := by sorry
+
+theorem integralRecovery {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
+    {p b t : ℕ} (hp : p.Prime) [NeZero b] [NeZero t]
+    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p) :
+    ∃ S : Tower p, ∀ (A B : Matrix I I (Symbol2 (Integral p))),
+      let G := gridDet (S.e 1) (levels A 1)
+      let G' := gridDet (S.e 1) (levels B 1)
+      G = G' → (∀ x y : S.R 1, x^b = 1 → y^t = 1 → independentAt p G x y) →
+      ∀ (L M : ℕ → ℕ → List (Option ℕ)) (removed : ℕ → ℕ → ℕ),
+        isListing b t A L removed → isListing b t B M removed →
+        ∀ N : Option ℕ,
+          (∀ s r : ℕ,
+            agree s r N (L s r) (M s r) ↔
+            agree (orderType p s) (orderType p r) N
+              (L (orderType p s) (orderType p r)) (M (orderType p s) (orderType p r))) ∧
+          ((∀ s r, agree s r N (L s r) (M s r)) ↔
+            ∀ s ≤ 1, ∀ r ≤ 1, agree s r N (L s r) (M s r)) ∧
+          (p ≠ 2 → ((∀ s r, agree s r N (L s r) (M s r)) ↔ agree 0 0 N (L 0 0) (M 0 0))) := by sorry
+
+theorem listingReturn {I : Type*} [Fintype I] [DecidableEq I] {b t : ℕ}
+    {p : ℕ} (hp : p.Prime) [NeZero b] [NeZero t]
+    (P : Matrix I I (Polynomial (Integral p)))
+    (L : ℕ → ℕ → List (Option ℕ))
+    (counts : ∀ s r, KernelProfile p 1 (Fintype.card I * (b*p^s))
+      (fun a => returnCount (b*p^s) (t*p^r) (spatialLevels P a)) (L s r)) :
+    isListing b t (timeSymbol P) L (fun s r => Fintype.card I*(b*p^s)*(t*p^r-1)) := by sorry
+
+theorem returnRecovery {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
+    {p b t : ℕ} (hp : p.Prime) [NeZero b] [NeZero t]
+    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p) :
+    ∃ S : Tower p, ∀ (A B : Matrix I I (Polynomial (Integral p))),
+      let G := gridDet (S.e 1) (levels (timeSymbol A) 1)
+      let G' := gridDet (S.e 1) (levels (timeSymbol B) 1)
+      G = G' → (∀ x y : S.R 1, x^b = 1 → y^t = 1 → independentAt p G x y) →
+      ∀ (L M : ℕ → ℕ → List (Option ℕ)),
+        (∀ s r, KernelProfile p 1 (Fintype.card I * (b*p^s))
+          (fun a => returnCount (b*p^s) (t*p^r) (spatialLevels A a)) (L s r)) →
+        (∀ s r, KernelProfile p 1 (Fintype.card I * (b*p^s))
+          (fun a => returnCount (b*p^s) (t*p^r) (spatialLevels B a)) (M s r)) →
+        ∀ N : Option ℕ,
+          (∀ s r : ℕ,
+            agree s r N (L s r) (M s r) ↔
+            agree (orderType p s) (orderType p r) N
+              (L (orderType p s) (orderType p r)) (M (orderType p s) (orderType p r))) ∧
+          ((∀ s r, agree s r N (L s r) (M s r)) ↔
+            ∀ s ≤ 1, ∀ r ≤ 1, agree s r N (L s r) (M s r)) ∧
+          (p ≠ 2 → ((∀ s r, agree s r N (L s r) (M s r)) ↔ agree 0 0 N (L 0 0) (M 0 0))) := by sorry
+
+theorem localLower {p s r : ℕ} (hp : p.Prime) (hs : 0 < s) (sr : s ≤ r)
+    {K I : Type*} [CommRing K] [Finite K] [Nontrivial K] [Fintype I] [DecidableEq I]
+    (hz : (p:K) = 0) (field : ∀ x : K, x ≠ 0 → IsUnit x)
+    (A : Matrix I I (Polynomial (PowerSeries K)))
+    (zero : constantCoeff (A.det.eval 1) = 0) :
+    Nat.card K ^ (p^s) ≤ shiftBlockCount (p^s) (p^r) A ∧
+    (shiftBlockCount (p^s) (p^r) A = Nat.card K ^ (p^s) →
+      constantCoeff (A.det.derivative.eval 1) ≠ 0 ∨
+      s = r ∧ coeff 1 (A.det.eval 1) ≠ 0) := by sorry
+
+theorem matrixLayers {R : ℕ → Type*} [∀ i, CommRing (R i)]
+    {π : ∀ i, R (i+1) →+* R i} {p d : ℕ}
+    {I : Type*} [Fintype I] [DecidableEq I]
+    (r : ∀ i, DigitDrop p i d (π i)) (hp : p.Prime)
+    (hd : 0 < d) (field : ∀ x : R 1, x ≠ 0 → IsUnit x)
+    (A : ∀ a, Matrix I I (Polynomial (PowerSeries (R a))))
+    (comp : ∀ a, (A (a+1)).det.map (PowerSeries.map (π a)) = (A a).det)
+    (zero : constantCoeff ((A 1).det.eval 1) = 0)
+    (simple : constantCoeff ((A 1).det.derivative.eval 1) ≠ 0) :
+    ∃ e, DeterminantContact p (A 1).det e ∧ 1 ≤ e ∧ e ≤ p ∧
+      (e = 1 ↔ transverse p (A 1).det) ∧
+      ∀ j h, let q := p^(j+1)
+             let count := fun a => shiftBlockCount q (p^(j+1+h)) (A a)
+             count 1 = p^(d*q) ∧ count (h+1) = p^(d*((h+1)*q)) ∧
+             count (h+2) = p^(d*((h+1)*q+e*p^j)) := by sorry
+
+theorem localDeficit {R : ℕ → Type*} [∀ i, CommRing (R i)]
+    {π : ∀ i, R (i+1) →+* R i} {p d : ℕ}
+    {I : Type*} [Fintype I] [DecidableEq I]
+    (r : ∀ i, DigitDrop p i d (π i)) (hp : p.Prime)
+    (hd : 0 < d) (field : ∀ x : R 1, x ≠ 0 → IsUnit x)
+    (A : ∀ a, Matrix I I (Polynomial (PowerSeries (R a))))
+    (comp : ∀ a, (A (a+1)).det.map (PowerSeries.map (π a)) = (A a).det)
+    (zero : constantCoeff ((A 1).det.eval 1) = 0)
+    (simple : constantCoeff ((A 1).det.derivative.eval 1) ≠ 0)
+    (j h : ℕ) (xs : List (Option ℕ))
+    (profile : ∀ a, 0 < a → shiftBlockCount (p^(j+1)) (p^(j+1+h)) (A a) =
+      p^(d*truncMass a xs)) :
+    ∃ e, DeterminantContact p (A 1).det e ∧ 1 ≤ e ∧ e ≤ p ∧
+      (∀ a ≤ h, aboveLevel a xs = p^(j+1)) ∧
+      xs.count (some (h+1)) + (e-1)*p^j = p^(j+1)-p^j ∧
+      (xs.count (some (h+1)) = p^(j+1)-p^j ↔ transverse p (A 1).det) := by sorry
+
+theorem exchangeCount {K : Type*} [CommRing K] [Finite K] {p a : ℕ} (hp : p.Prime) (nil : (p:K)^a = 0)
+    (s r : ℕ) (z w : K) {I : Type*} [Fintype I] [DecidableEq I]
+    (A : Matrix I I (Symbol2 K)) :
+    shiftBlockCount (p^s) (p^r) ((normalize z w).mapMatrix A) =
+      shiftBlockCount (p^r) (p^s) ((normalize w z).mapMatrix ((exchange K).mapMatrix A)) := by sorry
+
+theorem symmetricSlope {K : Type*} [CommRing K] {p : ℕ} (field : ∀ x : K, x ≠ 0 → IsUnit x) (hp : p.Prime)
+    {G H : Polynomial (PowerSeries K)}
+    (dx : coeff 1 (G.eval 1) = constantCoeff (H.derivative.eval 1))
+    (dy : coeff 1 (H.eval 1) = constantCoeff (G.derivative.eval 1)) :
+    (simpleY G ∧ transverse p G) ↔ (simpleY H ∧ transverse p H) := by sorry
+
+theorem tableCounts {p s r b t : ℕ} (hp : p.Prime) (hs : 0 < s) (hr : 0 < r) (m : ℕ)
+    (Z : Finset (Charts b t)) (depth : Charts b t → Option ℕ) :
+    aboveLevel 0 (entries p s r m Z depth) = Z.card*p^min s r ∧
+    (entries p s r m Z depth).count (some (max s r-min s r+1)) =
+      Z.card*(p^min s r - p^(min s r-1)) := by sorry
+
+theorem gridDeficit {R : ℕ → Type*} [∀ i, CommRing (R i)]
+    {π : ∀ i, R (i+1) →+* R i} {p f s r b t : ℕ}
+    {I : Type*} [Fintype I] [DecidableEq I]
+    {e : ∀ a, R a ≃+ (Fin f → ZMod (p^a))} [NeZero b] [NeZero t]
+    (co : DigitCoordinates p f π e) (hp : p.Prime)
+    (A : ∀ a, Matrix I I (Symbol2 (ZMod (p^a))))
+    (hf : 0 < f) (field : ∀ x : R 1, x ≠ 0 → IsUnit x)
+    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
+    (z : Roots (R 1) b) (w : Roots (R 1) t)
+    (comp : ∀ a, mapSymbol (primeDrop p a) (A (a+1)).det = (A a).det)
+    (hs : 0 < s) (hr : 0 < r)
+    (xs : List (Option ℕ))
+    (profile : ∀ a, a = 1 ∨ a = max s r-min s r+1 ∨ a = max s r-min s r+2 →
+      globalCount (b*p^s) (t*p^r) (A a) = p^truncMass a xs) :
+    let P := gridDet (e 1) (A 1)
+    let Z := zeroGrid P z w
+    let q := p^min s r
+    let v := p^(min s r-1)
+    let h := max s r-min s r
+    let N := aboveLevel 0 xs
+    let J := xs.count (some (h+1))
+    Z.card*q ≤ N ∧
+    ((∀ u ∈ Z, independentAt p P (z.val u.1) (w.val u.2)) ↔
+      N = Z.card*q ∧ J = Z.card*(q-v)) ∧
+    (N = Z.card*q →
+      J ≤ Z.card*(q-v) ∧ (∀ i ≤ h, aboveLevel i xs = N) ∧
+      ∃ c : Charts b t → ℕ, (∀ u ∈ Z,
+        pointContact p s r P (z.val u.1) (w.val u.2) (c u) ∧ 1 ≤ c u ∧ c u ≤ p ∧
+        (c u = 1 ↔ independentAt p P (z.val u.1) (w.val u.2))) ∧
+        J + v * ∑ u ∈ Z, (c u-1) = Z.card*(q-v)) := by sorry
+
+theorem gridEquivalence {R : ℕ → Type*} [∀ i, CommRing (R i)]
+    {π : ∀ i, R (i+1) →+* R i} {p f s r b t : ℕ}
+    {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
+    {e : ∀ a, R a ≃+ (Fin f → ZMod (p^a))} [NeZero b] [NeZero t]
+    (co : DigitCoordinates p f π e) (hp : p.Prime)
+    (A : ∀ a, Matrix I I (Symbol2 (ZMod (p^a))))
+    (hf : 0 < f) (field : ∀ x : R 1, x ≠ 0 → IsUnit x)
+    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
+    (z : Roots (R 1) b) (w : Roots (R 1) t)
+    (comp : ∀ a, mapSymbol (primeDrop p a) (A (a+1)).det = (A a).det)
+    (hs : 0 < s) (hr : 0 < r) {xs : List (Option ℕ)}
+    (profile : KernelProfile p 1 (Fintype.card I * (b*p^s) * (t*p^r))
+      (fun a => globalCount (b*p^s) (t*p^r) (A a)) xs) :
+    let P := gridDet (e 1) (A 1)
+    let M := (zeroGrid P z w).card
+    let k := min s r
+    let h := max s r-k
+    let reg := ∀ i j, independentAt p P (z.val i) (w.val j)
+    let table :=
+      ∃ (Z : ∀ a, Roots (R a) b) (W : ∀ a, Roots (R a) t) (depth : Charts b t → Option ℕ),
+        Z 1 = z ∧ W 1 = w ∧
+        (∀ a i, π a ((Z (a+1)).val i) = (Z a).val i) ∧
+        (∀ a i, π a ((W (a+1)).val i) = (W a).val i) ∧
+        (∀ u ∈ zeroGrid P z w, ∀ a : ℕ,
+          signedValueZero p s r (gridDet (e (a+1)) (A (a+1))) ((Z (a+1)).val u.1) ((W (a+1)).val u.2)
+            ↔ a+1 ≤ (depth u).getD (a+1)) ∧
+        xs.Perm (entries p s r (Fintype.card I) (zeroGrid P z w) depth)
+    let two := aboveLevel 0 xs = M*p^k ∧ xs.count (some (h+1)) = M*(p^k-p^(k-1))
+    (reg ↔ table) ∧ (table ↔ two) := by sorry
+
+theorem precisionTwo {R : ℕ → Type*} [∀ i, CommRing (R i)]
+    {π : ∀ i, R (i+1) →+* R i} {p f b t : ℕ}
+    {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
+    {e : ∀ a, R a ≃+ (Fin f → ZMod (p^a))} [NeZero b] [NeZero t]
+    (co : DigitCoordinates p f π e) (hp : p.Prime)
+    (A : ∀ a, Matrix I I (Symbol2 (ZMod (p^a))))
+    (hf : 0 < f) (field : ∀ x : R 1, x ≠ 0 → IsUnit x)
+    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
+    (z : Roots (R 1) b) (w : Roots (R 1) t)
+    (comp : ∀ a, mapSymbol (primeDrop p a) (A (a+1)).det = (A a).det) :
+    let P := gridDet (e 1) (A 1)
+    let M := (zeroGrid P z w).card
+    (∀ i j, independentAt p P (z.val i) (w.val j)) ↔
+    globalCount (b*p) (t*p) (A 1) = p^(M*p) ∧
+    globalCount (b*p) (t*p) (A 2) = p^(M*(p+1)) := by sorry
+
+theorem integralTest {p b t : ℕ} (hp : p.Prime) [NeZero b] [NeZero t]
+    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p) :
+    ∃ (S : Tower p) (z : Roots (S.R 1) b) (w : Roots (S.R 1) t),
+      (∀ x : S.R 1, x^b = 1 ↔ ∃ i, z.val i = x) ∧
+      (∀ y : S.R 1, y^t = 1 ↔ ∃ j, w.val j = y) ∧
+      ∀ {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
+        (A : Matrix I I (Symbol2 (Integral p))),
+        let P := gridDet (S.e 1) (levels A 1)
+        let M := (zeroGrid P z w).card
+        let reg := ∀ i j, independentAt p P (z.val i) (w.val j)
+        (reg ↔ globalCount (b*p) (t*p) (levels A 1) = p^(M*p) ∧
+          globalCount (b*p) (t*p) (levels A 2) = p^(M*(p+1))) ∧
+        ∀ s r, 0 < s → 0 < r →
+          ∃ xs : List (Option ℕ),
+            KernelProfile p 1 (Fintype.card I * (b*p^s) * (t*p^r))
+              (fun a => globalCount (b*p^s) (t*p^r) (levels A a)) xs ∧
+            (∃ u v : (I → Array2 (Integral p) (b*p^s) (t*p^r)) ≃ₗ[Integral p]
+                (Fin xs.length → Integral p), ∀ x i,
+              v (matrixAct A x) i = ((xs.get i).elim 0 (fun k => (p : Integral p)^k)) * u x i) ∧
+            let k := min s r
+            let h := max s r-k
+            let table :=
+              ∃ (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t) (depth : Charts b t → Option ℕ),
+                Z 1 = z ∧ W 1 = w ∧
+                (∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i) ∧
+                (∀ a i, S.π a ((W (a+1)).val i) = (W a).val i) ∧
+                (∀ u ∈ zeroGrid P z w, ∀ a : ℕ,
+                  signedValueZero p s r (gridDet (S.e (a+1)) (levels A (a+1))) ((Z (a+1)).val u.1) ((W (a+1)).val u.2)
+                    ↔ a+1 ≤ (depth u).getD (a+1)) ∧
+                xs.Perm (entries p s r (Fintype.card I) (zeroGrid P z w) depth)
+            let two := aboveLevel 0 xs = M*p^k ∧ xs.count (some (h+1)) = M*(p^k-p^(k-1))
+            ((reg ↔ table) ∧ (table ↔ two)) ∧
+            let Z := zeroGrid P z w
+            let q := p^min s r
+            let v := p^(min s r-1)
+            let N := aboveLevel 0 xs
+            let J := xs.count (some (h+1))
+            Z.card*q ≤ N ∧
+            ((∀ u ∈ Z, independentAt p P (z.val u.1) (w.val u.2)) ↔
+              N = Z.card*q ∧ J = Z.card*(q-v)) ∧
+            (N = Z.card*q →
+              J ≤ Z.card*(q-v) ∧ (∀ i ≤ h, aboveLevel i xs = N) ∧
+              ∃ c : Charts b t → ℕ, (∀ u ∈ Z,
+                pointContact p s r P (z.val u.1) (w.val u.2) (c u) ∧ 1 ≤ c u ∧ c u ≤ p ∧
+                (c u = 1 ↔ independentAt p P (z.val u.1) (w.val u.2))) ∧
+                J + v * ∑ u ∈ Z, (c u-1) = Z.card*(q-v)) := by sorry
+
+theorem maxTwist {R : Type*} [CommRing R] {p : ℕ} (hp : p.Prime) (s : ℕ) (U : PowerSeries R) :
+    ∃ k e, BestTwist p s U k e := by sorry
+
+theorem twistIndex {p e : ℕ} (hp : p.Prime) (he : 0 < e) :
+    ∃! ρ : ℕ, p^ρ ≤ e ∧ e < p^(ρ+1) := by sorry
+
+theorem testContact {R : Type*} [CommRing R] [IsLocalRing R]
+    {p s e k : ℕ} {U : PowerSeries R} (a : BestTwist p s U k e)
+    (hp : p.Prime) (hz : (p:R) = 0) (hs : 0 < s)
+    (G : Polynomial (PowerSeries R)) (root : G.IsRoot U)
+    (origin : constantCoeff U = 1) (simple : IsUnit (constantCoeff (G.derivative.eval 1))) :
+    DeterminantContact p G (min p e) := by sorry
+
+theorem blockProfile {R : ℕ → Type*} [∀ i, CommRing (R i)]
+    {π : ∀ i, R (i+1) →+* R i} {p d w : ℕ} {h z : ∀ i, PowerSeries (R i)}
+    (r : ∀ i, DigitDrop p i d (π i)) (hp : p.Prime)
+    (hd : 0 < d) (field : ∀ x : R 1, x ≠ 0 → IsUnit x)
+    (oh : ∀ a, InitialOrder (p:R a) w (h a))
+    (coh : ∀ a, PowerSeries.map (π a) (h (a+1)) = h a)
+    (coz : ∀ a, PowerSeries.map (π a) (z (a+1)) = z a) :
+    ∃ xs, KernelProfile p d w (fun a => blockCount (h a) (z a)) xs := by sorry
+
+theorem tangentProfile {R : ℕ → Type*} [∀ i, CommRing (R i)]
+    {π : ∀ i, R (i+1) →+* R i} {p d s : ℕ} {U : ∀ i, PowerSeries (R i)}
+    (r : ∀ i, DigitDrop p i d (π i)) (hp : p.Prime)
+    (hd : 0 < d) (field : ∀ x : R 1, x ≠ 0 → IsUnit x) (odd : p ≠ 2)
+    (co : ∀ a, PowerSeries.map (π a) (U (a+1)) = U a)
+    (origin : constantCoeff (U 1) = 1) (rational : coeff 1 (U 1)^p = coeff 1 (U 1))
+    (hs : 0 < s) :
+    ∃ k e ρ T S, ∃ (M : Option ℕ)
+        (V : ℕ → ∀ i, PowerSeries (R i)) (H : ∀ i, PowerSeries (R i)),
+      BestTwist p s (U 1) k e ∧ 2 ≤ e ∧ p^ρ ≤ e ∧ e < p^(ρ+1) ∧
+      (∀ l i, (1+X)^l * (1 + V l i) = U i) ∧
+      (∀ i, iterLift p X (ρ+1) = H i * iterLift p X ρ) ∧
+      (∀ l f, BestTwist p s (U 1) l f → f = e ∧ k ≡ l [MOD p^ρ] ∧
+        (p^ρ < e → k ≡ l [MOD p^(ρ+1)]) ∧
+        (p^ρ = e → e < p^s → coeff e (V l 1) ≠ coeff e (V l 1)^p) ∧
+        KernelProfile p d (p^ρ) (fun i => blockCount (iterLift p X ρ) (V l i)) T ∧
+        (ρ = 0 → T.Perm [scalarDepth (fun i => constantCoeff (U i)-1)]) ∧
+        (constantCoeff (U 2) ≠ 1 → T.Perm (List.replicate (p^ρ) (some 1))) ∧
+        ((p-1)*p^ρ ≤ e →
+          KernelProfile p d e (fun i => blockCount (iterLift p X (ρ+1)) (V l i)) S ∧
+          KernelProfile p d e (fun i => blockCount (V l i) (iterLift p X (ρ+1))) S ∧
+          (∀ i, ∃ u : (PowerSeries (R i))ˣ,
+            H i ∣ V l i - (u:PowerSeries (R i))*X^(M.getD (i*((p-1)*p^ρ)))) ∧
+          (constantCoeff (U 2) ≠ 1 → S = balancedEntries e (M.map (·+p^ρ)) ∧
+            ((p-1)*p^ρ < e → M = some ((p-1)*p^ρ))) ∧
+          (constantCoeff (U 2) = 1 → e = (p-1)*p^ρ →
+            S = exchangeTail e (p^ρ) T ∧
+            exchangeTail (p*p^ρ) e S = contactStep (p^ρ) e (p*p^ρ) T))) ∧
+      ∀ j ≥ s, KernelProfile p d (p^s)
+        (fun i => blockCount (iterLift p X s) ((U i)^(p^j)-1))
+        (twistEntries p s j e ρ T S) := by sorry
+
+theorem tangentMatrix {R : ℕ → Type*} [∀ i, CommRing (R i)]
+    {π : ∀ i, R (i+1) →+* R i} {p d : ℕ}
+    {I : Type*} [Fintype I] [DecidableEq I]
+    (r : ∀ i, DigitDrop p i d (π i)) (hp : p.Prime)
+    (hd : 0 < d) (field : ∀ x : R 1, x ≠ 0 → IsUnit x) (odd : p ≠ 2)
+    (A : ∀ a, Matrix I I (Polynomial (PowerSeries (R a))))
+    (comp : ∀ a, (A (a+1)).det.map (PowerSeries.map (π a)) = (A a).det)
+    (zero : constantCoeff ((A 1).det.eval 1) = 0)
+    (simple : constantCoeff ((A 1).det.derivative.eval 1) ≠ 0)
+    (rational : ∃ z : R 1, z = z^p ∧
+      coeff 1 ((A 1).det.eval 1) + z*constantCoeff ((A 1).det.derivative.eval 1) = 0) :
+    ∃ U : ∀ a, PowerSeries (R a),
+      (∀ a, PowerSeries.map (π a) (U (a+1)) = U a) ∧
+      (∀ a, (p:R a) ∣ constantCoeff (U a)-1) ∧ (∀ a, (A a).det.IsRoot (U a)) ∧
+      ∀ s : ℕ, 0 < s → ∃ k e ρ T S, ∃ (M : Option ℕ)
+        (V : ℕ → ∀ i, PowerSeries (R i)) (H : ∀ i, PowerSeries (R i)),
+      BestTwist p s (U 1) k e ∧ 2 ≤ e ∧ p^ρ ≤ e ∧ e < p^(ρ+1) ∧
+      DeterminantContact p (A 1).det (min p e) ∧
+      (∀ l i, (1+X)^l * (1 + V l i) = U i) ∧
+      (∀ i, iterLift p X (ρ+1) = H i * iterLift p X ρ) ∧
+      (∀ l f, BestTwist p s (U 1) l f → f = e ∧ k ≡ l [MOD p^ρ] ∧
+        (p^ρ < e → k ≡ l [MOD p^(ρ+1)]) ∧
+        (p^ρ = e → e < p^s → coeff e (V l 1) ≠ coeff e (V l 1)^p) ∧
+        KernelProfile p d (p^ρ) (fun i => blockCount (iterLift p X ρ) (V l i)) T ∧
+        (ρ = 0 → T.Perm [scalarDepth (fun i => constantCoeff (U i)-1)]) ∧
+        (constantCoeff (U 2) ≠ 1 → T.Perm (List.replicate (p^ρ) (some 1))) ∧
+        ((p-1)*p^ρ ≤ e →
+          KernelProfile p d e (fun i => blockCount (iterLift p X (ρ+1)) (V l i)) S ∧
+          KernelProfile p d e (fun i => blockCount (V l i) (iterLift p X (ρ+1))) S ∧
+          (∀ i, ∃ u : (PowerSeries (R i))ˣ,
+            H i ∣ V l i - (u:PowerSeries (R i))*X^(M.getD (i*((p-1)*p^ρ)))) ∧
+          (constantCoeff (U 2) ≠ 1 → S = balancedEntries e (M.map (·+p^ρ)) ∧
+            ((p-1)*p^ρ < e → M = some ((p-1)*p^ρ))) ∧
+          (constantCoeff (U 2) = 1 → e = (p-1)*p^ρ →
+            S = exchangeTail e (p^ρ) T ∧
+            exchangeTail (p*p^ρ) e S = contactStep (p^ρ) e (p*p^ρ) T))) ∧
+        ∀ j ≥ s, ∀ a, shiftBlockCount (p^s) (p^j) (A (a+1)) =
+          p^(d*truncMass (a+1) (twistEntries p s j e ρ T S)) := by sorry
+
+theorem affineDigit {p : ℕ} (S : Tower p) (hp : p.Prime)
+    (x y v : S.R 1) (nx : IsUnit x) (inv : y*v = 1)
+    (fixed : x = x^p) (res : y = 1+x) :
+    ∃ k : ℕ, (k:S.R 1) = x*v ∧ x*v ≠ 0 ∧ x*v ≠ 1 := by sorry
+
+theorem quadraticContact {R : Type*} [CommRing R] [IsDomain R] (x v : R) (k : ℕ)
     (h0 : (1+x)*v = 1) (h1 : (k:R) = x*v) (nz : x*v ≠ 0) (ne : x*v ≠ 1) :
     coeff 2 (contact (branch x v) k) ≠ 0 ∧
     ∀ i < 2, coeff i (contact (branch x v) k) = 0 := by sorry
 
-/-- Theorem 5.2, divisibility of the first cycle relation. -/
-theorem ternaryDivisor :
+theorem ternaryDivisor (R : Type*) [CommRing R] :
     contact (branch (1 : R) (-1)) 2 ∣ iterLift 3 X 1 := by sorry
 
-/-- Theorem 5.2, uniqueness from all precision tests. -/
-theorem oddDepthUnique {c d : Option ℕ} (h : ∀ a : ℕ, a+1 ≤ c.getD (a+1) ↔ a+1 ≤ d.getD (a+1)) :
-    c = d := by sorry
+theorem ternaryRoots {p : ℕ} (S : Tower p) (hp : p.Prime)
+    {b t : ℕ} [NeZero b] [NeZero t]
+    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
+    (x y : ∀ a, S.R a)
+    (cx : ∀ a, S.π a (x (a+1)) = x a) (cy : ∀ a, S.π a (y (a+1)) = y a)
+    (hx : ∀ a, x a ^ b = 1) (hy : ∀ a, y a ^ t = 1)
+    (fixed : x 1 = x 1 ^ p) (res : y 1 = 1+x 1) (three : p = 3) :
+    ∀ a, x a = 1 ∧ y a = -1 := by sorry
 
-/-- Theorem 5.2, exceptional first layer and subsequent layers. -/
-theorem ternaryLayers {S : Tower 3} (hp : Nat.Prime 3)
+theorem ternaryProfile {S : Tower 3} (hp : Nat.Prime 3)
     (h : ∀ a, PowerSeries (S.R a))
     (coh : ∀ a, PowerSeries.map (S.π a) (h (a+1)) = h a)
     (top : coeff 2 (h 1) ≠ 0) (small : ∀ i < 2, coeff i (h 1) = 0)
@@ -809,59 +749,8 @@ theorem ternaryLayers {S : Tower 3} (hp : Nat.Prime 3)
       (fun i => blockCount (iterLift 3 X (s+1)) (((1+X)^2*(1+h i))^(3^j)-1))
       (shiftEntries (j-(s+1)) (contactIterations 3 1 2 1 [some 1,none,none] s)) := by sorry
 
-/-- Theorem 5.2, one-root realization of the local symbol. -/
-theorem oddWeightedChart (x y : R) (u : Charts 1 1) :
-    chartMatrix (oneRoot R) (oneRoot R) (weighted x y) u =
-      (normalize x y).mapMatrix (timeSymbol (ducciP R)) := by sorry
-
-/-- Theorem 5.2, local count on the one-root grid. -/
-theorem oddWeightedCount [Finite R] (hp : p.Prime) (nil : (p:R)^a = 0) (s r : ℕ) (x y : R) :
-    globalCount (p^s) (p^r) (weighted x y) =
-      shiftBlockCount (p^s) (p^r) ((normalize x y).mapMatrix (timeSymbol (ducciP R))) := by sorry
-
-/-- Theorem 5.2, weighted action on the labelled array. -/
-theorem oddWeightedAction {q l : ℕ} (x y : R) (u : Fin 1 → Array2 R q l)
-    (i : Fin 1) (t : ZMod l) (j : ZMod q) :
-    matrixAct (weighted x y) u i t j = y * u i (t+1) j - (u i t j + x * u i t (j+1)) := by sorry
-
-/-- Theorem 5.2, interchange of spatial and time coordinates. -/
-theorem oddWeightedSwap (q l : ℕ) (x y : R) :
-    globalCount q l (weighted x y) = globalCount l q (weighted (-y) (-x)) := by sorry
-
-/-- Theorem 5.2, interchange of local block counts. -/
-theorem oddShiftSwap [Finite R] (hp : p.Prime) (nil : (p:R)^a = 0) (s r : ℕ) (x y : R) :
-    shiftBlockCount (p^s) (p^r) ((normalize x y).mapMatrix (timeSymbol (ducciP R))) =
-      shiftBlockCount (p^r) (p^s) ((normalize (-y) (-x)).mapMatrix (timeSymbol (ducciP R))) := by sorry
-
-end Series
-
-section Lifts
-variable {p : ℕ} (S : Tower p) (hp : p.Prime)
-include hp
-
-/-- Theorem 5.2, unique compatible lifts of the ternary pair. -/
-theorem ternaryLifts {b t : ℕ} [NeZero b] [NeZero t]
-    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
-    (x y : ∀ a, S.R a)
-    (cx : ∀ a, S.π a (x (a+1)) = x a) (cy : ∀ a, S.π a (y (a+1)) = y a)
-    (hx : ∀ a, x a ^ b = 1) (hy : ∀ a, y a ^ t = 1)
-    (fixed : x 1 = x 1 ^ p) (res : y 1 = 1+x 1) (three : p = 3) :
-    ∀ a, x a = 1 ∧ y a = -1 := by sorry
-
-/-- Theorem 5.2, nonzero matching slope different from one. -/
-theorem oddAffineDigit
-    (x y v : S.R 1) (nx : IsUnit x) (inv : y*v = 1)
-    (fixed : x = x^p) (res : y = 1+x) :
-    ∃ k : ℕ, (k:S.R 1) = x*v ∧ x*v ≠ 0 ∧ x*v ≠ 1 := by sorry
-
-/-- Theorem 5.2, initial layer at the base depth. -/
-theorem oddContactSeed (h : ∀ a, PowerSeries (S.R a))
-    (coh : ∀ i, PowerSeries.map (S.π i) (h (i+1)) = h i)
-    (c : Option ℕ) (hd : ∀ a : ℕ, constantCoeff (h (a+1)) = 0 ↔ a+1 ≤ c.getD (a+1)) :
-    KernelProfile p S.f (p^0) (fun i => blockCount (iterLift p X 0) (h i)) [c] := by sorry
-
-/-- Theorem 5.2, rational branch with ordered lengths. -/
-theorem oddBranchProfile (odd : p ≠ 2) (x y v : ∀ a, S.R a)
+theorem affineProfile {p : ℕ} (S : Tower p) (hp : p.Prime)
+    (odd : p ≠ 2) (x y v : ∀ a, S.R a)
     (cx : ∀ a, S.π a (x (a+1)) = x a) (cv : ∀ a, S.π a (v (a+1)) = v a)
     (nx : IsUnit (x 1)) (inv : ∀ a, y a * v a = 1)
     (fixed : x 1 = x 1 ^ p) (res : y 1 = 1+x 1)
@@ -874,26 +763,11 @@ theorem oddBranchProfile (odd : p ≠ 2) (x y v : ∀ a, S.R a)
         contactIterations p 1 2 1 [some 1,none,none] (s-1)
         else contactIterations p 1 2 0 [c] s)) := by sorry
 
-/-- Theorem 5.2, rational local count in one orientation. -/
-theorem oddOrderedContact (odd : p ≠ 2)
-    (x y : ∀ a, S.R a)
-    (cx : ∀ a, S.π a (x (a+1)) = x a) (cy : ∀ a, S.π a (y (a+1)) = y a)
-    (nx : IsUnit (x 1)) (ny : ∀ i, IsUnit (y i))
-    (fixed : x 1 = x 1 ^ p) (res : y 1 = 1+x 1)
-    (three : p = 3 → ∀ a, x a = 1 ∧ y a = -1)
-    (c : Option ℕ) (hd : ∀ a : ℕ, y (a+1) = 1+x (a+1) ↔ a+1 ≤ c.getD (a+1))
-    (s j a : ℕ) (le : s ≤ j) :
-    shiftBlockCount (p^s) (p^j) ((normalize (x (a+1)) (y (a+1))).mapMatrix
-      (timeSymbol (ducciP (S.R (a+1))))) =
-    p^(S.f * truncMass (a+1)
-      (shiftEntries (j-s) (if p = 3 ∧ 0 < s then
-        contactIterations p 1 2 1 [some 1,none,none] (s-1)
-        else contactIterations p 1 2 0 [c] s))) := by sorry
+theorem shiftSwap {R : Type*} [CommRing R] {p a : ℕ} [Finite R] (hp : p.Prime) (nil : (p:R)^a = 0) (s r : ℕ) (x y : R) :
+    shiftBlockCount (p^s) (p^r) ((normalize x y).mapMatrix (timeSymbol (ducciP R))) =
+      shiftBlockCount (p^r) (p^s) ((normalize (-y) (-x)).mapMatrix (timeSymbol (ducciP R))) := by sorry
 
-end Lifts
-
-/-- Theorem 5.2, rational local count in either orientation. -/
-theorem oddLocalContact {p : ℕ} (S : Tower p) (hp : p.Prime) (odd : p ≠ 2)
+theorem oddContact {p : ℕ} (S : Tower p) (hp : p.Prime) (odd : p ≠ 2)
     {b t : ℕ} [NeZero b] [NeZero t] (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
     (x y : ∀ a, S.R a)
     (cx : ∀ a, S.π a (x (a+1)) = x a) (cy : ∀ a, S.π a (y (a+1)) = y a)
@@ -907,7 +781,4 @@ theorem oddLocalContact {p : ℕ} (S : Tower p) (hp : p.Prime) (odd : p ≠ 2)
       (shiftEntries (max s r-min s r) (if p = 3 ∧ 0 < min s r then
         contactIterations p 1 2 1 [some 1,none,none] (min s r-1)
         else contactIterations p 1 2 0 [c] (min s r)))) := by sorry
-
-end Contact
-
 end DucciClaims

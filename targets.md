@@ -1,90 +1,52 @@
 # Comparison scope
 
-| Paper | Comparator target | Proof dependencies used by the wrapper |
+| Paper | Comparator target | Main proof dependencies |
 | --- | --- | --- |
-| Theorem 5.2, integral return at all positive lengths and times | DucciClaims.integralOddReturn | Ducci.OddReturn.integral_odd_return |
-| Theorem 5.2, compatible linear coordinates at every precision | DucciClaims.oddSmith | Ducci.OddReturn.odd_smith |
-| Theorem 5.2, positive Smith list at the base orders | DucciClaims.oddPositiveBase | Ducci.OddReturn.base_of_smith |
-| Theorem 5.2, uniqueness of the positive multiset | DucciClaims.oddBaseUnique | Ducci.OddReturn.IsBase.perm |
-| Theorem 5.2, independence of the ordering of the base list | DucciClaims.oddTablePermutation | Ducci.OddReturn.entries_perm |
-| Theorem 5.2, base list from the lifted pairs | DucciClaims.oddBaseFromRoots | Ducci.OddReturn.base_isBase |
-| Theorem 5.2, equation for a residue pair | DucciClaims.oddZeroPair | Ducci.OddReturn.pair_iff |
-| Theorem 5.2, distinctness of the listed roots | DucciClaims.oddRootInjective | Ducci.OddReturn.inject |
-| Theorem 5.2, uniqueness above a shared root | DucciClaims.oddPairProjection | Ducci.OddReturn.proj_inj |
-| Theorem 5.2, bound on the number of shared roots | DucciClaims.oddZeroBound | Ducci.OddReturn.bounded |
-| Theorem 5.2, degree of a selected divisor | DucciClaims.oddCountGcd | Ducci.OddReturn.count_gcd |
-| Theorem 5.2, degree formula for all shared roots | DucciClaims.oddSharedRoots | Ducci.OddReturn.count_M |
-| Theorem 5.2, degree formula for the rational roots | DucciClaims.oddRationalRoots | Ducci.OddReturn.count_R |
-| Theorem 5.2, nonvanishing of the listed roots | DucciClaims.oddRootNonzero | Ducci.OddReturn.root_ne |
-| Theorem 5.2, the only possible rational pair at three | DucciClaims.ternaryPair | Ducci.OddReturn.third_pair |
-| Theorem 5.2, parity test at three | DucciClaims.ternaryPairCount | Ducci.OddReturn.third_count |
-| Theorem 5.2, base depth one at the ternary pair | DucciClaims.ternaryBaseDepth | Ducci.OddReturn.third_depth |
-| Theorem 5.2, change of coefficients for the time symbol | DucciClaims.oddMapSymbol | Ducci.OddReturn.map_A |
-| Theorem 5.2, determinant of the return symbol | DucciClaims.oddSymbolDet | Ducci.OddReturn.det_A |
-| Theorem 5.2, independence at nonrational zeros | DucciClaims.oddRegular | Ducci.OddReturn.regular |
-| Theorem 5.2, zero test for the base depth | DucciClaims.oddDepthTest | Ducci.OddReturn.depth_spec |
-| Theorem 5.2, determinant at a lifted pair | DucciClaims.oddChartDet | Ducci.OddReturn.chart_det |
-| Theorem 5.2, reduction of the chart determinants | DucciClaims.oddChartCompatibility | Ducci.OddReturn.compat |
-| Theorem 5.2, vanishing at the origin | DucciClaims.oddChartOrigin | Ducci.OddReturn.origin |
-| Theorem 5.2, local count away from rational zeros | DucciClaims.oddNonrational | Ducci.OddReturn.nonrational |
-| Theorem 5.2, all local counts | DucciClaims.oddChartMass | Ducci.OddReturn.local_mass |
-| Theorem 5.2, fixed points from the sum over pairs | DucciClaims.oddFixedPerPair | Ducci.OddReturn.fixed_per_root |
-| Theorem 5.2, complete list on a given splitting tower | DucciClaims.oddSplitProfile | Ducci.OddReturn.odd_profile |
-| Theorem 5.2, constancy of the local contribution under Frobenius | DucciClaims.oddOrbitMassConstant | Ducci.OddReturn.adjacent_mass |
-| Theorem 5.2, sum over Frobenius orbits with multiplicity | DucciClaims.oddFixedPerOrbit | Ducci.OddReturn.fixed_per_orbit |
-| Theorem 5.2, one quadratic contact step | DucciClaims.oddStepMass | Ducci.OddReturn.step_mass |
-| Theorem 5.2, ordinary contact layers | DucciClaims.oddContactMass | Ducci.OddReturn.contact_mass |
-| Theorem 5.2, correction propagated through later layers | DucciClaims.ternaryMass | Ducci.OddReturn.exceptional_mass |
-| Theorem 5.2, rational contribution outside the ternary case | DucciClaims.oddRationalMass | Ducci.OddReturn.ordinary_rat |
-| Theorem 5.2, the two infinite entries at three | DucciClaims.ternaryReplacement | Ducci.OddReturn.extraordinary_rat |
-| Theorem 5.2, nonrational contribution | DucciClaims.oddNonrationalMass | Ducci.OddReturn.nrat_mass |
-| Theorem 5.2, truncated sum for a middle row | DucciClaims.oddRowMass | Ducci.OddReturn.row_mass |
-| Theorem 5.2, sum for the four rows before correction | DucciClaims.oddOrdinaryMass | Ducci.OddReturn.ordinary_mass |
-| Theorem 5.2, multiplicity in a middle row | DucciClaims.oddRowLength | Ducci.OddReturn.row_length |
-| Theorem 5.2, geometric sum for the multiplicities | DucciClaims.oddRowsSum | Ducci.OddReturn.geometric |
-| Theorem 5.2, return width before correction | DucciClaims.oddTableLength | Ducci.OddReturn.ordinary_length |
-| Theorem 5.2, width and truncated sum after correction | DucciClaims.ternaryTable | Ducci.OddReturn.exceptional_entries |
-| Theorem 5.2, one base exponent per root | DucciClaims.oddBaseCard | Ducci.OddReturn.base_length |
-| Theorem 5.2, shifted sum over the base list | DucciClaims.oddBaseMass | Ducci.OddReturn.base_mass |
-| Theorem 5.2, aggregation without labels | DucciClaims.oddGather | Ducci.OddReturn.gather |
-| Theorem 5.2, affine equation in the normalized coordinates | DucciClaims.oddNormalize | Ducci.Grid.OddContact.normalized |
-| Theorem 5.2, solution of the affine equation | DucciClaims.oddBranchRoot | Ducci.Grid.OddContact.branch_root |
-| Theorem 5.2, unit derivative of the equation | DucciClaims.oddBranchSimple | Ducci.Grid.OddContact.branch_simple |
-| Theorem 5.2, constant term of the branch | DucciClaims.oddBranchOrigin | Ducci.Grid.OddContact.branch_origin |
-| Theorem 5.2, removal of the matching power | DucciClaims.oddContactFactor | Ducci.Grid.OddContact.contact_eq |
-| Theorem 5.2, difference after clearing the unit | DucciClaims.oddContactDifference | Ducci.Grid.OddContact.contact_diff |
-| Theorem 5.2, constant term after removing the power | DucciClaims.oddContactOrigin | Ducci.Grid.OddContact.contact_origin |
-| Theorem 5.2, reduction of the contact series | DucciClaims.oddContactReduction | Ducci.Grid.OddContact.contact_map |
-| Theorem 5.2, linear coefficient of the matching power | DucciClaims.oddLinearTerm | Ducci.Grid.OddContact.coefficient_one |
-| Theorem 5.2, twice the quadratic coefficient of the matching power | DucciClaims.oddQuadraticTerm | Ducci.Grid.OddContact.coefficient_two |
-| Theorem 5.2, exact order two at a rational tangent | DucciClaims.oddQuadraticContact | Ducci.Grid.OddContact.quadratic |
-| Theorem 5.2, divisibility of the first cycle relation | DucciClaims.ternaryDivisor | Ducci.Grid.OddContact.ternary_divisor |
-| Theorem 5.2, uniqueness from all precision tests | DucciClaims.oddDepthUnique | Ducci.Grid.OddContact.depth_eq |
-| Theorem 5.2, exceptional first layer and subsequent layers | DucciClaims.ternaryLayers | Ducci.Grid.OddContact.ternary_profile |
-| Theorem 5.2, one-root realization of the local symbol | DucciClaims.oddWeightedChart | Ducci.Grid.OddContact.weighted_normalized |
-| Theorem 5.2, local count on the one-root grid | DucciClaims.oddWeightedCount | Ducci.Grid.OddContact.weighted_count |
-| Theorem 5.2, weighted action on the labelled array | DucciClaims.oddWeightedAction | Ducci.Grid.OddContact.weighted_apply |
-| Theorem 5.2, interchange of spatial and time coordinates | DucciClaims.oddWeightedSwap | Ducci.Grid.OddContact.weighted_swap |
-| Theorem 5.2, interchange of local block counts | DucciClaims.oddShiftSwap | Ducci.Grid.OddContact.shift_swap |
-| Theorem 5.2, unique compatible lifts of the ternary pair | DucciClaims.ternaryLifts | Ducci.Grid.Tower.ternary_roots |
-| Theorem 5.2, nonzero matching slope different from one | DucciClaims.oddAffineDigit | Ducci.Grid.Tower.affine_digit |
-| Theorem 5.2, initial layer at the base depth | DucciClaims.oddContactSeed | Ducci.Grid.Tower.contact_seed |
-| Theorem 5.2, rational branch with ordered lengths | DucciClaims.oddBranchProfile | Ducci.Grid.Tower.branch_profile |
-| Theorem 5.2, rational local count in one orientation | DucciClaims.oddOrderedContact | Ducci.Grid.Tower.odd_contact_le |
-| Theorem 5.2, rational local count in either orientation | DucciClaims.oddLocalContact | Ducci.Grid.Tower.odd_contact |
+| Table 1, symmetry of the positive orders | DucciClaims.cubeSymmetry | Ducci.cube_symmetry |
+| Corollary 4.3, complete and truncated observations | DucciClaims.observedLists | List.map_map |
+| Corollary 4.3, cancellation of common rows | DucciClaims.cancelRows | Ducci.Grid.agrees_iff |
+| Corollary 4.3, four or one representative orders | DucciClaims.representative | Ducci.Grid.orderType_le, Ducci.Grid.odd_type |
+| Corollary 4.3, invariance of signed tests | DucciClaims.signedType | Ducci.Grid.signed_type |
+| Corollary 4.3, invariance of terminal depths | DucciClaims.depthType | Ducci.Grid.depth_type |
+| Corollary 4.3, arbitrary common unit deletion | DucciClaims.fourOrders | Ducci.Grid.four_orders |
+| Corollary 4.3, integral matrices and finite caps | DucciClaims.integralRecovery | Ducci.Grid.integral_recovery, Ducci.Grid.Tower.slope_iff, Ducci.Grid.orderType_le, Ducci.Grid.odd_type |
+| Corollary 4.3, identification of return lists | DucciClaims.listingReturn | Ducci.Grid.isListing_return |
+| Corollary 4.3, return matrices and finite caps | DucciClaims.returnRecovery | integralRecovery, Ducci.Grid.isListing_return |
+| Theorem 3.1, lower bound and smoothness | DucciClaims.localLower | Ducci.SlopeTest.local_lower |
+| Theorem 3.1, three local kernel counts | DucciClaims.matrixLayers | Ducci.SlopeTest.matrix_layers |
+| Theorem 3.1, deficit at a smooth zero | DucciClaims.localDeficit | Ducci.SlopeTest.local_deficit |
+| Theorem 3.1, exchange of the two directions | DucciClaims.exchangeCount | Ducci.SlopeTest.exchange_count |
+| Theorem 3.1, symmetric slope criterion | DucciClaims.symmetricSlope | Ducci.SlopeTest.symmetric_test |
+| Theorem 3.1, multiplicities in the signed table | DucciClaims.tableCounts | Ducci.SlopeTest.table_counts |
+| Theorem 3.1, global lower bound, test and deficit | DucciClaims.gridDeficit | Ducci.SlopeTest.grid_test, Ducci.SlopeTest.Verdict |
+| Theorem 3.1, three equivalent conditions | DucciClaims.gridEquivalence | Ducci.SlopeTest.grid_equivalence |
+| Theorem 3.1, direct test using two kernel counts | DucciClaims.precisionTwo | Ducci.SlopeTest.precision_two |
+| Theorem 3.1, integral input with linear Smith coordinates | DucciClaims.integralTest | Ducci.Grid.Tower.exists_grid, Ducci.Grid.Tower.complete, Ducci.Grid.levels_det, precisionTwo, Ducci.Grid.matrixAct_smith_tower, Ducci.Grid.levels_comp, Ducci.smith_kernel_card, Ducci.Grid.matrixAct_limit_smith, gridEquivalence, gridDeficit, Ducci.Grid.limitEntry |
+| Theorem 3.2, existence of a maximizing twist | DucciClaims.maxTwist | Ducci.bestTwist_exists |
+| Theorem 3.2, unique order interval | DucciClaims.twistIndex | Ducci.twist_index |
+| Theorem 3.2, contact from the determinant | DucciClaims.testContact | Ducci.BestTwist.determinant_contact |
+| Theorem 3.2, existence of a compatible starting list | DucciClaims.blockProfile | Ducci.block_profile_exists |
+| Theorem 3.2, implicit series and every maximizing twist | DucciClaims.tangentProfile | Ducci.rational_tangent_profile, Ducci.twistSeries, Ducci.criticalFactor, Ducci.twist_spec, Ducci.criticalFactor_product, Ducci.BestTwist.high_order, Ducci.high_contact_bounds, Ducci.TwistSeed.reverse, Ducci.exchangeTail, Ducci.contactStep, Ducci.raiseEntries |
+| Theorem 3.2, normalized matrix without a given branch | DucciClaims.tangentMatrix | Ducci.rational_tangent_matrix, Ducci.twistSeries, Ducci.criticalFactor, Ducci.twist_spec, Ducci.criticalFactor_product, Ducci.BestTwist.high_order, Ducci.high_contact_bounds, Ducci.TwistSeed.reverse, Ducci.exchangeTail, Ducci.contactStep, Ducci.raiseEntries |
+| Odd Ducci contact, affine slope | DucciClaims.affineDigit | Ducci.Grid.Tower.affine_digit |
+| Odd Ducci contact, quadratic coefficient | DucciClaims.quadraticContact | Ducci.Grid.OddContact.quadratic |
+| Odd Ducci contact, ternary divisibility | DucciClaims.ternaryDivisor | Ducci.Grid.OddContact.ternary_divisor |
+| Odd Ducci contact, ternary roots | DucciClaims.ternaryRoots | Ducci.Grid.Tower.ternary_roots |
+| Odd Ducci contact, ternary critical list | DucciClaims.ternaryProfile | Ducci.Grid.OddContact.ternary_profile |
+| Odd Ducci contact, affine profile | DucciClaims.affineProfile | Ducci.Grid.Tower.branch_profile |
+| Odd Ducci contact, interchange of axes | DucciClaims.shiftSwap | Ducci.Grid.OddContact.shift_swap |
+| Odd Ducci contact, both orders at all positive precisions | DucciClaims.oddContact | Ducci.Grid.Tower.odd_contact |
 
-## Scope and assumptions
+## Scope and hypotheses
 
-This independent batch concerns Theorem 5.2 of *Local Smith forms for two cyclic shifts and modular Ducci systems*. The target names are distinct from those of the earlier batches. The table names the original theorem applied by each wrapper in Solution.lean.
+The targets refer to *Local Smith forms for two cyclic shifts and modular Ducci systems*. The last column identifies the lemmas used in the wrapper proofs. The local helpers cap and agree specify the observation and compare multisets by list permutation. The determinant is extended to the residue field using gridDet.
 
-- **Integral return.** `integralOddReturn` assumes an odd prime and arbitrary positive length and return time. It removes the prime powers, proves existence of a positive base list, and gives the same formula for every such list. It supplies the length of the base list, all kernel sizes, and two linear equivalences over the inverse limit of the residue rings. `oddSmith` gives compatible linear coordinates at every precision simultaneously. Neither target takes splitting data as a hypothesis.
-- **Base orders.** `IsBase` excludes unit exponents and specifies every base kernel size. The symbol `none` represents an infinite exponent, and `some 0` a unit. `oddPositiveBase` obtains this list from any compatible Smith presentation at the base orders. `oddBaseUnique` proves uniqueness up to permutation, and `oddTablePermutation` proves that the construction respects permutations. `oddBaseFromRoots` identifies a base list on a given tower of lifted roots.
-- **Two gcds.** `oddSharedRoots` and `oddRationalRoots` identify the two polynomial degrees with the number of shared residue roots and the number fixed by Frobenius. The fixed point counts are also expressed as sums of local contributions, first per pair and then per Frobenius orbit with its cardinality as weight.
-- **Local calculation.** `oddLocalContact` covers both orientations and both boundary cases for a rational residue pair. Its assumptions include a tower with compatible root lifts and the depth given by the vanishing tests. The supporting claims establish the affine branch, the matching digit, exact quadratic order, and invariance of the count under interchange of the two coordinates. `oddNonrational` treats the complementary charts.
-- **Correction at three.** `ternaryPairCount` detects the unique rational pair exactly for even prime-to-three return time. Its base depth is one. Divisibility in the first cycle relation gives the initial list with one exponent one and two infinite entries. When both prime powers have positive valuation, the correction replaces one copy each of the sum of the valuations and its successor by two infinite entries. `ternaryTable` verifies the width and the truncated sums after this replacement.
+- The Table 1 entry is the symmetry of the dyadic exponent at positive spatial and temporal orders. The boundary cases use a different formula.
+- Corollary 4.3 is stated for the original integral grid and for return matrices. The prime and both prime-to-p factors are given. The coefficient tower is an output. Equality of the reduced determinants and the slope test on the common reduction suffice. The input lists are specified by rank and kernel counts at every precision. A common number of units may be removed at each order. The return result identifies that number from the dimensions. The equivalences cover both complete lists and lists capped at s+r+N. Four tests suffice, with just the zero-order pair needed for odd primes.
+- Theorem 3.1 includes local lower bounds and the equality condition forcing a simple derivative, the three kernel layers at a smooth zero, coordinate exchange, and the global deficit formula. The gridDeficit target needs kernel counts only at precisions 1, h+1 and h+2, where h is the difference of the orders. The gridEquivalence target takes a kernel profile at all precisions and compares the slope, the signed table and the two multiplicities. The precisionTwo criterion uses only the first two kernel counts at spatial and temporal order one. The combined integralTest target takes an integral matrix with no supplied extension field, roots, profile or smoothness. It produces the tower, full residue root systems, the two-precision criterion, and for every positive pair of orders a list with linear diagonalizing maps, all three equivalent statements and the exact deficit.
+- Theorem 3.2 takes a compatible determinant family on a tower of digit reductions. At the residue zero it assumes a simple time derivative and a rational tangent. The matrix target constructs a compatible implicit series and then treats every positive spatial order. The profile target starts from the implicit series. Both include every maximizing twist, the common starting list, the critical list in both quotient orders, its balanced form at depth one, the equal-threshold rule at greater depth, and the final recurrence for every temporal order at least the spatial order. Cyclotomic depth is expressed by divisibility up to a unit modulo the factor of the spatial relation. The matrix conclusion measures the list by the kernel sizes at every positive precision.
+- The odd Ducci specialization includes the quadratic coefficient, the ternary branch and the exchange of directions. The local kernel formula applies to either ordering of the two shifts under the stated root and depth hypotheses. It treats a single chart.
 
-The scope ends at the odd return formula and its local and orbit calculations. It excludes the subsequent iteration of polynomial gcds with a Frobenius lift, the characteristic-zero resultant and the bounds on large finite exponents.
+## Verification
 
-## Local verification
-
-Challenge.lean imports only Mathlib. Its statement placeholders occur exactly at the targets listed above. The two auxiliary proofs supply the scalar field structure used to form polynomial gcds. Solution.lean imports OddReturn and proves each claim from the original theorem. Local comparisons check declaration types and reachable definitions, and a separate audit checks the axioms of every solution target. Official Palomar preflight and registration are separate steps.
+Challenge imports only Mathlib. Solution imports the first-party proof modules. The files in this directory are a local comparison candidate. Strict checks the exact declaration types, including universe parameter names. Raw compares shared definitions inside the wrapper namespace as well. Compare also checks definition bodies with normalized universe names. Audit prints the axiom dependencies of every theorem in the comparator file. The receipt records the source and object hashes and direct imports. Official preflight is separate.

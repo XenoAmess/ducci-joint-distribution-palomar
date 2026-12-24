@@ -20,12 +20,10 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers Theorem 5.2, including the local contact
-calculation, the correction at three and the sum over orbits. The
-comparison for [Theorems 1.1 and 5.1 and Corollary 1.2](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/65f4dd9ae49b24456904209090f30b77dda67fdd)
-and the [first 60 targets](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/84393e88a4d6d83eea18a2acc7e4fb3233e94893)
-remain available at their respective revisions. Further assertions in
-the paper are outside these comparisons.
+This comparison covers the two-precision test, recovery of Smith lists,
+and related local contact results. See the [earlier comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/132ac56e118d177c61fbc3aad2925477302ad99f)
+for odd returns and links to the binary, integral and counting proofs.
+The complete preprint has additional claims outside these comparisons.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the
 mathematics, formalization and verification setup. The original proof

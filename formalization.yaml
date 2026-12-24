@@ -4,8 +4,8 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the odd-prime return
-    theorem and the way the local blocks contribute to the list.
+    shifts to local symbols. This comparison covers the slope test,
+    recovery and the calculation at rational tangents.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -25,8 +25,8 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    The present comparison covers the odd-prime Ducci return theorem,
-    including the correction at three. The
+    The present comparison covers the converse slope test and recovery,
+    with additional results on contact. The
     precise hypotheses and conclusions appear in the target index.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -53,283 +53,139 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Theorem 5.2, integral return at all positive lengths and times"
-      lean: DucciClaims.integralOddReturn
+    - source: "Table 1, symmetry of the positive orders"
+      lean: DucciClaims.cubeSymmetry
       module: Solution
       status: proved
-    - source: "Theorem 5.2, compatible linear coordinates at every precision"
-      lean: DucciClaims.oddSmith
+    - source: "Corollary 4.3, complete and truncated observations"
+      lean: DucciClaims.observedLists
       module: Solution
       status: proved
-    - source: "Theorem 5.2, positive Smith list at the base orders"
-      lean: DucciClaims.oddPositiveBase
+    - source: "Corollary 4.3, cancellation of common rows"
+      lean: DucciClaims.cancelRows
       module: Solution
       status: proved
-    - source: "Theorem 5.2, uniqueness of the positive multiset"
-      lean: DucciClaims.oddBaseUnique
+    - source: "Corollary 4.3, four or one representative orders"
+      lean: DucciClaims.representative
       module: Solution
       status: proved
-    - source: "Theorem 5.2, independence of the ordering of the base list"
-      lean: DucciClaims.oddTablePermutation
+    - source: "Corollary 4.3, invariance of signed tests"
+      lean: DucciClaims.signedType
       module: Solution
       status: proved
-    - source: "Theorem 5.2, base list from the lifted pairs"
-      lean: DucciClaims.oddBaseFromRoots
+    - source: "Corollary 4.3, invariance of terminal depths"
+      lean: DucciClaims.depthType
       module: Solution
       status: proved
-    - source: "Theorem 5.2, equation for a residue pair"
-      lean: DucciClaims.oddZeroPair
+    - source: "Corollary 4.3, arbitrary common unit deletion"
+      lean: DucciClaims.fourOrders
       module: Solution
       status: proved
-    - source: "Theorem 5.2, distinctness of the listed roots"
-      lean: DucciClaims.oddRootInjective
+    - source: "Corollary 4.3, integral matrices and finite caps"
+      lean: DucciClaims.integralRecovery
       module: Solution
       status: proved
-    - source: "Theorem 5.2, uniqueness above a shared root"
-      lean: DucciClaims.oddPairProjection
+    - source: "Corollary 4.3, identification of return lists"
+      lean: DucciClaims.listingReturn
       module: Solution
       status: proved
-    - source: "Theorem 5.2, bound on the number of shared roots"
-      lean: DucciClaims.oddZeroBound
+    - source: "Corollary 4.3, return matrices and finite caps"
+      lean: DucciClaims.returnRecovery
       module: Solution
       status: proved
-    - source: "Theorem 5.2, degree of a selected divisor"
-      lean: DucciClaims.oddCountGcd
+    - source: "Theorem 3.1, lower bound and smoothness"
+      lean: DucciClaims.localLower
       module: Solution
       status: proved
-    - source: "Theorem 5.2, degree formula for all shared roots"
-      lean: DucciClaims.oddSharedRoots
+    - source: "Theorem 3.1, three local kernel counts"
+      lean: DucciClaims.matrixLayers
       module: Solution
       status: proved
-    - source: "Theorem 5.2, degree formula for the rational roots"
-      lean: DucciClaims.oddRationalRoots
+    - source: "Theorem 3.1, deficit at a smooth zero"
+      lean: DucciClaims.localDeficit
       module: Solution
       status: proved
-    - source: "Theorem 5.2, nonvanishing of the listed roots"
-      lean: DucciClaims.oddRootNonzero
+    - source: "Theorem 3.1, exchange of the two directions"
+      lean: DucciClaims.exchangeCount
       module: Solution
       status: proved
-    - source: "Theorem 5.2, the only possible rational pair at three"
-      lean: DucciClaims.ternaryPair
+    - source: "Theorem 3.1, symmetric slope criterion"
+      lean: DucciClaims.symmetricSlope
       module: Solution
       status: proved
-    - source: "Theorem 5.2, parity test at three"
-      lean: DucciClaims.ternaryPairCount
+    - source: "Theorem 3.1, multiplicities in the signed table"
+      lean: DucciClaims.tableCounts
       module: Solution
       status: proved
-    - source: "Theorem 5.2, base depth one at the ternary pair"
-      lean: DucciClaims.ternaryBaseDepth
+    - source: "Theorem 3.1, global lower bound, test and deficit"
+      lean: DucciClaims.gridDeficit
       module: Solution
       status: proved
-    - source: "Theorem 5.2, change of coefficients for the time symbol"
-      lean: DucciClaims.oddMapSymbol
+    - source: "Theorem 3.1, three equivalent conditions"
+      lean: DucciClaims.gridEquivalence
       module: Solution
       status: proved
-    - source: "Theorem 5.2, determinant of the return symbol"
-      lean: DucciClaims.oddSymbolDet
+    - source: "Theorem 3.1, direct test using two kernel counts"
+      lean: DucciClaims.precisionTwo
       module: Solution
       status: proved
-    - source: "Theorem 5.2, independence at nonrational zeros"
-      lean: DucciClaims.oddRegular
+    - source: "Theorem 3.1, integral input with linear Smith coordinates"
+      lean: DucciClaims.integralTest
       module: Solution
       status: proved
-    - source: "Theorem 5.2, zero test for the base depth"
-      lean: DucciClaims.oddDepthTest
+    - source: "Theorem 3.2, existence of a maximizing twist"
+      lean: DucciClaims.maxTwist
       module: Solution
       status: proved
-    - source: "Theorem 5.2, determinant at a lifted pair"
-      lean: DucciClaims.oddChartDet
+    - source: "Theorem 3.2, unique order interval"
+      lean: DucciClaims.twistIndex
       module: Solution
       status: proved
-    - source: "Theorem 5.2, reduction of the chart determinants"
-      lean: DucciClaims.oddChartCompatibility
+    - source: "Theorem 3.2, contact from the determinant"
+      lean: DucciClaims.testContact
       module: Solution
       status: proved
-    - source: "Theorem 5.2, vanishing at the origin"
-      lean: DucciClaims.oddChartOrigin
+    - source: "Theorem 3.2, existence of a compatible starting list"
+      lean: DucciClaims.blockProfile
       module: Solution
       status: proved
-    - source: "Theorem 5.2, local count away from rational zeros"
-      lean: DucciClaims.oddNonrational
+    - source: "Theorem 3.2, implicit series and every maximizing twist"
+      lean: DucciClaims.tangentProfile
       module: Solution
       status: proved
-    - source: "Theorem 5.2, all local counts"
-      lean: DucciClaims.oddChartMass
+    - source: "Theorem 3.2, normalized matrix without a given branch"
+      lean: DucciClaims.tangentMatrix
       module: Solution
       status: proved
-    - source: "Theorem 5.2, fixed points from the sum over pairs"
-      lean: DucciClaims.oddFixedPerPair
+    - source: "Odd Ducci contact, affine slope"
+      lean: DucciClaims.affineDigit
       module: Solution
       status: proved
-    - source: "Theorem 5.2, complete list on a given splitting tower"
-      lean: DucciClaims.oddSplitProfile
+    - source: "Odd Ducci contact, quadratic coefficient"
+      lean: DucciClaims.quadraticContact
       module: Solution
       status: proved
-    - source: "Theorem 5.2, constancy of the local contribution under Frobenius"
-      lean: DucciClaims.oddOrbitMassConstant
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, sum over Frobenius orbits with multiplicity"
-      lean: DucciClaims.oddFixedPerOrbit
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, one quadratic contact step"
-      lean: DucciClaims.oddStepMass
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, ordinary contact layers"
-      lean: DucciClaims.oddContactMass
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, correction propagated through later layers"
-      lean: DucciClaims.ternaryMass
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, rational contribution outside the ternary case"
-      lean: DucciClaims.oddRationalMass
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, the two infinite entries at three"
-      lean: DucciClaims.ternaryReplacement
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, nonrational contribution"
-      lean: DucciClaims.oddNonrationalMass
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, truncated sum for a middle row"
-      lean: DucciClaims.oddRowMass
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, sum for the four rows before correction"
-      lean: DucciClaims.oddOrdinaryMass
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, multiplicity in a middle row"
-      lean: DucciClaims.oddRowLength
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, geometric sum for the multiplicities"
-      lean: DucciClaims.oddRowsSum
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, return width before correction"
-      lean: DucciClaims.oddTableLength
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, width and truncated sum after correction"
-      lean: DucciClaims.ternaryTable
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, one base exponent per root"
-      lean: DucciClaims.oddBaseCard
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, shifted sum over the base list"
-      lean: DucciClaims.oddBaseMass
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, aggregation without labels"
-      lean: DucciClaims.oddGather
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, affine equation in the normalized coordinates"
-      lean: DucciClaims.oddNormalize
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, solution of the affine equation"
-      lean: DucciClaims.oddBranchRoot
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, unit derivative of the equation"
-      lean: DucciClaims.oddBranchSimple
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, constant term of the branch"
-      lean: DucciClaims.oddBranchOrigin
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, removal of the matching power"
-      lean: DucciClaims.oddContactFactor
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, difference after clearing the unit"
-      lean: DucciClaims.oddContactDifference
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, constant term after removing the power"
-      lean: DucciClaims.oddContactOrigin
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, reduction of the contact series"
-      lean: DucciClaims.oddContactReduction
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, linear coefficient of the matching power"
-      lean: DucciClaims.oddLinearTerm
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, twice the quadratic coefficient of the matching power"
-      lean: DucciClaims.oddQuadraticTerm
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, exact order two at a rational tangent"
-      lean: DucciClaims.oddQuadraticContact
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, divisibility of the first cycle relation"
+    - source: "Odd Ducci contact, ternary divisibility"
       lean: DucciClaims.ternaryDivisor
       module: Solution
       status: proved
-    - source: "Theorem 5.2, uniqueness from all precision tests"
-      lean: DucciClaims.oddDepthUnique
+    - source: "Odd Ducci contact, ternary roots"
+      lean: DucciClaims.ternaryRoots
       module: Solution
       status: proved
-    - source: "Theorem 5.2, exceptional first layer and subsequent layers"
-      lean: DucciClaims.ternaryLayers
+    - source: "Odd Ducci contact, ternary critical list"
+      lean: DucciClaims.ternaryProfile
       module: Solution
       status: proved
-    - source: "Theorem 5.2, one-root realization of the local symbol"
-      lean: DucciClaims.oddWeightedChart
+    - source: "Odd Ducci contact, affine profile"
+      lean: DucciClaims.affineProfile
       module: Solution
       status: proved
-    - source: "Theorem 5.2, local count on the one-root grid"
-      lean: DucciClaims.oddWeightedCount
+    - source: "Odd Ducci contact, interchange of axes"
+      lean: DucciClaims.shiftSwap
       module: Solution
       status: proved
-    - source: "Theorem 5.2, weighted action on the labelled array"
-      lean: DucciClaims.oddWeightedAction
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, interchange of spatial and time coordinates"
-      lean: DucciClaims.oddWeightedSwap
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, interchange of local block counts"
-      lean: DucciClaims.oddShiftSwap
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, unique compatible lifts of the ternary pair"
-      lean: DucciClaims.ternaryLifts
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, nonzero matching slope different from one"
-      lean: DucciClaims.oddAffineDigit
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, initial layer at the base depth"
-      lean: DucciClaims.oddContactSeed
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, rational branch with ordered lengths"
-      lean: DucciClaims.oddBranchProfile
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, rational local count in one orientation"
-      lean: DucciClaims.oddOrderedContact
-      module: Solution
-      status: proved
-    - source: "Theorem 5.2, rational local count in either orientation"
-      lean: DucciClaims.oddLocalContact
+    - source: "Odd Ducci contact, both orders at all positive precisions"
+      lean: DucciClaims.oddContact
       module: Solution
       status: proved

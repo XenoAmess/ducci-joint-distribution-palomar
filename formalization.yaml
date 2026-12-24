@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the six lifts and the four necessary classes in Proposition 4.5.
+    shifts to local symbols. This comparison covers the joint distribution from Smith factors, the divisor formulas and the cost per cell.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers the six lifts and the four necessary classes in Proposition 4.5.
+    This comparison covers the joint distribution from Smith factors, the divisor formulas and the cost per cell.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,67 +50,275 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Factorization modulo eight"
-      lean: DucciClaims.fourCyclotomic
+    - source: "Proposition 8.1, joint counts from the two return lists"
+      lean: DucciClaims.jointFromSmithLists
       module: Solution
       status: proved
-    - source: "Integer coordinates for all signed evaluations"
-      lean: DucciClaims.fourSignedEvaluation
+    - source: "Section 6, compatible diagonalization at the base orders"
+      lean: DucciClaims.factorsShortSmith
       module: Solution
       status: proved
-    - source: "Tests at precision two and three"
-      lean: DucciClaims.fourDivisibility
+    - source: "Section 6, positive part of the base Smith list"
+      lean: DucciClaims.factorsBase
       module: Solution
       status: proved
-    - source: "Six rows of signed depths"
-      lean: DucciClaims.fourSignedChecks
+    - source: "Section 6, base after removing prime powers"
+      lean: DucciClaims.factorsShortBase
       module: Solution
       status: proved
-    - source: "Frobenius on the six pairs"
-      lean: DucciClaims.fourOrbitCycles
+    - source: "Section 6, independence from the chosen base presentation"
+      lean: DucciClaims.factorsPermutation
       module: Solution
       status: proved
-    - source: "Common reduction of every row"
-      lean: DucciClaims.fourCommonReduction
+    - source: "Section 6, integral coordinates and the kernel profile"
+      lean: DucciClaims.integralRows
       module: Solution
       status: proved
-    - source: "Threshold count at depth two"
-      lean: DucciClaims.fourThreshold
+    - source: "Section 6, linear coordinates compatible with reduction"
+      lean: DucciClaims.compatibleRows
       module: Solution
       status: proved
-    - source: "Complete terminal lists"
-      lean: DucciClaims.fourTerminalComparison
+    - source: "Section 6, product of truncated prime powers"
+      lean: DucciClaims.factorsMass
       module: Solution
       status: proved
-    - source: "Six complete profiles at all orders"
-      lean: DucciClaims.fourAllOrders
+    - source: "Section 6, fixed counts over a prime power"
+      lean: DucciClaims.factorsPrimeReturns
       module: Solution
       status: proved
-    - source: "Scalar kernel counts at every precision"
-      lean: DucciClaims.fourScalarCounts
+    - source: "Section 6, both products at an arbitrary modulus"
+      lean: DucciClaims.factorsGlobalCounts
       module: Solution
       status: proved
-    - source: "Compatible linear changes at all finite precisions"
-      lean: DucciClaims.fourLinearSmith
+    - source: "Section 6, the initial pair of the zero word"
+      lean: DucciClaims.factorsOrigin
       module: Solution
       status: proved
-    - source: "Diagonalization at a given precision"
-      lean: DucciClaims.fourSmithAt
+    - source: "Section 6, existence of simultaneous splitting systems"
+      lean: DucciClaims.factorsSetup
       module: Solution
       status: proved
-    - source: "Linear changes over the integral inverse limit"
-      lean: DucciClaims.fourIntegralSmith
+    - source: "Section 6, coprimality of the translated order"
+      lean: DucciClaims.factorsCoprime
       module: Solution
       status: proved
-    - source: "Full and capped comparisons of any two rows"
-      lean: DucciClaims.fourCompareRows
+    - source: "Section 6, positivity of a finite depth"
+      lean: DucciClaims.factorsDepth
       module: Solution
       status: proved
-    - source: "Fixed pairs of rows from the proof"
-      lean: DucciClaims.fourExplicitWitnesses
+    - source: "Section 6, equality of the Smith and orbit products"
+      lean: DucciClaims.factorsOrbitProduct
       module: Solution
       status: proved
-    - source: "Independence of all four observation types"
-      lean: DucciClaims.fourIndependentClasses
+    - source: "Section 6, the contribution of each binary root"
+      lean: DucciClaims.factorsBinaryMass
+      module: Solution
+      status: proved
+    - source: "Section 6, fixed counts over the binary field"
+      lean: DucciClaims.factorsBinaryField
+      module: Solution
+      status: proved
+    - source: "Section 6, odd part and power of two"
+      lean: DucciClaims.factorsBinaryParts
+      module: Solution
+      status: proved
+    - source: "Section 6, doubling both length and time"
+      lean: DucciClaims.doubleBoth
+      module: Solution
+      status: proved
+    - source: "Section 6, doubling the length at odd time"
+      lean: DucciClaims.doubleOdd
+      module: Solution
+      status: proved
+    - source: "Section 6, odd least periods after doubling"
+      lean: DucciClaims.doubleOddExact
+      module: Solution
+      status: proved
+    - source: "Section 6, least periods after doubling at every positive time"
+      lean: DucciClaims.doubleExact
+      module: Solution
+      status: proved
+    - source: "Proposition 7.1, one-based indexing of the individual entries"
+      lean: DucciClaims.individualIndex
+      module: Solution
+      status: proved
+    - source: "Proposition 7.1, partition into logarithmic intervals"
+      lean: DucciClaims.splitTailGroups
+      module: Solution
+      status: proved
+    - source: "Proposition 7.1, residue representatives after truncation"
+      lean: DucciClaims.clippedResidue
+      module: Solution
+      status: proved
+    - source: "Proposition 7.1, residue representatives in the interval"
+      lean: DucciClaims.tailResidueCount
+      module: Solution
+      status: proved
+    - source: "Proposition 7.1, floor quotient interpreted as a residue count"
+      lean: DucciClaims.tailResidueTerm
+      module: Solution
+      status: proved
+    - source: "Proposition 7.1, sum of all clipped residue counts"
+      lean: DucciClaims.tailResidueTotal
+      module: Solution
+      status: proved
+    - source: "Proposition 7.1, grouped contribution at every precision"
+      lean: DucciClaims.groupedFloor
+      module: Solution
+      status: proved
+    - source: "Proposition 7.1, width of all lower groups and the initial term"
+      lean: DucciClaims.lowerWidth
+      module: Solution
+      status: proved
+    - source: "Proposition 7.1, increment of the grouped formula"
+      lean: DucciClaims.groupedIncrement
+      module: Solution
+      status: proved
+    - source: "Proposition 7.1, individual entries give the tail exponent"
+      lean: DucciClaims.floorTail
+      module: Solution
+      status: proved
+    - source: "Proposition 7.1, kernel count for every even length"
+      lean: DucciClaims.floorKernel
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, value at zero"
+      lean: DucciClaims.factorsMoebiusZero
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, value at one"
+      lean: DucciClaims.factorsMoebiusOne
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, divisor sums"
+      lean: DucciClaims.factorsMoebiusSum
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, uniqueness from divisor sums"
+      lean: DucciClaims.factorsMoebiusUnique
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, integer inversion at positive periods"
+      lean: DucciClaims.factorsExact
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, partial sums of the height contributions"
+      lean: DucciClaims.factorsPartial
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, stationary kernel count at every modulus"
+      lean: DucciClaims.factorsSaturated
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, total of the height contributions"
+      lean: DucciClaims.factorsHeightTotal
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, vanishing above the last height"
+      lean: DucciClaims.factorsPastHeight
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, vanishing outside the period interval"
+      lean: DucciClaims.factorsPastPeriod
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, partition of periodic points"
+      lean: DucciClaims.factorsPeriodic
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, periodic points times the stationary kernel size"
+      lean: DucciClaims.factorsPeriodicMass
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, sum of the exact period counts"
+      lean: DucciClaims.factorsPeriodTotal
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, total over all heights and periods"
+      lean: DucciClaims.factorsJointTotal
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, unique pair for each labelled word"
+      lean: DucciClaims.factorsUniquePair
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, the full range of possible pairs"
+      lean: DucciClaims.factorsPairBounds
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, distribution of the preperiod"
+      lean: DucciClaims.factorsEntryProbability
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, distribution of the period"
+      lean: DucciClaims.factorsPeriodProbability
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, independence for a uniform start"
+      lean: DucciClaims.factorsIndependence
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, divisibility and number of cycles"
+      lean: DucciClaims.factorsCycles
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, number of starts with prescribed component periods"
+      lean: DucciClaims.factorsMixedProduct
+      module: Solution
+      status: proved
+    - source: "Example after Proposition 8.1, fixed counts modulo three"
+      lean: DucciClaims.tripleModuloThree
+      module: Solution
+      status: proved
+    - source: "Example after Proposition 8.1, fixed counts modulo four"
+      lean: DucciClaims.tripleModuloFour
+      module: Solution
+      status: proved
+    - source: "Example after Proposition 8.1, fixed counts modulo twelve"
+      lean: DucciClaims.tripleModuloTwelve
+      module: Solution
+      status: proved
+    - source: "Example after Proposition 8.1, the exact count and the product of exact counts"
+      lean: DucciClaims.tripleExactSix
+      module: Solution
+      status: proved
+    - source: "Example after Proposition 8.1, height one and period six"
+      lean: DucciClaims.tripleJointSix
+      module: Solution
+      status: proved
+    - source: "Example after Proposition 8.1, least common multiple of the two component periods"
+      lean: DucciClaims.factorsCrtPeriod
+      module: Solution
+      status: proved
+    - source: "Example after Proposition 8.1, existence of a mixed pair of periods two and three"
+      lean: DucciClaims.tripleMixedPair
+      module: Solution
+      status: proved
+    - source: "Example after Proposition 8.1, six mixed starts and a deficit of 138"
+      lean: DucciClaims.tripleMixedCounts
+      module: Solution
+      status: proved
+    - source: "Theorem 8.2, evaluation of the two tail factors"
+      lean: DucciClaims.costTail
+      module: Solution
+      status: proved
+    - source: "Theorem 8.2, evaluation of the two binary exponents"
+      lean: DucciClaims.costExponent
+      module: Solution
+      status: proved
+    - source: "Theorem 8.2, evaluation of the column factor"
+      lean: DucciClaims.costColumn
+      module: Solution
+      status: proved
+    - source: "Theorem 8.2, evaluation on labelled words"
+      lean: DucciClaims.costCell
+      module: Solution
+      status: proved
+    - source: "Theorem 8.2, integer operation count for the expression"
+      lean: DucciClaims.costOperations
+      module: Solution
+      status: proved
+    - source: "Theorem 8.2, the stated work bound with the odd part and valuation supplied"
+      lean: DucciClaims.linearCell
       module: Solution
       status: proved

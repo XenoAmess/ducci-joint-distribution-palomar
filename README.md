@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers the six lifts and the four necessary classes in Proposition 4.5.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/395c193d22da565c283b6d218994749bf4b95d17)
+This comparison covers the joint distribution from Smith factors, the divisor formulas and the cost per cell.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/80541cb0a553e92f4bb8855d84adad0c1af5131d)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

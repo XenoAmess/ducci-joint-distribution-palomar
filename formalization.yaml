@@ -1,0 +1,45 @@
+version: "v0.4"
+project:
+  name: Local Smith forms for two cyclic shifts and modular Ducci systems
+  description: >-
+    Count labelled starts of the modular Ducci map by preperiod and
+    least eventual period. Compute Smith profiles by reducing two cyclic
+    shifts to local symbols. The comparison includes results on power
+    kernels, fixed points and the joint distribution.
+  authors: [Jin Xu]
+  responsible_maintainers: [Jin Xu]
+  license: MIT
+repository:
+  role: substantive-development
+classification:
+  arxiv: [math.RA]
+  msc2020: [15A21, 37P25]
+sources:
+  - title: Local Smith forms for two cyclic shifts and modular Ducci systems
+    type: article
+    id: 10.5281/zenodo.25603187
+    location: https://doi.org/10.5281/zenodo.25603187
+    relationship: formalizes
+    authors: [Jin Xu]
+    note: The v1 preprint, supplemented by further proofs of statements in that version.
+status:
+  scope: >-
+    Partial formalization. The explicit targets are in Challenge.lean.
+    The numerical period criterion holds for all positive moduli and lengths.
+    The full orbit description uses the per-orbit fixed count formula as
+    a hypothesis. The grid calculation requires an unramified tower and
+    a splitting family of residue roots. Further hypotheses and exact
+    boundaries are specified in the independent statements and target index.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      models: [GPT-6]
+      framework: OpenAI Codex
+      tool_setup: >-
+        OpenAI Codex assisted with mathematics, proof development, Lean
+        verification, manuscript preparation and the comparison setup.
+        Lean 4.37.1 and Mathlib are pinned in the project.
+  notes: Jin Xu selected the problem and is the responsible maintainer.

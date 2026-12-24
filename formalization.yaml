@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the two lifting families, orbit laws and free coefficients in Section 4.
+    shifts to local symbols. This comparison covers the characteristic-zero depth in Theorem 3.2 and the boundary examples.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers the two lifting families, orbit laws and free coefficients in Section 4.
+    This comparison covers the characteristic-zero depth in Theorem 3.2 and the boundary examples.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,75 +50,87 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Theorem 4.1, representative field size"
-      lean: DucciClaims.orbitalSize
+    - source: "Existence and uniqueness for all divisibility tests"
+      lean: DucciClaims.depthUnique
       module: Solution
       status: proved
-    - source: "Theorem 4.1, size at a representative"
-      lean: DucciClaims.representativeSize
+    - source: "A characteristic zero domain with a primitive root"
+      lean: DucciClaims.depthCyclotomic
       module: Solution
       status: proved
-    - source: "Theorem 4.1, construction over the original integral coefficients"
-      lean: DucciClaims.orbitSetup
+    - source: "Power basis and p-adic completeness"
+      lean: DucciClaims.depthBasis
       module: Solution
       status: proved
-    - source: "Theorem 4.1, slopes in the ambient residue field"
-      lean: DucciClaims.distinctPartials
+    - source: "Primitive evaluation by partial sums"
+      lean: DucciClaims.depthPrimitiveEvaluation
       module: Solution
       status: proved
-    - source: "Theorem 4.1, distinct first digits at the signed roots"
-      lean: DucciClaims.firstDigits
+    - source: "Independence of the chosen primitive root"
+      lean: DucciClaims.depthPrimitiveOrder
       module: Solution
       status: proved
-    - source: "Theorem 4.1, box records for every injective sign choice"
-      lean: DucciClaims.boxRecords
+    - source: "Every maximizing twist in the normalized matrix theorem"
+      lean: DucciClaims.depthTangentMatrix
       module: Solution
       status: proved
-    - source: "Theorem 4.1, return records for every injective sign choice"
-      lean: DucciClaims.stripRecords
+    - source: "Balanced critical list and the strict inequality case"
+      lean: DucciClaims.depthCriticalProfile
       module: Solution
       status: proved
-    - source: "Theorem 4.1, prescription in a fixed box congruence class"
-      lean: DucciClaims.prescribeBox
+    - source: "All finite boundary depths and infinity"
+      lean: DucciClaims.depthBoundaryExample
       module: Solution
       status: proved
-    - source: "Theorem 4.1, prescription in a fixed return congruence class"
-      lean: DucciClaims.prescribeStrip
+    - source: "The order-seven contact at three"
+      lean: DucciClaims.depthTernaryExample
       module: Solution
       status: proved
-    - source: "Theorem 4.1, number of signed choices"
-      lean: DucciClaims.numberOfSigns
+    - source: "Comparison with the ordinary recurrence"
+      lean: DucciClaims.depthTernaryOrdinary
       module: Solution
       status: proved
-    - source: "Theorem 4.1, dyadic signature test"
-      lean: DucciClaims.binarySigns
+    - source: "Polynomial symbols for the boundary family"
+      lean: DucciClaims.depthBoundarySymbol
       module: Solution
       status: proved
-    - source: "Theorem 4.1, odd-prime signature test"
-      lean: DucciClaims.singleSign
+    - source: "Polynomial symbol for the ternary example"
+      lean: DucciClaims.depthTernarySymbol
       module: Solution
       status: proved
-    - source: "Theorem 4.1, integral box and all signed choices"
-      lean: DucciClaims.boxLift
+    - source: "Normalization of the scalar return"
+      lean: DucciClaims.depthSymbolRoot
       module: Solution
       status: proved
-    - source: "Theorem 4.1, integral return polynomial and all signed choices"
-      lean: DucciClaims.stripLift
+    - source: "Normalization and infinite order"
+      lean: DucciClaims.depthNormalization
       module: Solution
       status: proved
-    - source: "Corollary 4.6, exact box record frequencies"
-      lean: DucciClaims.boxLaw
+    - source: "Product and sum rules"
+      lean: DucciClaims.depthArithmetic
       module: Solution
       status: proved
-    - source: "Corollary 4.6, exact return record frequencies"
-      lean: DucciClaims.stripLaw
+    - source: "Finite tests for the critical order"
+      lean: DucciClaims.depthFiniteTests
       module: Solution
       status: proved
-    - source: "Theorem 4.7, box rank test and optimal position count with congruence bijection"
-      lean: DucciClaims.boxCoordinates
+    - source: "Balanced exponents for a cyclotomic quotient"
+      lean: DucciClaims.depthBalanced
       module: Solution
       status: proved
-    - source: "Theorem 4.7, strip rank test and optimal position count with congruence bijection"
-      lean: DucciClaims.stripCoordinates
+    - source: "Twists at congruent indices"
+      lean: DucciClaims.depthTwistChoice
+      module: Solution
+      status: proved
+    - source: "Ordinary order at the origin"
+      lean: DucciClaims.depthOriginTest
+      module: Solution
+      status: proved
+    - source: "Boundary profiles at every admissible order"
+      lean: DucciClaims.depthBoundaryProfile
+      module: Solution
+      status: proved
+    - source: "Failure of the ordinary prediction at precision four"
+      lean: DucciClaims.depthTernaryDiscrepancy
       module: Solution
       status: proved

@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers the two lifting families, orbit laws and free coefficients in Section 4.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/5c997476d57cff5edac9814d5148cb852a1b11b6)
+This comparison covers the characteristic-zero depth in Theorem 3.2 and the boundary examples.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/8f574b0330c84d9adfa24c062678a47d99245211)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

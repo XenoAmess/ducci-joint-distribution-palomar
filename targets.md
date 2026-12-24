@@ -44,19 +44,38 @@
 | Theorem 4.7, digit maps | DucciClaims.fullWeight | Ducci.full_weight_test |
 | Theorem 4.7, digit maps | DucciClaims.digitBudget | Ducci.digit_budget |
 | Theorem 4.7, digit maps | DucciClaims.digitIsometry | Ducci.translated_isometry |
+| Theorem 5.3, finite rows of Theorem 5.2 | DucciClaims.uniformRows | Ducci.Uniform.uniform |
+| Theorem 5.3, exceptional roots | DucciClaims.exceptionalRoots | Ducci.Uniform.Unramified.second, Ducci.Uniform.Unramified.cube_iff |
+| Theorem 5.3, recurrence of the level polynomials | DucciClaims.nextPolynomial | Ducci.Uniform.Unramified.next_polynomial |
+| Theorem 1.1, prime-field test | DucciClaims.primePair | Ducci.Grid.prime_pair |
+| Theorem 1.1, logarithmic derivatives | DucciClaims.slopeCondition | Ducci.Grid.independentAt_iff |
+| Corollary 1.2, scalar test | DucciClaims.scalarSlope | Ducci.Grid.scalar_slope |
+| Theorem 3.2, critical contact at depth one | DucciClaims.criticalContact | Ducci.critical_endpoint, Ducci.criticalFactor, Ducci.criticalFactor_product |
+| Theorem 3.2, ordinary contact given the initial list | DucciClaims.ordinaryContact | Ducci.ordinary_endpoint |
+| Theorem 3.2, finite input lengths and step bound | DucciClaims.finitePrefixes | Ducci.kernel_algorithm_prefix |
+| Table 1, exact cells, margins and support | DucciClaims.tableOne | Ducci.table_one, Ducci.table_one_support |
+| Table 1, factors and adjacent examples | DucciClaims.tableFactors | Ducci.table_one_factors |
+| Theorem 1.1, compatible matrices | DucciClaims.matrixSmith | Ducci.Grid.matrixAct_smith_profile |
+| Theorem 1.1, integral input and all precisions | DucciClaims.integralSmith | Ducci.Grid.integral_grid, Ducci.Grid.Tower.slope_iff, Ducci.Grid.matrixAct_smith_profile, Ducci.Grid.levels_comp |
+| Section 4, prescribed signed determinant records | DucciClaims.realizeRecords | Ducci.LiftRealization.Family.realize |
+| Section 4, exact counts over all digit sections | DucciClaims.determinantLaw | Ducci.LiftRealization.Family.determinant_law |
+| Section 4, converse from a divisibility event | DucciClaims.determinantTest | Ducci.LiftRealization.Family.determinant_test |
+| Section 4, congruence-preserving determinant parametrization | DucciClaims.dividedBijection | Ducci.LiftRealization.Family.divided_bijection |
+| Section 4, minimum coordinate selection | DucciClaims.minimumCoordinates | Ducci.LiftRealization.minimum_coordinates |
 
 ## Scope and assumptions
 
-The entries above correspond to statements in *Local Smith forms for two cyclic shifts and modular Ducci systems*. Each target has its own proof in Solution.lean. Totals, Support and Splitting extend the preprint's description of the formal verification in Section 9.
+The entries above correspond to statements in *Local Smith forms for two cyclic shifts and modular Ducci systems*. Each target has its own proof in Solution.lean. The extra proof modules extend the preprint's description of the formal verification in Section 9.
 
 - Proposition 7.1 includes all prime powers, the time-zero convention and both stabilization cases.
 - Proposition 8.1 includes every positive modulus and length, first entry, least period, divisor inversion, both marginal totals, the full total, independence for a uniform start, and the mixed-modulus example. The all-modulus return factors are the fixed counts at the prime powers.
 - Theorem 8.2 includes the closed formulas, support and total over the dyadic table. Corollary 8.3 has an unconditional numerical criterion. The separate least-common-multiple criterion assumes the stated product of orbit factors at divisors of the tested period. No assertion identifies these factors with all actual Ducci return systems.
-- For Theorem 1.1 the global input is a determinant-compatible family of matrices over the residue rings, with additive coefficient coordinates, reduction maps, a field at level one and separated root systems there. The conclusion constructs compatible lifts, tests signs at all positive precisions, counts kernels of the original two cyclic shifts, and identifies the list for any diagonal presentation at all positive precisions. Construction of the coefficient tower and of general Smith coordinates is outside this claim.
-- Corollary 1.2 covers the time bijection and recovery from truncated sums. Theorem 3.2 covers the finite trace algorithm and the list step and its reversal given kernel recurrences. The critical initial values and the full tangent classification remain outside the selected statements.
-- In Section 4 the input consists of records or digit maps. The construction from polynomial coefficients and passage to the unlabelled lists remain outside the selected statements.
-- In Section 5 the two divisibility tests take the Frobenius divisibility relations as input. They do not establish the general return Smith forms, the sharp uniform bound, or its periods.
+- Theorem 1.1 has two versions. The first works over a given split tower. The integral version constructs a tower and all the required roots from the prime and the two prime-to-p factors. It takes a nonempty square matrix of bivariate polynomial symbols over the inverse limit of the prime-power residue rings, subject to the logarithmic derivative condition at residue zeros. The conclusions include a list, the signed depth test, kernel counts, and Smith coordinates at every finite precision. The coordinate maps in SmithCoordinates are bijections with a diagonal action. Their linearity and compatibility as maps between different precisions are outside that definition. The matrixSmith target also recovers such coordinates for arbitrary compatible matrices with a specified kernel profile.
+- Corollary 1.2 includes the scalar slope criterion, time bijection and recovery from truncated sums. Theorem 3.2 covers the finite trace algorithm with prefix lengths, the list step and its reversal, ordinary contact given an initial kernel profile, and critical contact at depth one. The critical assertion assumes an odd prime, a nonzero constant term modulo the square and the stated order range.
+- Section 4 includes the realization criterion, digit counts and a converse, a congruence-preserving parametrization and minimum coordinate selection. The determinant results take a family of signed matrices with a common residual differential as input. Constructing this family from polynomial coefficients and passing to unlabelled lists are separate questions.
+- In Section 5 the two divisibility tests take the Frobenius divisibility relations as input. For primes at least five and the specified unramified data and splitting hypothesis, uniformRows gives the polynomial description, sharp bounds, equality tests and periods of the finite rows defined by the root counts. The connection to the general Ducci return system remains outside these targets.
+- Table 1 includes exact cells, margins, support and factors.
 
 ## Local verification
 
-The independent Challenge uses seven Mathlib imports. Each declared theorem has a statement placeholder. The Solution imports the proof modules. A local Lean check compares the declaration types and reachable definition bodies, with universe parameters normalized, and a separate axiom check prints the dependencies of every selected theorem. These checks do not constitute an official Palomar preflight.
+The independent Challenge uses seven Mathlib imports and a placeholder for each target. Solution imports the proof modules. Strict.lean checks exact declaration types, including universe parameter names, and the reachable declarations outside the wrapper namespace. Compare.lean checks declaration types and definition bodies with universe parameters normalized, including shared wrapper definitions. Audit.lean reports the axioms of each theorem. The receipt records these local checks. Official Palomar preflight is separate.

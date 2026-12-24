@@ -4,6 +4,13 @@ public import Ducci
 public import Totals
 public import Support
 public import Splitting
+public import Uniform
+public import Slope
+public import Critical
+public import SmallTable
+public import GridTower
+public import LiftRealization
+public import Diagonal
 
 @[expose] public section
 
@@ -368,4 +375,234 @@ theorem digitIsometry {V W : Type*} [AddCommGroup V] [AddCommGroup W]
       (∀ j : Fin n, j.val < t → x j = y j) :=
   Ducci.translated_isometry F bij a past
 
+end DucciClaims
+
+namespace DucciClaims
+open Ducci.Uniform Polynomial
+/-! Theorem 5.3 on the explicitly specified finite rows of Theorem 5.2. -/
+theorem uniformRows {F K O : Type*} [Field F] [Fintype F] [DecidableEq F]
+    [Field K] [Fintype K] [DecidableEq K] [CommRing O] [IsDomain O] [CharZero O]
+    {p : ℕ} [CharP K p] (hp : p.Prime) (large : 5 ≤ p)
+    (ι : F →+* K) (size : Fintype.card F = p)
+    (A : Unramified p K O) (splitE : (E K p).roots.card = (E K p).natDegree) :
+    ∃ B : ℕ → F[X], (B 2).natDegree = p - 5 - rho F p ∧
+      (∃ m, ∀ j ≥ m, B j = 1) ∧ ∀ j, 2 ≤ j →
+        let S := A.level j
+        let L := spaceOrder S
+        let T := timeOrder S
+        (B j).map ι = simplePoly S ∧
+        (B j).Monic ∧ Squarefree (B j) ∧ B (j+1) ∣ B j ∧ 0 < L ∧ 0 < T ∧
+        (∀ n d, 0 < n → 0 < d →
+          A.U j n d = (jointGcd (B j) n d).natDegree ∧ A.U j n d ≤ (B j).natDegree ∧
+          (A.U j n d = (B j).natDegree ↔ L ∣ n ∧ T ∣ d)) ∧
+        A.U j (spaceOrder (A.level 2)) (timeOrder (A.level 2)) = (B j).natDegree ∧
+        (∀ k, (∀ n d : ℕ, 0 < n → 0 < d → A.U j (n+k) d = A.U j n d) ↔ L ∣ k) ∧
+        (∀ k, (∀ n d : ℕ, 0 < n → 0 < d → A.U j n (d+k) = A.U j n d) ↔ T ∣ k) :=
+  Ducci.Uniform.uniform hp large ι size A splitE
+theorem exceptionalRoots {K O : Type*} [Field K] [Fintype K] [CommRing O]
+    [IsDomain O] [CharZero O] {p : ℕ} [CharP K p] (A : Unramified p K O)
+    (hp : p.Prime) (large : 5 ≤ p) (x : K) (hx : x ≠ 0) (hy : 1+x ≠ 0) :
+    ((p:O)^2 ∣ A.delta x ↔ (E K p).eval x = 0) ∧
+    (A.delta x = 0 ↔ x^2+x+1 = 0) :=
+  ⟨Ducci.Uniform.Unramified.second A hp x,
+    Ducci.Uniform.Unramified.cube_iff A large (hp.odd_of_ne_two (by omega)) hx hy⟩
+theorem nextPolynomial {K O : Type*} [Field K] [Fintype K] [DecidableEq K]
+    [CommRing O] [IsDomain O] [CharZero O] {p : ℕ} [CharP K p]
+    (A : Unramified p K O) (hp : p.Prime) (i : ℕ) (H : O[X]) (hm : H.Monic)
+    (h1 : H ≠ 1) (lifted : H.map A.red = simplePoly (A.level (i+1))) :
+    ∃ q : O[X], Unramified.numerator O p i H = Polynomial.C ((p:O)^i) * q ∧
+      ∀ b : K[X], b ∣ simplePoly (A.level (i+2)) ↔
+        b ∣ simplePoly (A.level (i+1)) ∧ b ∣ q.map A.red :=
+  Ducci.Uniform.Unramified.next_polynomial A hp i H hm h1 lifted
+end DucciClaims
+
+namespace DucciClaims
+open Ducci.Grid
+/-! The prime-field test in Theorem 1.1 and Corollary 1.2. -/
+variable {p : ℕ} {K : Type*} [Field K] (F : Type*) [Field F] [Fintype F] [Algebra F K]
+theorem primePair (hp : p.Prime) (card : Fintype.card F = p) (x y : K) :
+    (y ≠ 0 ∧ ∀ c : K, c = c^p → x + c*y ≠ 0) ↔ LinearIndependent F ![x, y] :=
+  Ducci.Grid.prime_pair F hp card x y
+theorem slopeCondition (hp : p.Prime) (card : Fintype.card F = p)
+    (P : Symbol2 K) (ζ η : K) :
+    independentAt p P ζ η ↔ (value P ζ η = 0 → LinearIndependent F
+      ![ζ * (P.eval (Polynomial.C η)).derivative.eval ζ, η * value P.derivative ζ η]) :=
+  Ducci.Grid.independentAt_iff F hp card P ζ η
+theorem scalarSlope (hp : p.Prime) (card : Fintype.card F = p)
+    (P : Polynomial K) (ζ : K) (unit : P.eval ζ ≠ 0) :
+    independentAt p (Polynomial.X - Polynomial.C P) ζ (P.eval ζ) ↔
+      ζ * P.derivative.eval ζ / P.eval ζ ∉ Set.range (algebraMap F K) :=
+  Ducci.Grid.scalar_slope F hp card P ζ unit
+end DucciClaims
+
+namespace DucciClaims
+open PowerSeries Ducci
+/-! Theorem 3.2 for compatible power series and the finite truncation algorithm. -/
+variable {R : ℕ → Type*} [∀ i, CommRing (R i)] {π : ∀ i, R (i+1) →+* R i}
+  {p d e ρ : ℕ} {h : ∀ i, PowerSeries (R i)}
+theorem criticalContact (r : ∀ i, DigitDrop p i d (π i)) (hp : p.Prime)
+    (hd : 0 < d) (field : ∀ x : R 1, x ≠ 0 → IsUnit x) (odd : p ≠ 2)
+    (high : (p-1)*p^ρ ≤ e) (low : e < p^(ρ+1))
+    (coh : ∀ a, PowerSeries.map (π a) (h (a+1)) = h a)
+    (top : coeff e (h 1) ≠ 0) (small : ∀ i < e, coeff i (h 1) = 0)
+    (first : constantCoeff (h 2) ≠ 0) :
+    ∃ (M : Option ℕ) (G : ∀ a, PowerSeries (R a)),
+      (∀ a, iterLift p X (ρ+1) = G a * iterLift p X ρ) ∧
+      (∀ a, ∃ u : (PowerSeries (R a))ˣ,
+        G a ∣ h a - (u:PowerSeries (R a))*X^(M.getD (a*((p-1)*p^ρ)))) ∧
+      ((p-1)*p^ρ < e → M = some ((p-1)*p^ρ)) ∧
+      ∀ n j k : ℕ, ρ+1+n ≤ j → KernelProfile p d (p^(ρ+1+n))
+        (fun i => blockCount (iterLift p X (ρ+1+n)) (((1+X)^k*(1+h i))^(p^j)-1))
+        (shiftEntries (j-(ρ+1+n)+ρ) (contactIterations p (p^ρ) e 1
+          (exchangeTail (p*p^ρ) e (balancedEntries e (M.map (·+p^ρ)))) n)) := by
+  obtain ⟨M,depth,above,all⟩ := Ducci.critical_endpoint r hp hd field odd high low coh top small first
+  exact ⟨M,fun a => Ducci.criticalFactor (R := R a) hp ρ,
+    fun _ => Ducci.criticalFactor_product hp ρ,depth,above,all⟩
+theorem ordinaryContact (r : ∀ i, DigitDrop p i d (π i)) (hp : p.Prime)
+    (hd : 0 < d) (field : ∀ x : R 1, x ≠ 0 → IsUnit x) (odd : p ≠ 2)
+    (le : p^ρ ≤ e) (low : e < (p-1)*p^ρ)
+    (coh : ∀ a, PowerSeries.map (π a) (h (a+1)) = h a)
+    (top : coeff e (h 1) ≠ 0) (small : ∀ i < e, coeff i (h 1) = 0)
+    (eq : p^ρ = e → coeff e (h 1) ≠ coeff e (h 1)^p) {xs : List (Option ℕ)}
+    (x : KernelProfile p d (p^ρ) (fun i => blockCount (iterLift p X ρ) (h i)) xs)
+    (n j k : ℕ) (bound : ρ+n ≤ j) :
+    KernelProfile p d (p^(ρ+n))
+      (fun i => blockCount (iterLift p X (ρ+n)) (((1+X)^k*(1+h i))^(p^j)-1))
+      (shiftEntries (j-(ρ+n)+ρ) (contactIterations p (p^ρ) e 0 xs n)) :=
+  Ducci.ordinary_endpoint r hp hd field odd le low coh top small eq x n k bound
+theorem finitePrefixes {a w : ℕ} (r : ∀ i, DigitDrop p i d (π i)) (hp : p.Prime)
+    (field : ∀ x : R 1, x ≠ 0 → IsUnit x) (ha : 0 < a)
+    {g : PowerSeries (R a)} (oh : InitialOrder (p:R a) w g) (z : PowerSeries (R a)) :
+    ∃ m n, KernelTrace p π a w (seriesPrefix (a*w+1) g) (seriesPrefix (a*w) z) m n ∧
+      blockCount g z = p^(d*m) ∧ n ≤ a+w ∧ m ≤ a*w :=
+  Ducci.kernel_algorithm_prefix r hp field ha oh z
+end DucciClaims
+
+namespace DucciClaims
+open Ducci
+theorem tableOne :
+    smallTable (jointCount 4 6) =
+      [[1,15,48,192,256], [3,45,144,576,768], [4,60,192,768,1024],
+       [8,120,384,1536,2048], [16,240,768,3072,4096]] ∧
+    (∀ h d, 0 < jointCount 4 6 h d ↔ h ≤ 3 ∧ (d = 1 ∨ d = 3 ∨ d = 6 ∨ d = 12)) :=
+  ⟨Ducci.table_one, Ducci.table_one_support⟩
+theorem tableFactors :
+    [kernelCount 4 6 0, kernelCount 4 6 1, kernelCount 4 6 2, kernelCount 4 6 3] = [1,4,8,16] ∧
+    [fixedCount 4 6 3, fixedCount 4 6 6, fixedCount 4 6 12] = [16,64,256] ∧
+    fixedCount 8 3 6 = 64 ∧ fixedCount 8 6 3 = 16 :=
+  Ducci.table_one_factors
+end DucciClaims
+
+namespace DucciClaims
+open Ducci Ducci.Grid
+/-! Theorem 1.1 with the extension, roots and diagonal presentations as outputs. -/
+theorem matrixSmith {I : Type*} [Fintype I] [DecidableEq I] {p n d : ℕ}
+    (hp : p.Prime) [NeZero n] [NeZero d] (A : ∀ a, Matrix I I (Symbol2 (ZMod (p^a))))
+    (compatible : ∀ a i j, mapSymbol (primeDrop p a) (A (a+1) i j) = A a i j)
+    {xs : List (Option ℕ)}
+    (profile : KernelProfile p 1 (Fintype.card I * n * d) (fun a => globalCount n d (A a)) xs) :
+    ∀ a, SmithCoordinates p a xs (matrixAct (n := n) (d := d) (A a)) :=
+  Ducci.Grid.matrixAct_smith_profile hp A compatible profile
+theorem integralSmith {p b t : ℕ} (hp : p.Prime) [NeZero b] [NeZero t]
+    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p) :
+    ∃ (S : Tower p) (z : Roots (S.R 1) b) (w : Roots (S.R 1) t),
+      (∀ x : S.R 1, x^b = 1 ↔ ∃ i, z.val i = x) ∧
+      (∀ y : S.R 1, y^t = 1 ↔ ∃ j, w.val j = y) ∧
+      ∀ {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
+        (A : Matrix I I (Symbol2 (Integral p))),
+        let G := fun a => gridDet (S.e a) (levels A a)
+        (∀ x y : S.R 1, x^b = 1 → y^t = 1 → independentAt p (G 1) x y) →
+        ∃ (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t),
+          Z 1 = z ∧ W 1 = w ∧
+          (∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i) ∧
+          (∀ a i, S.π a ((W (a+1)).val i) = (W a).val i) ∧
+          ∀ s r, ∃ depth : Charts b t → Option ℕ,
+            let zeros := zeroGrid (G 1) z w
+            let xs := entries p s r (Fintype.card I) zeros depth
+            (∀ u ∈ zeros, ∀ a : ℕ,
+              signedValueZero p s r (G (a+1)) ((Z (a+1)).val u.1) ((W (a+1)).val u.2)
+                ↔ a+1 ≤ (depth u).getD (a+1)) ∧
+            KernelProfile p 1 (Fintype.card I * (b*p^s) * (t*p^r))
+              (fun a => globalCount (b*p^s) (t*p^r) (levels A a)) xs ∧
+            ∀ a, SmithCoordinates p a xs (matrixAct (n := b*p^s) (d := t*p^r) (levels A a)) := by
+  obtain ⟨S,z,w,cz,cw,grid⟩ := Ducci.Grid.integral_grid hp hb ht
+  refine ⟨S,z,w,cz,cw,?_⟩
+  intro I _ _ _ A G reg
+  have slope : S.logarithmicTest hp b t (detAt S.co hp (levels A) 1) := by
+    intro x y hx hy h
+    exact (Ducci.Grid.Tower.slope_iff S hp _ _).mpr (reg x y hx hy h)
+  obtain ⟨Z,W,hZ,hW,cZ,cW,profile⟩ := grid A slope
+  refine ⟨Z,W,hZ,hW,cZ,cW,?_⟩
+  intro s r
+  obtain ⟨depth,signs,kernel⟩ := profile s r
+  have _ : NeZero p := ⟨hp.ne_zero⟩
+  exact ⟨depth,signs,kernel,
+    Ducci.Grid.matrixAct_smith_profile hp (levels A) (fun a i j =>
+      congrArg (fun M => M i j) (Ducci.Grid.levels_comp A a)) kernel⟩
+end DucciClaims
+
+namespace DucciClaims
+open Ducci Ducci.LiftRealization
+/-- A missing record excludes deep signs. A recorded sign specifies the exact value. -/
+def recordSpec (p : ℕ) {S T : Type*} [CommRing T] (r : Option (S × Option ℕ)) (D : S → T) :=
+  match r with
+  | none => ∀ s, ¬ (p : T)^2 ∣ D s
+  | some (a,d) => D a = d.elim 0 (fun n => (p : T)^(2+n)) ∧ ∀ s, s ≠ a → ¬ (p : T)^2 ∣ D s
+variable {p m : ℕ} {S N V W I : Type*} {K R : I → Type*}
+    [Fintype N] [DecidableEq N] [AddCommGroup V] [AddCommGroup W]
+    [∀ i, Field (K i)] [∀ i, CommRing (R i)] (f : Family p S N V W K R) [∀ i, IsDomain (R i)]
+theorem realizeRecords [Fintype S] [Nonempty S] [∀ i, Fintype (K i)]
+    (nz : ∀ i, (p : R i) ≠ 0) (res : ∀ i, Function.Surjective (f.red i))
+    (sur : Function.Surjective f.F) (complete : CompleteDigits p W)
+    (sep : ∀ i (z : R i), (∀ n : ℕ, (p : R i)^n ∣ z) → z = 0)
+    (d : ∀ i, S → R i) (start : ∀ i s, (f.A i s).det = p*d i s)
+    (inj : ∀ i, Function.Injective (fun s => f.red i (d i s)))
+    (r : I → Option (S × Option ℕ)) :
+    (∃ w, ∀ i, recordSpec p (r i) (f.value 1 w i)) ↔
+      ∀ i, r i = none → Fintype.card S < Fintype.card (K i) := by
+  rw [← Ducci.LiftRealization.Family.realize f nz res sur complete sep d start inj r]
+  apply exists_congr
+  intro w
+  apply forall_congr'
+  intro i
+  rcases r i with _ | ⟨a, _ | n⟩ <;> rfl
+theorem determinantLaw (nz : ∀ i, (p : R i) ≠ 0) (hz : ∀ v : V, p • v = 0)
+    (lift : V → W) (hl : ∀ v, f.reduce (lift v) = v)
+    [Fintype I] [Fintype S] [Nonempty S] [Finite V]
+    [∀ i, Fintype (K i)] (sur : Function.Surjective f.F)
+    (d : ∀ i, S → R i) (start : ∀ i s, (f.A i s).det = p*d i s)
+    (inj : ∀ i, Function.Injective (fun s => f.red i (d i s)))
+    (r : I → LiftChoice S m) :
+    Nat.card {x : Fin (m+1) → V // ∀ i, f.observed (assemble p lift x) i (r i)} =
+      Nat.card f.F.ker ^ (m+1) *
+        ∏ i, liftMultiplicity (Fintype.card (K i)) (Fintype.card S) (r i) ∧
+    Nat.card (Fin (m+1) → V) =
+      Nat.card f.F.ker ^ (m+1) * ∏ i, Fintype.card (K i) ^ (m+1) :=
+  Ducci.LiftRealization.Family.determinant_law f nz hz lift hl sur d start inj r
+theorem determinantTest (nz : ∀ i, (p : R i) ≠ 0) (hz : ∀ v : V, p • v = 0)
+    (lift : V → W) (hl : ∀ v, f.reduce (lift v) = v)
+    [Fintype I] [Finite V] [∀ i, Finite (K i)]
+    (m : ℕ) (a : I → S) (d : ∀ i, R i) (start : ∀ i, (f.A i (a i)).det = p*d i)
+    (w : I → ℕ) (size : ∀ i, Nat.card (K i) = p ^ w i) :
+    Nat.card {x : Fin (m+1) → V //
+        ∀ i, (p : R i)^2 ∣ f.value 1 (assemble p lift x) i (a i)} *
+      p ^ (∑ i, w i) = Nat.card (Fin (m+1) → V) ↔ Function.Surjective f.F :=
+  Ducci.LiftRealization.Family.determinant_test f nz hz lift hl m a d start w size
+theorem dividedBijection (nz : ∀ i, (p : R i) ≠ 0) (bij : Function.Bijective f.F)
+    (ker : ∀ z, f.reduce z = 0 → ∃ c, z = p • c)
+    (complete : CompleteDigits p W)
+    (separated : ∀ z : W, (∀ n : ℕ, ∃ u, z = p^n • u) → z = 0)
+    (sep : ∀ i (z : R i), (∀ n : ℕ, (p : R i)^n ∣ z) → z = 0)
+    (a : I → S) (start : ∀ i, (p : R i) ∣ (f.A i (a i)).det) :
+    ∃ D : W ≃ (∀ i, R i),
+      (∀ w i, f.value 1 w i (a i) = p * D w i) ∧
+      ∀ n : ℕ, ∀ w v, (∀ i, (p : R i)^n ∣ D w i - D v i) ↔
+        ∃ u, w = v + p^n • u :=
+  Ducci.LiftRealization.Family.divided_bijection f nz bij ker complete separated sep a start
+theorem minimumCoordinates {E T : Type*} [DecidableEq E] [AddCommGroup T]
+    [Fact p.Prime] [Fintype E] [Finite T] {D : ℕ} (F : Matrix N N (E → ZMod p) →+ T)
+    (sur : Function.Surjective F) (size : Nat.card T = p^D) :
+    ∃ U : Finset (N × N × E), U.card = D ∧ Function.Bijective (fun x : U → ZMod p =>
+      F (Matrix.of fun i j e => if h : (i,j,e) ∈ U then x ⟨(i,j,e),h⟩ else 0)) :=
+  Ducci.LiftRealization.minimum_coordinates F sur size
 end DucciClaims

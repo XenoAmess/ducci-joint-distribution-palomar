@@ -23,12 +23,11 @@ run is separate from permanent registration.
 This is a partial formalization. The numerical criterion for the support
 of the joint distribution holds for all positive lengths and moduli.
 The separate orbit criterion assumes the local fixed-count product.
-The two-shift theorem takes compatible coefficient coordinates and a
-splitting family of residue roots as input. Its diagonal comparison
-applies to every supplied system of Smith coordinates. The lifting and
-tangency targets specify the input maps and recurrences they require.
-The full prime-by-prime return classification, all examples and the
-experimental checks are outside the scope of this comparison.
+For integral input the proof constructs a splitting tower and obtains
+the three-row list and diagonal models at all precisions. The lifting
+and tangency statements specify the input maps and recurrences they
+require. The comparison does not yet include general Ducci return Smith
+forms. It includes the exact cells and margins in Table 1.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the
 mathematics, formalization and verification setup. The original proof

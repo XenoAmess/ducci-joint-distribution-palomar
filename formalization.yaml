@@ -27,8 +27,8 @@ status:
     Partial formalization. The explicit targets are in Challenge.lean.
     The numerical period criterion holds for all positive moduli and lengths.
     The full orbit description uses the per-orbit fixed count formula as
-    a hypothesis. The grid calculation requires an unramified tower and
-    a splitting family of residue roots. Further hypotheses and exact
+    a hypothesis. The integral grid calculation constructs an unramified tower
+    and a splitting family of residue roots. Further hypotheses and exact
     boundaries are specified in the independent statements and target index.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -221,5 +221,77 @@ alignment:
       status: proved
     - source: "Theorem 4.7, digit maps"
       lean: DucciClaims.digitIsometry
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, finite rows of Theorem 5.2"
+      lean: DucciClaims.uniformRows
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, exceptional roots"
+      lean: DucciClaims.exceptionalRoots
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, recurrence of the level polynomials"
+      lean: DucciClaims.nextPolynomial
+      module: Solution
+      status: proved
+    - source: "Theorem 1.1, prime-field test"
+      lean: DucciClaims.primePair
+      module: Solution
+      status: proved
+    - source: "Theorem 1.1, logarithmic derivatives"
+      lean: DucciClaims.slopeCondition
+      module: Solution
+      status: proved
+    - source: "Corollary 1.2, scalar test"
+      lean: DucciClaims.scalarSlope
+      module: Solution
+      status: proved
+    - source: "Theorem 3.2, critical contact at depth one"
+      lean: DucciClaims.criticalContact
+      module: Solution
+      status: proved
+    - source: "Theorem 3.2, ordinary contact given the initial list"
+      lean: DucciClaims.ordinaryContact
+      module: Solution
+      status: proved
+    - source: "Theorem 3.2, finite input lengths and step bound"
+      lean: DucciClaims.finitePrefixes
+      module: Solution
+      status: proved
+    - source: "Table 1, exact cells, margins and support"
+      lean: DucciClaims.tableOne
+      module: Solution
+      status: proved
+    - source: "Table 1, factors and adjacent examples"
+      lean: DucciClaims.tableFactors
+      module: Solution
+      status: proved
+    - source: "Theorem 1.1, compatible matrices"
+      lean: DucciClaims.matrixSmith
+      module: Solution
+      status: proved
+    - source: "Theorem 1.1, integral input and all precisions"
+      lean: DucciClaims.integralSmith
+      module: Solution
+      status: proved
+    - source: "Section 4, prescribed signed determinant records"
+      lean: DucciClaims.realizeRecords
+      module: Solution
+      status: proved
+    - source: "Section 4, exact counts over all digit sections"
+      lean: DucciClaims.determinantLaw
+      module: Solution
+      status: proved
+    - source: "Section 4, converse from a divisibility event"
+      lean: DucciClaims.determinantTest
+      module: Solution
+      status: proved
+    - source: "Section 4, congruence-preserving determinant parametrization"
+      lean: DucciClaims.dividedBijection
+      module: Solution
+      status: proved
+    - source: "Section 4, minimum coordinate selection"
+      lean: DucciClaims.minimumCoordinates
       module: Solution
       status: proved

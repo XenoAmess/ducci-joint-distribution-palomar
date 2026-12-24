@@ -9,7 +9,7 @@ rev = "v4.37.1"
 
 [[lean_lib]]
 name = "Ducci"
-roots = ["Ducci", "BinaryReturn", "BoundaryTest", "CoefficientLaw", "CompleteTower", "Critical", "CyclotomicDepth", "Diagonal", "DiagonalStep", "FiveCases", "FourExamples", "FourierSix", "GridTheorem", "GridTower", "IntegralTest", "JointFactors", "LiftConditions", "LiftRealization", "LinearDiagonal", "MatrixCases", "OddContact", "OddReturn", "OrbitLift", "OrbitRings", "OrbitSupport", "Recovery", "ReturnGrid", "SampledTables", "Slope", "SlopeTest", "SmallTable", "Splitting", "Support", "SupportCases", "Thresholds", "Torsion", "Totals", "Twist", "UnequalSizes", "Uniform", "UniformReturn", "UnramifiedPeriod"]
+roots = ["Ducci", "BinaryReturn", "BoundaryTest", "CoefficientLaw", "CompleteTower", "Critical", "CyclotomicDepth", "Diagonal", "DiagonalStep", "FiveCases", "FourExamples", "FourierSix", "GridTheorem", "GridTower", "IntegralTest", "JointFactors", "LiftConditions", "LiftRealization", "LinearDiagonal", "MatrixCases", "MinimalLists", "OddContact", "OddReturn", "OrbitLift", "OrbitRings", "OrbitSupport", "Recovery", "ReturnGrid", "SampledTables", "Slope", "SlopeTest", "SmallTable", "Splitting", "Support", "SupportCases", "Thresholds", "Torsion", "Totals", "Twist", "UnequalSizes", "Uniform", "UniformReturn", "UnramifiedPeriod"]
 
 [[lean_lib]]
 name = "Challenge"

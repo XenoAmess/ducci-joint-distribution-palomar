@@ -7,12 +7,13 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.Ideal.Quotient.Basic
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
+
 /-!
-# Unequal orbit sizes and a six-by-six return array
-The degree is the length of a Frobenius orbit. A signed record specifies
-a sign pair and a further depth. A missing inner index means exact zero.
-The second example compares the integral kernel count with the depths
-of the Fourier eigenvalues.
+# How many lists are necessary?
+
+This batch treats Theorem 4.4 for the matrix and return families. It covers
+full lists and truncation at a common depth of at least two. Threshold j
+tests divisibility by the power j+2. A true sign bit indicates a minus sign.
 -/
 @[expose] public section
 namespace Ducci
@@ -244,157 +245,145 @@ def ring (p : ℕ) (x y : R) : Subring R := completed p (Subring.closure {x,y})
 end
 end
 end Grid.Orbit
-abbrev Word (m n : ℕ) := ZMod n → ZMod m
-/-- Simultaneous addition of each letter and its right neighbour. -/
-def step {m n : ℕ} (x : Word m n) : Word m n := fun j => x j + x (j+1)
-/-- First periodic iterate h, with least positive return time d there. -/
-def HasPair {m n : ℕ} (x : Word m n) (h d : ℕ) : Prop :=
-  0 < d ∧ IsPeriodicPt step d (step^[h] x) ∧
-  (∀ t < h, ∀ e : ℕ, 0 < e → ¬IsPeriodicPt step e (step^[t] x)) ∧
-  (∀ e : ℕ, 0 < e → e < d → ¬IsPeriodicPt step e (step^[h] x))
-/-- Number of labelled starts with the specified pair. -/
-noncomputable def jointCount (m n h d : ℕ) := Nat.card {x : Word m n // HasPair x h d}
-/-- Number of words killed by time h. -/
-noncomputable def kernelCount (m n h : ℕ) := Nat.card {x : Word m n // step^[h] x = 0}
-/-- Number of fixed points of the d-th iterate. -/
-noncomputable def fixedCount (m n d : ℕ) := Nat.card {x : Word m n // IsPeriodicPt step d x}
+
+/-! Observing signed orbit records. Level j denotes depth at least j+2.
+The two sets encode the signs admitted by types 10 and 01. -/
 inductive ViewKind
   | common | first | second | total
-/-- Orbit sign sets A and B, and orbits reaching depth j+2 at each level j. -/
+
 structure SignedLayers (ι : Type*) where
   A : Finset ι
   B : Finset ι
   live : ℕ → Finset ι
+
 section
-variable {ι : Type*} [DecidableEq ι]
 open ViewKind
-/-- Total weight of a set of orbits. -/
+variable {ι : Type*} [DecidableEq ι]
+
 def orbitMass (w : ι → ℕ) (S : Finset ι) := ∑ i ∈ S, w i
-/-- The sign sets are live at depth two, all weight-two orbits reach it and the sets decrease. -/
+
 def SignedLayers.valid (x : SignedLayers ι) (w : ι → ℕ) : Prop :=
   x.A ⊆ x.live 0 ∧ x.B ⊆ x.live 0 ∧
     (∀ i, w i = 2 → i ∈ x.live 0) ∧ ∀ j k, j ≤ k → x.live k ⊆ x.live j
-/-- Orbits visible at the selected level and observation type. -/
+
 def SignedLayers.visible (x : SignedLayers ι) (j : ℕ) : ViewKind → Finset ι
   | common => (x.A ∩ x.live j) ∩ (x.B ∩ x.live j)
   | first => x.A ∩ x.live j
   | second => x.B ∩ x.live j
   | total => x.live j
-/-- Equality of observed weights at the indicated levels and types. -/
-def readLayers (w : ι → ℕ) (J : ℕ → Prop) (M : ViewKind → Prop) (x y : SignedLayers ι) : Prop :=
+
+def readLayers (w : ι → ℕ) (J : ℕ → Prop) (M : ViewKind → Prop)
+    (x y : SignedLayers ι) : Prop :=
   ∀ k, M k → ∀ j, J j → orbitMass w (x.visible j k) = orbitMass w (y.visible j k)
+
 def determinesLayers (w : ι → ℕ) (J : ℕ → Prop) (M : ViewKind → Prop) : Prop :=
   ∀ x y : SignedLayers ι, x.valid w → y.valid w →
     readLayers w J M x y → readLayers w J (fun _ => True) x y
+
+variable [Fintype ι]
+
+def atTwo (A B : Finset ι) : SignedLayers ι :=
+  ⟨A,B,fun j => if j = 0 then Finset.univ else ∅⟩
+/-- Finite height h counts the thresholds 2,...,h+1 reached.
+Zero represents an empty record. None represents infinite depth. -/
+def reachesDepth (h : Option ℕ) (j : ℕ) : Prop := j < h.getD (j+1)
 end
-namespace Grid
+
+def aboveLevel (a : ℕ) (es : List (Option ℕ)) : ℕ :=
+  (es.map fun e => if a < e.getD (a+1) then 1 else 0).sum
+end Ducci
+
+namespace Ducci.LiftRealization
 noncomputable section
 section
-variable {R : Type*} [CommRing R] {n d : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
 
-def timeSymbol (P : Matrix I I (Polynomial R)) : Matrix I I (Symbol2 R) :=
-  Matrix.diagonal (fun _ => Polynomial.X) - Polynomial.C.mapMatrix P
-/-- The one by one symbol Y-P(X). -/
-def scalarTime (P : Polynomial R) : Symbol2 R := Polynomial.X - Polynomial.C P
+variable {N R F : Type*} [Fintype N] [DecidableEq N] [CommRing R] [CommRing F]
 
-def ducciP (R : Type*) [CommRing R] : Matrix (Fin 1) (Fin 1) (Polynomial R) :=
-  Matrix.of fun _ _ => 1 + Polynomial.X
+/-- Trace of the product with the adjugate, with the varied entry first. -/
+def jac (A : Matrix N N R) : Matrix N N R →+ R where
+  toFun B := ∑ i, (B * A.adjugate) i i
+  map_zero' := by simp
+  map_add' B C := by simp [add_mul,Finset.sum_add_distrib]
 end
-end
-end Grid
-namespace BinaryReturn
-open Grid Polynomial
+/-- Signed matrix evaluations and their allowed coefficient increments.
+Only the reduction of the trace functional is stipulated. The determinant
+variation, coherent lifting and precision are proved below. -/
+structure Family (p : ℕ) (S N V W : Type*) {I : Type*} (K R : I → Type*)
+    [Fintype N] [DecidableEq N] [AddCommGroup V] [AddCommGroup W]
+    [∀ i, Field (K i)] [∀ i, CommRing (R i)] where
+  red : ∀ i, R i →+* K i
+  kernel : ∀ i z, red i z = 0 ↔ (p : R i) ∣ z
+  reduce : W →+ V
+  onto : Function.Surjective reduce
+  A : ∀ i, S → Matrix N N (R i)
+  B : ∀ i, S → W →+ Matrix N N (R i)
+  F : V →+ (∀ i, K i)
+  linear : ∀ i s w, jac ((red i).mapMatrix (A i s)) ((red i).mapMatrix (B i s w)) = F (reduce w) i
 
+namespace Family
+variable {p m : ℕ} {S N V W I : Type*} {K R : I → Type*}
+    [Fintype N] [DecidableEq N] [AddCommGroup V] [AddCommGroup W]
+    [∀ i, Field (K i)] [∀ i, CommRing (R i)] (f : Family p S N V W K R)
+
+def value (h : ℕ) (w : W) (i : I) (s : S) :=
+  (f.A i s + (p^h : ℕ) • f.B i s w).det
+end Family
+
+namespace Family
+variable {p m : ℕ} {S N V W I V' W' : Type*} {K R : I → Type*}
+    [Fintype N] [DecidableEq N] [AddCommGroup V] [AddCommGroup W]
+    [AddCommGroup V'] [AddCommGroup W']
+    [∀ i, Field (K i)] [∀ i, CommRing (R i)] [∀ i, IsDomain (R i)]
+    {f : Family p S N V W K R} {g : Family p S N V' W' K R}
+
+/-- A choice of representatives for coefficient digits and the signed
+first residues. No distribution property is assumed. -/
+structure Sampling (f : Family p S N V W K R) where
+  nz : ∀ i, (p : R i) ≠ 0
+  hz : ∀ v : V, p • v = 0
+  lift : V → W
+  section_lift : ∀ v, f.reduce (lift v) = v
+  d : ∀ i, S → R i
+  start : ∀ i s, (f.A i s).det = p*d i s
+  inj : ∀ i, Function.Injective (fun s => f.red i (d i s))
+
+end Family
+end
+end Ducci.LiftRealization
+
+namespace Ducci.Grid.Orbit
+def allowed (s r : ℕ) (e δ : Bool) : Prop :=
+  (e = true → 0 < s) ∧ (δ = true → 0 < r)
+
+open LiftRealization ViewKind Finset
+open scoped Classical
 noncomputable section
+abbrev PairSign := Bool × Bool
+variable {I : Type*} [Fintype I] {R : I → Type*} [∀ i, CommRing (R i)]
+  {S : Type*} {p : ℕ}
 
-def symbol (R : Type*) [CommRing R] : Symbol2 R :=
-  Polynomial.X - Polynomial.C (1 + Polynomial.X)
+def thresholdSum (p : ℕ) (w : I → ℕ) (H : ∀ i, S → R i)
+    (allow : S → Prop) (j : ℕ) :=
+  ∑ i, w i * (if ∃ a, allow a ∧ (p:R i)^(j+2) ∣ H i a then 1 else 0)
 
-def matrix (R : Type*) [CommRing R] : Matrix (Fin 1) (Fin 1) (Symbol2 R) :=
-  timeSymbol (ducciP R)
+def prescription (a : S) : Option ℕ → Option (S × Option ℕ)
+  | none => some (a,none)
+  | some 0 => none
+  | some (n+1) => some (a,some n)
+
+def signOf (x : SignedLayers I) (i : I) : PairSign :=
+  (decide (i ∉ x.B),decide (i ∉ x.A))
+
+def kind (s r : ℕ) : ViewKind :=
+  if 0 < s then (if 0 < r then total else first)
+  else if 0 < r then second else common
+
+def realizes (p : ℕ) (x : SignedLayers I) (H : ∀ i, PairSign → R i) : Prop :=
+  ∀ i a j, (p:R i)^(j+2) ∣ H i a ↔ a = signOf x i ∧ i ∈ x.live j
+
+def monotoneDepth (L : ℕ → Finset I) := ∀ j k, j ≤ k → L k ⊆ L j
 end
-end BinaryReturn
-noncomputable def scalarDepth {R : ℕ → Type*} [∀ i, CommRing (R i)] (x : ∀ a, R a) : Option ℕ := by
-  classical
-  exact if h : ∃ n, x (n+1) ≠ 0 then some (Nat.find h) else none
-end Ducci
-namespace Ducci.UnequalSizes
-open Function Polynomial Grid Grid.Orbit LiftRealization
-noncomputable section
-
-
-variable {b : ℕ} {I K : Type} [Field K] {d : I → ℕ}
-
-/-- The degrees, the tame order and the disjointness of the degrees. -/
-structure Orders (b : ℕ) (d : I → ℕ) : Prop where
-  odd : Nat.Coprime b 2
-  prime : ∀ i, (d i).Prime
-  divides : ∀ i, 2^(d i)-1 ∣ b
-  distinct : Injective d
-def square (x : K) := x^2
-structure Choice (K : Type) [Field K] (b : ℕ) (d : I → ℕ) where
-  orders : Orders b d
-  x : I → K
-  root : ∀ i, (x i)^(2^(d i)-1) = 1
-  different : ∀ i, x i ≠ 1
-namespace Choice
-variable (c : Choice K b d)
-abbrev Index (d : I → ℕ) := Σ i, Fin (d i)
-
-def point (q : Index d) : K := c.x q.1 ^ (2^q.2.val)
-variable [Fintype I] [CharP K 2]
-
-/-- Inverse Fourier interpolation on the tame roots gives the Chinese
-remainder idempotent of the union of precisely the selected orbits. -/
-def fourier (e : Fin b) : K :=
-  (∑ q : Index d, ((c.point q)⁻¹)^e.val) / (b:K)
-def Selects (H : (ZMod 2)[X]) : Prop :=
-  ∀ x : K, x^b = 1 →
-    ((x ∈ Set.range c.point → (H.map (scalarMap 2 K)).eval x = 1) ∧
-     (x ∉ Set.range c.point → (H.map (scalarMap 2 K)).eval x = 0))
-end Choice
-def rule (H : (ZMod 2)[X]) : (ZMod 2)[X] := (1+X)*H^2
-def reduction (K : Type) [Field K] [CharP K 2] (H : (ZMod 2)[X]) :=
-  (rule H).map (scalarMap 2 K)
-abbrev Signs := Bool × Bool
-abbrev Scalar := Matrix (Fin 1) (Fin 1) (Polynomial (Integral 2))
-def degrees21 (i : Bool) : ℕ := if i then 3 else 2
-def degrees651 (i : Fin 3) : ℕ := ![2,3,5] i
-end
-end Ducci.UnequalSizes
-namespace Ducci.FourierSix
-noncomputable section
-open Grid Function
-section Wild
-variable {R K : Type*} [CommRing R] [Field K] {n d p : ℕ}
-def integralFourier [NeZero n] [NeZero d] (z : Fin n → R) (w : Fin d → R)
-    (u : Array2 R n d) (c : Charts n d) : R :=
-  ∑ t : ZMod d, w c.2 ^ t.val * ∑ i : ZMod n, z c.1 ^ i.val * u (-t) (-i)
-end Wild
-abbrev Site := Fin 3 × Bool
-abbrev Pair := Charts 3 3 × (Bool × Bool)
-
-structure System where
-  T : Tower 2
-  z : Roots (T.R 1) 3
-  u : Fin 3 → T.Limit
-  projects : ∀ i, T.red (u i) = z.val i
-  cube : ∀ i, u i ^ 3 = 1
-namespace System
-variable (A : System)
-local instance field (A : System) : Field (A.T.R 1) := A.T.field.toField
-def root (i : Site) : A.T.Limit := if i.2 then -A.u i.1 else A.u i.1
-def exceptional := zeroGrid (BinaryReturn.symbol (A.T.R 1)) A.z A.z
-def valueAt (c : Charts 3 3) (s : Bool × Bool) : A.T.Limit :=
-  A.root (c.2,s.2) - 1 - A.root (c.1,s.1)
-
-def depth (c : Charts 3 3) (s : Bool × Bool) :=
-  scalarDepth (fun a => A.T.proj a (A.valueAt c s))
-def multiplicity (v : Option ℕ) :=
-  (Finset.univ.filter (fun i : Pair => A.depth i.1 i.2 = v)).card
-end System
-end
-end Ducci.FourierSix
+end Ducci.Grid.Orbit
 
 namespace DucciClaims
 open Ducci Ducci.Grid Ducci.Grid.Orbit Ducci.LiftRealization Function
@@ -484,229 +473,377 @@ noncomputable def gridDet {R : Type*} [CommRing R] {p f a : ℕ} {I : Type*}
       simp only [Pi.smul_apply,nsmul_eq_mul,ZMod.natCast_self,zero_mul,Pi.zero_apply]
     simpa [nsmul_eq_mul] using h)) R) A.det
 
+/-- N is the cap on the terminal depth. None keeps the full list. -/
+def cap (shift : ℕ) (N e : Option ℕ) : Option ℕ :=
+  N.elim e (fun k => some (min (shift+k) (e.getD (shift+k))))
+/-- Equality up to permutation after truncation at s+r+N. -/
+def agree (s r : ℕ) (N : Option ℕ) (xs ys : List (Option ℕ)) : Prop :=
+  (xs.map (cap (s+r) N)).Perm (ys.map (cap (s+r) N))
 
-open Ducci.UnequalSizes Ducci.ViewKind Polynomial
-open Ducci.UnequalSizes.Choice
-open Ducci.FourierSix
+/-- A negative sign in either direction needs positive order in that direction. -/
+def canUse {S : Type} (u v : S → Bool) (o : ℕ × ℕ) (a : S) :=
+  (u a = true → 0 < o.1) ∧ (v a = true → 0 < o.2)
+/-- Include every signed pair at two and the positive pair elsewhere. -/
+def completeSigns {S : Type} (p : ℕ) (u v : S → Bool) :=
+  ∀ e δ : Bool, (p ≠ 2 → e = false ∧ δ = false) → ∃ a, u a = e ∧ v a = δ
+/-- The given list, after restoring any removed units, accounts for the kernel at every precision. -/
+def profile {p : ℕ} (b t : ℕ) {N : Type} [Fintype N] [DecidableEq N]
+    (A : Matrix N N (Symbol2 (Integral p))) (s r : ℕ) (L : List (Option ℕ)) (removed : ℕ) :=
+  KernelProfile p 1 (Fintype.card N * (b*p^s) * (t*p^r))
+    (fun a => globalCount (b*p^s) (t*p^r) (coeffLevels A a))
+    (List.replicate removed (some 0) ++ L)
+open scoped Classical
+open Ducci.ViewKind Finset
 
-theorem nontrivialRoot {K : Type} [Field K] {b : ℕ} [NeZero b] (Z : Roots K b) {m : ℕ} (h : 1 < m) (div : m ∣ b) :
-    ∃ x : K, x^m = 1 ∧ x ≠ 1 := by sorry
+section Layers
+variable {ι : Type*} [DecidableEq ι]
+variable [Fintype ι]
+omit [DecidableEq ι] in
+/-- Theorem 4.4, validity of the depth two test configurations. -/
+theorem minimumAtTwoValid (w : ι → ℕ) (A B : Finset ι) : (atTwo A B).valid w := by sorry
 
-theorem choosePrimeOrbits {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} [NeZero b] (Z : Roots K b) (o : Orders b d) :
-    Nonempty (Choice K b d) := by sorry
+/-- Theorem 4.4, counts distinguishing the depth two configurations. -/
+theorem minimumAtTwoRead (w : ι → ℕ) {J : ℕ → Prop} (base : J 0)
+    (M : ViewKind → Prop) (A B C D : Finset ι) :
+    readLayers w J M (atTwo A B) (atTwo C D) ↔
+      (M first → orbitMass w A = orbitMass w C) ∧
+      (M second → orbitMass w B = orbitMass w D) ∧
+      (M common → orbitMass w (A ∩ B) = orbitMass w (C ∩ D)) := by sorry
 
-theorem primeOrbitPeriod {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} (c : Choice K b d) (i : I) : minimalPeriod UnequalSizes.square (c.x i) = d i := by sorry
+/-- Theorem 4.4, the exceptional case for the total weight. -/
+theorem minimumTotalForced (w : ι → ℕ) [Nonempty ι] (hw : ∀ i, 0 < w i)
+    {J : ℕ → Prop} (base : J 0) :
+    (∀ x y : SignedLayers ι, x.valid w → y.valid w → x.A = ∅ → x.B = ∅ →
+      y.A = ∅ → y.B = ∅ → ∀ j, J j → orbitMass w (x.live j) = orbitMass w (y.live j)) ↔
+    (∀ j, J j → j = 0) ∧ ∀ i, w i = 2 := by sorry
 
-theorem conjugatePeriod {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} (c : Choice K b d) (q : Choice.Index d) : minimalPeriod UnequalSizes.square (c.point q) = d q.1 := by sorry
+/-- Theorem 4.4, necessary and sufficient binary observation types. -/
+theorem minimumSignedMinimum (w : ι → ℕ) [Nonempty ι] (hw : ∀ i, 0 < w i)
+    {J : ℕ → Prop} (base : J 0) (M : ViewKind → Prop) :
+    determinesLayers w J M ↔ M first ∧ M second ∧
+      (M total ∨ ((∀ j, J j → j = 0) ∧ ∀ i, w i = 2)) ∧
+      (M common ∨ Function.Injective (orbitMass w)) := by sorry
 
-theorem conjugatesDistinct {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} (c : Choice K b d) : Injective c.point := by sorry
+/-- Theorem 4.4, recovery of individual binary orbit records. -/
+theorem minimumSignedIdentifies (w : ι → ℕ) {J : ℕ → Prop} (base : J 0) :
+    (∀ x y : SignedLayers ι, x.valid w → y.valid w →
+      readLayers w J (fun _ => True) x y →
+        x.A = y.A ∧ x.B = y.B ∧ ∀ j, J j → x.live j = y.live j) ↔
+    Function.Injective (orbitMass w) := by sorry
 
-theorem translatedRoot {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} (c : Choice K b d) [CharP K 2] (q : Choice.Index d) : (1+c.point q)^b = 1 := by sorry
+omit [Fintype ι] in
+/-- Theorem 4.4, the empty zero set. -/
+theorem minimumSignedEmpty (w : ι → ℕ) [IsEmpty ι] (J : ℕ → Prop) (M : ViewKind → Prop) :
+    determinesLayers w J M := by sorry
 
-theorem interpolationFixed {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} (c : Choice K b d) [Fintype I] [CharP K 2] (e : Fin b) : c.fourier e ^ 2 = c.fourier e := by sorry
+omit [Fintype ι] [DecidableEq ι] in
+/-- Theorem 4.4, a single observation at odd primes. -/
+theorem minimumOddMinimum (w : ι → ℕ) (hw : ∀ i, 0 < w i)
+    {J : ℕ → Prop} (base : J 0) (M : ViewKind → Prop) :
+    (∀ x y : ℕ → Finset ι, (∀ j k, j ≤ k → x k ⊆ x j) →
+       (∀ j k, j ≤ k → y k ⊆ y j) →
+       (∀ k, M k → ∀ j, J j → orbitMass w (x j) = orbitMass w (y j)) →
+        ∀ j, J j → orbitMass w (x j) = orbitMass w (y j)) ↔
+    (IsEmpty ι ∨ ∃ k, M k) := by sorry
 
-theorem orbitSelector {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} (c : Choice K b d) [Fintype I] [CharP K 2] [NeZero b] : ∃ H : (ZMod 2)[X], c.Selects H := by sorry
+omit [Fintype ι] [DecidableEq ι] in
+/-- Theorem 4.4, recovery of individual positive records. -/
+theorem minimumOddIdentifies (w : ι → ℕ) {J : ℕ → Prop} (base : J 0) :
+    (∀ x y : ℕ → Finset ι, (∀ j k, j ≤ k → x k ⊆ x j) →
+       (∀ j k, j ≤ k → y k ⊆ y j) →
+       (∀ j, J j → orbitMass w (x j) = orbitMass w (y j)) →
+        ∀ j, J j → x j = y j) ↔ Function.Injective (orbitMass w) := by sorry
 
-theorem selectedDerivative {K : Type} [Field K] [CharP K 2] (H : (ZMod 2)[X]) :
-    (reduction K H).derivative = (H.map (scalarMap 2 K))^2 := by sorry
+omit [Fintype ι] [DecidableEq ι] in
+/-- Theorem 4.4, unique depths for nested live sets. -/
+theorem minimumLayersToDepths (L : ℕ → Finset ι) :
+    (∀ j k, j ≤ k → L k ⊆ L j) ↔
+    ∃! d : ι → Option ℕ, ∀ i j, i ∈ L j ↔ reachesDepth (d i) j := by sorry
 
-theorem selectedValue {K : Type} [Field K] [CharP K 2] (H : (ZMod 2)[X]) (x : K) :
-    (reduction K H).eval x = (1+x)*((H.map (scalarMap 2 K)).eval x)^2 := by sorry
+/-- Theorem 4.4, retained thresholds and equality of capped depths. -/
+theorem minimumReachesTruncated (c : ℕ) (a b : Option ℕ) :
+    (∀ j, j < c → (reachesDepth a j ↔ reachesDepth b j)) ↔
+    min c (a.getD c) = min c (b.getD c) := by sorry
 
-theorem slopeNotFixed {K : Type} [Field K] {x : K} (nx : x ≠ 0) (nn : 1+x ≠ 0) :
-    x/(1+x) ≠ (x/(1+x))^2 := by sorry
+end Layers
 
-theorem selectorOnOrbit {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} [CharP K 2] {H : (ZMod 2)[X]}
-    {c : Choice K b d} (sel : c.Selects H) (q : Choice.Index d) :
-    (reduction K H).eval (c.point q) = 1+c.point q ∧
-    (reduction K H).derivative.eval (c.point q) = 1 := by sorry
+section Determinants
+variable {I : Type*} [Fintype I] {R : I → Type*} [∀ i, CommRing (R i)]
+  {S : Type*} {p : ℕ}
 
-theorem selectorZeros {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} [CharP K 2] {H : (ZMod 2)[X]}
-    {c : Choice K b d} (sel : c.Selects H) [NeZero b] (x y : K) :
-    (x^b = 1 ∧ y^b = 1 ∧ value (scalarTime (reduction K H)) x y = 0) ↔
-      ∃ q : Choice.Index d, c.point q = x ∧ 1+c.point q = y := by sorry
+/-- Theorem 4.4, prescribed signs and exact depths at each threshold. -/
+theorem minimumPrescribedIff {T : Type*} [CommRing T] (a : S) (h : Option ℕ)
+    (D : S → T) (realized : Family.matchesRecord p (prescription a h) D)
+    (exactly : ∀ n : ℕ, ¬ (p:T)^(2+n+1) ∣ Family.requested p (some n))
+    (s : S) (j : ℕ) :
+    (p:T)^(j+2) ∣ D s ↔ s = a ∧ reachesDepth h j := by sorry
 
-theorem selectorSlope {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} [CharP K 2] {H : (ZMod 2)[X]}
-    {c : Choice K b d} (sel : c.Selects H) [NeZero b] (q : Choice.Index d) :
-    let x := c.point q
-    let P := reduction K H
-    x * P.derivative.eval x / P.eval x ∉ Set.range (scalarMap 2 K) := by sorry
+omit [Fintype I] in
+/-- Theorem 4.4, visibility of a sign at the given orders. -/
+theorem minimumSignVisible (x : SignedLayers I) (i : I) (s r j : ℕ) :
+    i ∈ x.visible j (kind s r) ↔
+    allowed s r (signOf x i).1 (signOf x i).2 ∧ i ∈ x.live j := by sorry
 
-theorem selectorRegular {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} [CharP K 2] {H : (ZMod 2)[X]}
-    {c : Choice K b d} (sel : c.Selects H) [NeZero b] (x y : K) (hx : x^b = 1) (hy : y^b = 1) :
-    independentAt 2 (scalarTime (reduction K H)) x y := by sorry
+/-- Theorem 4.4, weighted counts for all four types. -/
+theorem minimumBinaryCount (w : I → ℕ) (x : SignedLayers I) (H : ∀ i, PairSign → R i)
+    (real : realizes 2 x H) (s r j : ℕ) :
+    thresholdSum 2 w H (fun a => allowed s r a.1 a.2) j =
+    orbitMass w (x.visible j (kind s r)) := by sorry
 
-theorem liftSelector (H : (ZMod 2)[X]) :
-    ∃ P : Scalar, (P 0 0).map (residueMap 2) = rule H := by sorry
+variable {W : Type*}
+omit [Fintype I] in
+/-- Theorem 4.4, realization of every valid signed record. -/
+theorem minimumBinaryLift (w : I → ℕ) (hw : ∀ i, 2 ≤ w i)
+    (H : W → ∀ i, PairSign → R i)
+    (attain : ∀ r : I → Option (PairSign × Option ℕ),
+      (∀ i, r i = none → Fintype.card PairSign < 2^w i) →
+      ∃ z, ∀ i, Family.matchesRecord 2 (r i) (H z i))
+    (exactly : ∀ i (n : ℕ), ¬ ((2:ℕ):R i)^(2+n+1) ∣ Family.requested 2 (some n))
+    (x : SignedLayers I) (valid : x.valid w) : ∃ z, realizes 2 x (H z) := by sorry
 
-theorem degreeProducts :
-    21 = ∏ i : Bool, (2^degrees21 i - 1) ∧
-    651 = ∏ i : Fin 3, (2^degrees651 i - 1) := by sorry
+/-- Theorem 4.4, extraction of valid signed records from a lift. -/
+theorem minimumBinaryLayers (w : I → ℕ) (H : ∀ i, PairSign → R i)
+    (unique : ∀ i a b, ((2:ℕ):R i)^2 ∣ H i a → ((2:ℕ):R i)^2 ∣ H i b → a = b)
+    (force : ∀ i, w i = 2 → ∃ a, ((2:ℕ):R i)^2 ∣ H i a) :
+    ∃ x : SignedLayers I, x.valid w ∧ realizes 2 x H := by sorry
 
-theorem subsetSums21 : Injective (orbitMass degrees21) := by sorry
+section
+variable {N V : Type*} {K : I → Type*}
+    [Fintype N] [DecidableEq N] [AddCommGroup V] [AddCommGroup W]
+    [∀ i, Field (K i)] [∀ i, Fintype (K i)] [∀ i, IsDomain (R i)]
+    (f : Family 2 PairSign N V W K R)
 
-theorem subsetSums651 : ¬Injective (orbitMass degrees651) := by sorry
+/-- Theorem 4.4, both directions for a signed family. -/
+theorem minimumBinaryCorrespondence (w : I → ℕ) (sz : ∀ i, Fintype.card (K i) = 2^w i)
+    (P : f.Sampling) (H : W → ∀ i, PairSign → R i)
+    (ev : ∀ z i a, H z i a = f.value 1 z i a)
+    (attain : ∀ r : I → Option (PairSign × Option ℕ),
+      (∀ i, r i = none → Fintype.card PairSign < 2^w i) →
+      ∃ z, ∀ i, Family.matchesRecord 2 (r i) (H z i)) :
+    (∀ z, ∃ x : SignedLayers I, x.valid w ∧ realizes 2 x (H z)) ∧
+    (∀ x : SignedLayers I, x.valid w → ∃ z, realizes 2 x (H z)) := by sorry
 
-theorem unequalConstruction {I : Type} [Fintype I] {b : ℕ} [NeZero b] {d : I → ℕ} (o : Orders b d) :
-    ∃ T : Tower 2,
-      let _ := T.field.toField
-      ∃ (_ : CharP (T.R 1) 2) (Z : Roots (T.R 1) b) (c : Choice (T.R 1) b d)
-        (H : (ZMod 2)[X]) (P : Scalar) (g : LiftData 2 b b I T.Limit (T.R 1)),
-        let G := gridDet (T.e 1) (coeffLevels (Signed.returnSymbol P) 1)
-        c.Selects H ∧ (P 0 0).map (residueMap 2) = rule H ∧
-        g.red = T.red ∧ (∀ z a, T.proj a (g.incl z) = ((scalarProjection 2 a z).val : T.R a)) ∧
-        g.d = d ∧ (∀ i, g.red (g.x i) = c.x i) ∧ (∀ i, g.red (g.y i) = 1+c.x i) ∧
-        G = scalarTime (reduction (T.R 1) H) ∧
+end
+
+/-- Theorem 4.4, transport to another equivalent list comparison. -/
+theorem minimumBinaryMinimal [Nonempty I] (w : I → ℕ) (hw : ∀ i, 0 < w i)
+    (H : W → ∀ i, PairSign → R i)
+    (corr : (∀ z, ∃ x : SignedLayers I, x.valid w ∧ realizes 2 x (H z)) ∧
+      (∀ x : SignedLayers I, x.valid w → ∃ z, realizes 2 x (H z)))
+    (J : ℕ → Prop) (base : J 0) (M : ViewKind → Prop)
+    (eqList : W → W → ViewKind → Prop)
+    (read : ∀ z y x t, realizes 2 x (H z) → realizes 2 t (H y) → ∀ k,
+      eqList z y k ↔ ∀ j, J j → orbitMass w (x.visible j k) = orbitMass w (t.visible j k)) :
+    (∀ z y, (∀ k, M k → eqList z y k) → ∀ k, eqList z y k) ↔ M first ∧ M second ∧
+      (M total ∨ ((∀ j, J j → j = 0) ∧ ∀ i, w i = 2)) ∧
+      (M common ∨ Function.Injective (orbitMass w)) := by sorry
+
+/-- Theorem 4.4, both directions for a positive family. -/
+theorem minimumSingleCorrespondence (w : I → ℕ) (hw : ∀ i, 1 < p^w i)
+    (H : W → ∀ i, Unit → R i)
+    (attain : ∀ r : I → Option (Unit × Option ℕ),
+      (∀ i, r i = none → Fintype.card Unit < p^w i) →
+      ∃ z, ∀ i, Family.matchesRecord p (r i) (H z i))
+    (exactly : ∀ i (n : ℕ), ¬ (p:R i)^(2+n+1) ∣ Family.requested p (some n)) :
+    (∀ z, ∃ L : ℕ → Finset I, monotoneDepth L ∧
+      ∀ i j, (p:R i)^(j+2) ∣ H z i () ↔ i ∈ L j) ∧
+    (∀ L : ℕ → Finset I, monotoneDepth L → ∃ z,
+      ∀ i j, (p:R i)^(j+2) ∣ H z i () ↔ i ∈ L j) := by sorry
+
+/-- Theorem 4.4, order independence for the positive sign. -/
+theorem minimumSingleCount (w : I → ℕ) (H : ∀ i, Unit → R i) (L : ℕ → Finset I)
+    (real : ∀ i j, (p:R i)^(j+2) ∣ H i () ↔ i ∈ L j) (s r j : ℕ) :
+    thresholdSum p w H (fun _ => allowed s r false false) j = orbitMass w (L j) := by sorry
+
+end Determinants
+
+/-- Theorem 4.4, full or capped grid lists from their heights. -/
+theorem minimumGridHeights {b t : ℕ} (p s r m : ℕ) (N : Option ℕ) (Z : Finset (Charts b t))
+    (d e : Charts b t → Option ℕ) (hd : ∀ x ∈ Z, 1 ≤ (d x).getD 1)
+    (he : ∀ x ∈ Z, 1 ≤ (e x).getD 1) :
+    agree s r N (entries p s r m Z d) (entries p s r m Z e) ↔
+    ∀ n : ℕ, n+1 < N.getD (n+2) →
+      aboveLevel (s+r+1+n) (entries p s r m Z d) =
+      aboveLevel (s+r+1+n) (entries p s r m Z e) := by sorry
+
+/-- Theorem 4.4, heights of the Smith lists from the actual determinants. -/
+theorem minimumOrbitHeights {p b t : ℕ} {I : Type} [Fintype I] [NeZero b] [NeZero t]
+    (hp : p.Prime) (T : Tower p) {N : Type} [Fintype N] [DecidableEq N] [Nonempty N]
+    (A : Matrix N N (Symbol2 (Integral p))) (Z : Roots (T.R 1) b) (W : Roots (T.R 1) t)
+    (s r n : ℕ) (L : List (Option ℕ)) (removed : ℕ)
+    (counts : profile b t A s r L removed)
+    {S : Type} (u v : S → Bool)
+    (hu : ∀ a, p ≠ 2 → u a = false) (hv : ∀ a, p ≠ 2 → v a = false)
+    (all : completeSigns p u v) :
+    let _ := T.field.toField
+    let G := gridDet (T.e 1) (coeffLevels A 1)
+    ∀ [CharP (T.R 1) p] (g : LiftData p b t I T.Limit (T.R 1)),
+      g.red = T.red → (∀ z a, T.proj a (g.incl z) = ((scalarProjection p a z).val : T.R a)) →
+      (∀ x y : T.R 1, x^b = 1 → y^t = 1 → independentAt p G x y) →
+      (∀ i, value G (g.red (g.x i)) (g.red (g.y i)) = 0) →
+      (∀ x y, x^b = 1 → y^t = 1 → value G x y = 0 →
+        ∃ i, ∃ k : Fin (g.d i), g.red (g.x i)^(p^k.val) = x ∧ g.red (g.y i)^(p^k.val) = y) →
+      aboveLevel (s+r+1+n) L =
+        thresholdSum p g.d (pairedDet g u v A) (fun a => allowed s r (u a) (v a)) n := by sorry
+
+section
+variable {b t : ℕ} [NeZero b] [NeZero t] {I' B L N : Type} [Fintype I'] [CommRing B] [IsDomain B]
+    [Fintype N] [DecidableEq N] [Field L] [Finite L] [CharP L 2]
+    (g : LiftData 2 b t I' B L)
+/-- Theorem 4.4, binary record correspondence for the matrix rectangle. -/
+theorem minimumBinaryBox (A : Matrix N N (Symbol2 (Integral 2))) (good : g.good A) :
+    let H := fun z : Rectangle b t N (Integral 2) => fun i a =>
+      pairedDet g Prod.fst Prod.snd (A + 2 • Signed.expandBox z) i a
+    (∀ z, ∃ x : SignedLayers I', x.valid g.d ∧ realizes 2 x (H z)) ∧
+    (∀ x : SignedLayers I', x.valid g.d → ∃ z, realizes 2 x (H z)) := by sorry
+
+/-- Theorem 4.4, binary record correspondence for the return strip. -/
+theorem minimumBinaryStrip (P : Matrix N N (Polynomial (Integral 2))) (good : g.good (Signed.returnSymbol P)) :
+    let H := fun z : Strip b N (Integral 2) => fun i a =>
+      pairedDet g Prod.fst Prod.snd (Signed.returnSymbol (P + 2 • Signed.expandLine z)) i a
+    (∀ z, ∃ x : SignedLayers I', x.valid g.d ∧ realizes 2 x (H z)) ∧
+    (∀ x : SignedLayers I', x.valid g.d → ∃ z, realizes 2 x (H z)) := by sorry
+
+end
+
+section
+variable {b t : ℕ} [NeZero b] [NeZero t] {I' B L N : Type} [Fintype I'] [CommRing B] [IsDomain B]
+    [Fintype N] [DecidableEq N] [Field L] [Finite L] [CharP L p] [Fact p.Prime]
+    (g : LiftData p b t I' B L)
+/-- Theorem 4.4, positive record realization for the matrix rectangle. -/
+theorem minimumPositiveBox (A : Matrix N N (Symbol2 (Integral p)))
+    (good : g.good A) (l : ℕ → Finset I') (h : monotoneDepth l) :
+    ∃ z : Rectangle b t N (Integral p), ∀ i j,
+      (p:g.O i)^(j+2) ∣ pairedDet g (S := Unit) (fun _ => false) (fun _ => false)
+        (A + p • Signed.expandBox z) i () ↔ i ∈ l j := by sorry
+
+/-- Theorem 4.4, positive record realization for the return strip. -/
+theorem minimumPositiveStrip (A : Matrix N N (Polynomial (Integral p)))
+    (good : g.good (Signed.returnSymbol A)) (l : ℕ → Finset I') (h : monotoneDepth l) :
+    ∃ z : Strip b N (Integral p), ∀ i j,
+      (p:g.O i)^(j+2) ∣ pairedDet g (S := Unit) (fun _ => false) (fun _ => false)
+        (Signed.returnSymbol (A + p • Signed.expandLine z)) i () ↔ i ∈ l j := by sorry
+
+end
+
+
+/-- A recorded threshold j corresponds to depth at least j+2. -/
+def retained (C : Option ℕ) (j : ℕ) := j+1 < C.getD (j+2)
+
+/-- An arbitrary set of order pairs induces a set of observation types. -/
+def seen (O : ℕ → ℕ → Prop) (k : ViewKind) := ∃ s r, O s r ∧ kind s r = k
+
+section Criteria
+variable {I S W : Type*} [Fintype I] {R : I → Type*} [∀ i, CommRing (R i)]
+
+/-- Compare all retained heights at this pair of orders. -/
+def sameHeights (p : ℕ) (w : I → ℕ) (u v : S → Bool) (C : Option ℕ)
+    (D E : ∀ i, S → R i) (s r : ℕ) : Prop :=
+  ∀ j, retained C j →
+    thresholdSum p w D (fun a => allowed s r (u a) (v a)) j =
+    thresholdSum p w E (fun a => allowed s r (u a) (v a)) j
+
+/-- A determining collection recovers the heights at every pair of orders. -/
+def determining (p : ℕ) (w : I → ℕ) (u v : S → Bool) (C : Option ℕ)
+    (D : W → ∀ i, S → R i) (O : ℕ → ℕ → Prop) : Prop :=
+  ∀ z y, (∀ s r, O s r → sameHeights p w u v C (D z) (D y) s r) →
+    ∀ s r, sameHeights p w u v C (D z) (D y) s r
+
+/-- Full observations identify the divisibility record of each individual
+orbit and sign through the cap. -/
+def identifying (p : ℕ) (w : I → ℕ) (u v : S → Bool) (C : Option ℕ)
+    (D : W → ∀ i, S → R i) : Prop :=
+  ∀ z y, (∀ s r, sameHeights p w u v C (D z) (D y) s r) →
+    ∀ i a j, retained C j → ((p:R i)^(j+2) ∣ D z i a ↔ (p:R i)^(j+2) ∣ D y i a)
+
+def binaryCriterion (w : I → ℕ) (C : Option ℕ)
+    (D : W → ∀ i, PairSign → R i) (O : ℕ → ℕ → Prop) : Prop :=
+  (determining 2 w Prod.fst Prod.snd C D O ↔ IsEmpty I ∨
+    seen O first ∧ seen O second ∧ (seen O total ∨ (C = some 2 ∧ ∀ i, w i = 2)) ∧
+    (seen O common ∨ Injective (orbitMass w))) ∧
+  (identifying 2 w Prod.fst Prod.snd C D ↔ Injective (orbitMass w))
+
+def positiveCriterion (p : ℕ) (w : I → ℕ) (C : Option ℕ)
+    (D : W → ∀ i, Unit → R i) (O : ℕ → ℕ → Prop) : Prop :=
+  (determining p w (fun _ => false) (fun _ => false) C D O ↔
+    IsEmpty I ∨ ∃ s r, O s r) ∧
+  (identifying p w (fun _ => false) (fun _ => false) C D ↔ Injective (orbitMass w))
+
+/-- Theorem 4.4, classification and identification for every realized binary family. -/
+theorem minimumBinaryCriterion (w : I → ℕ) (hw : ∀ i, 0 < w i) (C : Option ℕ)
+    (base : retained C 0) (O : ℕ → ℕ → Prop) (H : W → ∀ i, PairSign → R i)
+    (corr : (∀ z, ∃ x : SignedLayers I, x.valid w ∧ realizes 2 x (H z)) ∧
+      (∀ x : SignedLayers I, x.valid w → ∃ z, realizes 2 x (H z))) :
+    binaryCriterion w C H O := by sorry
+
+/-- Theorem 4.4, classification and identification for the positive sign. -/
+theorem minimumPositiveCriterion (p : ℕ) (w : I → ℕ) (hw : ∀ i, 0 < w i)
+    (C : Option ℕ) (base : retained C 0) (O : ℕ → ℕ → Prop) (H : W → ∀ i, Unit → R i)
+    (realize : ∀ l : ℕ → Finset I, monotoneDepth l → ∃ z, ∀ i j,
+      (p:R i)^(j+2) ∣ H z i () ↔ i ∈ l j) :
+    positiveCriterion p w C H O := by sorry
+
+end Criteria
+
+section
+variable {b t : ℕ} [NeZero b] [NeZero t] {I' B L N : Type} [Fintype I'] [CommRing B] [IsDomain B]
+    [Fintype N] [DecidableEq N] [Field L] [Finite L] [CharP L 2]
+    (g : LiftData 2 b t I' B L)
+/-- Theorem 4.4, binary classification and identification for the matrix family. -/
+theorem minimumBinaryBoxTest (A : Matrix N N (Symbol2 (Integral 2))) (good : g.good A)
+    (C : Option ℕ) (base : retained C 0) (O : ℕ → ℕ → Prop) :
+    binaryCriterion g.d C (fun z : Rectangle b t N (Integral 2) =>
+      pairedDet g Prod.fst Prod.snd (A + 2 • Signed.expandBox z)) O := by sorry
+
+/-- Theorem 4.4, binary classification and identification for the return family. -/
+theorem minimumBinaryStripTest (A : Matrix N N (Polynomial (Integral 2))) (good : g.good (Signed.returnSymbol A))
+    (C : Option ℕ) (base : retained C 0) (O : ℕ → ℕ → Prop) :
+    binaryCriterion g.d C (fun z : Strip b N (Integral 2) =>
+      pairedDet g Prod.fst Prod.snd (Signed.returnSymbol (A + 2 • Signed.expandLine z))) O := by sorry
+
+end
+
+section
+variable {p b t : ℕ} [NeZero b] [NeZero t] {I' B L N : Type} [Fintype I'] [CommRing B] [IsDomain B]
+    [Fintype N] [DecidableEq N] [Field L] [Finite L] [CharP L p] [Fact p.Prime]
+    (g : LiftData p b t I' B L)
+/-- Theorem 4.4, positive-sign classification and identification for the matrix family. -/
+theorem minimumPositiveBoxTest (A : Matrix N N (Symbol2 (Integral p))) (good : g.good A)
+    (C : Option ℕ) (base : retained C 0) (O : ℕ → ℕ → Prop) :
+    positiveCriterion p g.d C (fun z : Rectangle b t N (Integral p) =>
+      pairedDet g (S := Unit) (fun _ => false) (fun _ => false) (A + p • Signed.expandBox z)) O := by sorry
+
+/-- Theorem 4.4, positive-sign classification and identification for the return family. -/
+theorem minimumPositiveStripTest (A : Matrix N N (Polynomial (Integral p))) (good : g.good (Signed.returnSymbol A))
+    (C : Option ℕ) (base : retained C 0) (O : ℕ → ℕ → Prop) :
+    positiveCriterion p g.d C (fun z : Strip b N (Integral p) =>
+      pairedDet g (S := Unit) (fun _ => false) (fun _ => false) (Signed.returnSymbol (A + p • Signed.expandLine z))) O := by sorry
+
+end
+
+/-- Theorem 4.4, transfer of both criteria to Smith lists with common unit deletions. -/
+theorem minimumSmithLists {p b t : ℕ} {I V : Type} [Fintype I] [NeZero b] [NeZero t]
+    (hp : p.Prime) (T : Tower p) {N : Type} [Fintype N] [DecidableEq N] [Nonempty N]
+    (A : V → Matrix N N (Symbol2 (Integral p))) (Z : Roots (T.R 1) b) (W : Roots (T.R 1) t)
+    (G : Symbol2 (T.R 1)) (fixed : ∀ z, gridDet (T.e 1) (coeffLevels (A z) 1) = G)
+    (L : V → ℕ → ℕ → List (Option ℕ)) (removed : ℕ → ℕ → ℕ)
+    (counts : ∀ z s r, profile b t (A z) s r (L z s r) (removed s r))
+    {S : Type} (u v : S → Bool)
+    (hu : ∀ a, p ≠ 2 → u a = false) (hv : ∀ a, p ≠ 2 → v a = false)
+    (all : completeSigns p u v) (C : Option ℕ) (O : ℕ → ℕ → Prop) :
+    let _ := T.field.toField
+    ∀ [CharP (T.R 1) p] (g : LiftData p b t I T.Limit (T.R 1)),
+      g.red = T.red → (∀ z a, T.proj a (g.incl z) = ((scalarProjection p a z).val : T.R a)) →
+      ((∀ x y : T.R 1, x^b = 1 → y^t = 1 → independentAt p G x y) ∧
         (∀ i, value G (g.red (g.x i)) (g.red (g.y i)) = 0) ∧
-        (∀ x y, x^b = 1 → y^b = 1 → value G x y = 0 →
-          ∃ i, ∃ k : Fin (g.d i), g.red (g.x i)^(2^k.val) = x ∧ g.red (g.y i)^(2^k.val) = y) ∧
-        (∀ i j, independentAt 2 G (Z.val i) (Z.val j)) ∧
-        (∀ x y, x^b = 1 → y^b = 1 → independentAt 2 G x y) ∧
-        g.good (Signed.returnSymbol P) ∧
-        ∀ r : I → Option (Signs × Option ℕ),
-          (∃ B : Strip b (Fin 1) (Integral 2), ∀ i, Family.matchesRecord 2 (r i)
-            (pairedDet g Prod.fst Prod.snd (Signed.returnSymbol (P + 2 • Signed.expandLine B)) i)) ↔
-          ∀ i, r i = none → 4 < 2^d i := by sorry
+        (∀ x y, x^b = 1 → y^t = 1 → value G x y = 0 →
+          ∃ i, ∃ k : Fin (g.d i), g.red (g.x i)^(p^k.val) = x ∧
+            g.red (g.y i)^(p^k.val) = y)) →
+      let H := fun z => pairedDet g u v (A z)
+      ((∀ z y, (∀ s r, O s r → agree s r C (L z s r) (L y s r)) →
+        ∀ s r, agree s r C (L z s r) (L y s r)) ↔ determining p g.d u v C H O) ∧
+      ((∀ z y, (∀ s r, agree s r C (L z s r) (L y s r)) →
+        ∀ i a j, retained C j → ((p:g.O i)^(j+2) ∣ H z i a ↔
+          (p:g.O i)^(j+2) ∣ H y i a)) ↔ identifying p g.d u v C H) := by sorry
 
-theorem exampleTwentyOne :
-    (∃ T : Tower 2,
-      let _ := T.field.toField
-      ∃ (_ : CharP (T.R 1) 2) (Z : Roots (T.R 1) 21) (c : Choice (T.R 1) 21 degrees21)
-        (H : (ZMod 2)[X]) (P : Scalar) (g : LiftData 2 21 21 Bool T.Limit (T.R 1)),
-        let G := gridDet (T.e 1) (coeffLevels (Signed.returnSymbol P) 1)
-        c.Selects H ∧ (P 0 0).map (residueMap 2) = rule H ∧
-        g.red = T.red ∧ (∀ z a, T.proj a (g.incl z) = ((scalarProjection 2 a z).val : T.R a)) ∧
-        g.d = degrees21 ∧ (∀ i, g.red (g.x i) = c.x i) ∧ (∀ i, g.red (g.y i) = 1+c.x i) ∧
-        G = scalarTime (reduction (T.R 1) H) ∧
-        (∀ i, value G (g.red (g.x i)) (g.red (g.y i)) = 0) ∧
-        (∀ x y, x^21 = 1 → y^21 = 1 → value G x y = 0 →
-          ∃ i, ∃ k : Fin (g.d i), g.red (g.x i)^(2^k.val) = x ∧ g.red (g.y i)^(2^k.val) = y) ∧
-        (∀ i j, independentAt 2 G (Z.val i) (Z.val j)) ∧
-        (∀ x y, x^21 = 1 → y^21 = 1 → independentAt 2 G x y) ∧
-        g.good (Signed.returnSymbol P) ∧
-        ∀ r : Bool → Option (Signs × Option ℕ),
-          (∃ B : Strip 21 (Fin 1) (Integral 2), ∀ i, Family.matchesRecord 2 (r i)
-            (pairedDet g Prod.fst Prod.snd (Signed.returnSymbol (P + 2 • Signed.expandLine B)) i)) ↔
-          ∀ i, r i = none → 4 < 2^degrees21 i) ∧
-    ∀ (J : ℕ → Prop), J 0 → ∀ M, determinesLayers degrees21 J M ↔
-      M first ∧ M second ∧ M total := by sorry
-
-theorem exampleSixFiftyOne :
-    (∃ T : Tower 2,
-      let _ := T.field.toField
-      ∃ (_ : CharP (T.R 1) 2) (Z : Roots (T.R 1) 651) (c : Choice (T.R 1) 651 degrees651)
-        (H : (ZMod 2)[X]) (P : Scalar) (g : LiftData 2 651 651 (Fin 3) T.Limit (T.R 1)),
-        let G := gridDet (T.e 1) (coeffLevels (Signed.returnSymbol P) 1)
-        c.Selects H ∧ (P 0 0).map (residueMap 2) = rule H ∧
-        g.red = T.red ∧ (∀ z a, T.proj a (g.incl z) = ((scalarProjection 2 a z).val : T.R a)) ∧
-        g.d = degrees651 ∧ (∀ i, g.red (g.x i) = c.x i) ∧ (∀ i, g.red (g.y i) = 1+c.x i) ∧
-        G = scalarTime (reduction (T.R 1) H) ∧
-        (∀ i, value G (g.red (g.x i)) (g.red (g.y i)) = 0) ∧
-        (∀ x y, x^651 = 1 → y^651 = 1 → value G x y = 0 →
-          ∃ i, ∃ k : Fin (g.d i), g.red (g.x i)^(2^k.val) = x ∧ g.red (g.y i)^(2^k.val) = y) ∧
-        (∀ i j, independentAt 2 G (Z.val i) (Z.val j)) ∧
-        (∀ x y, x^651 = 1 → y^651 = 1 → independentAt 2 G x y) ∧
-        g.good (Signed.returnSymbol P) ∧
-        ∀ r : (Fin 3) → Option (Signs × Option ℕ),
-          (∃ B : Strip 651 (Fin 1) (Integral 2), ∀ i, Family.matchesRecord 2 (r i)
-            (pairedDet g Prod.fst Prod.snd (Signed.returnSymbol (P + 2 • Signed.expandLine B)) i)) ↔
-          ∀ i, r i = none → 4 < 2^degrees651 i) ∧
-    ∀ (J : ℕ → Prop), J 0 → ∀ M, determinesLayers degrees651 J M ↔
-      M first ∧ M second ∧ M total ∧ M common := by sorry
-
-theorem arrayKernel {m n d : ℕ} (u : Array2 (ZMod m) n d) :
-    matrixAct (BinaryReturn.matrix (ZMod m)) (fun _ => u) = 0 ↔
-      ∀ t, u (t+1) = step (u t) := by sorry
-
-theorem recordTime (m n d : ℕ) [NeZero d] :
-    ∃ E : {x : Word m n // IsPeriodicPt step d x} ≃
-      {u : Array2 (ZMod m) n d // matrixAct (BinaryReturn.matrix (ZMod m)) (fun _ => u) = 0},
-      ∀ x (t : ZMod d), (E x).val t = step^[t.val] x.val := by sorry
-
-theorem wildCollision {R K : Type} [CommRing R] [Field K] {n p : ℕ} (π : R →+* K) (hp : p.Prime) [CharP K p] [NeZero n]
-    (hd : p ∣ n) (z : Fin n → R) (hz : ∀ i, z i ^ n = 1) :
-    ∃ i j, i ≠ j ∧ π (z i) = π (z j) := by sorry
-
-theorem wildFailure {R K : Type} [CommRing R] [Field K] {n d p : ℕ} (π : R →+* K) (hp : p.Prime) [CharP K p] [NeZero n] [NeZero d]
-    (hd : p ∣ n ∨ p ∣ d) (z : Fin n → R) (w : Fin d → R)
-    (hz : ∀ i, z i ^ n = 1) (hw : ∀ j, w j ^ d = 1) :
-    ¬ Surjective (integralFourier z w) := by sorry
-
-theorem tameOrders {n d p : ℕ} [NeZero n] [NeZero d] (hp : p.Prime) (hn : Nat.Coprime n p) (hd : Nat.Coprime d p) :
-    ∃ (T : Tower p) (z : Roots T.Limit n) (w : Roots T.Limit d)
-      (L : Array2 T.Limit n d ≃ₗ[T.Limit] (Charts n d → T.Limit)),
-      (∀ u, L u = integralFourier z.val w.val u) ∧
-      ∀ u i j, L (fun t a => u t (a+1)) (i,j) = z.val i * L u (i,j) ∧
-        L (fun t => u (t+1)) (i,j) = w.val j * L u (i,j) := by sorry
-
-theorem sixVanishing {K : Type} [Field K] [CharZero K] {x : K} (hx : x^6 = 1) :
-    (∃ y : K, y^6 = 1 ∧ y-1-x = 0) ↔ x^3 = 1 ∧ x ≠ 1 := by sorry
-
-theorem sixSystemExists : Nonempty FourierSix.System := by sorry
-
-theorem sixRootResidue (A : FourierSix.System) (i : Site) : A.T.red (A.root i) = A.z.val i.1 := by sorry
-
-theorem sixRoots (A : FourierSix.System) (i : Site) : A.root i ^ 6 = 1 := by sorry
-
-theorem sixDistinct (A : FourierSix.System) : Injective A.root := by sorry
-
-theorem sixExceptions (A : FourierSix.System) : A.exceptional.card = 2 := by sorry
-
-theorem sixLiftPair (A : FourierSix.System) {c : Charts 3 3} (h : c ∈ A.exceptional) : A.u c.2 = -(1+A.u c.1) := by sorry
-
-theorem sixUnitDepth (A : FourierSix.System) {x : A.T.Limit} (hx : IsUnit x) :
-    scalarDepth (fun a => A.T.proj a x) = some 0 := by sorry
-
-theorem sixTwiceDepth (A : FourierSix.System) {x : A.T.Limit} (hx : IsUnit x) :
-    scalarDepth (fun a => A.T.proj a (2*x)) = some 1 := by sorry
-
-theorem sixDepths (A : FourierSix.System) (c : Charts 3 3) (s : Bool × Bool) :
-    A.depth c s = if c ∈ A.exceptional then
-      (if s = (false,true) then none else some 1) else some 0 := by sorry
-
-theorem sixSpectrum (A : FourierSix.System) :
-    A.multiplicity (some 0) = 28 ∧ A.multiplicity (some 1) = 6 ∧ A.multiplicity none = 2 := by sorry
-
-theorem sixComparison (A : FourierSix.System) :
-    let smith := List.replicate 32 (some 0) ++ [some 1,some 1,none,none]
-    let spectrum := List.replicate (A.multiplicity (some 0)) (some 0) ++
-      List.replicate (A.multiplicity (some 1)) (some 1) ++ List.replicate (A.multiplicity none) none
-    globalCount 6 6 (BinaryReturn.matrix (ZMod 4)) = 2^(truncMass 2 smith) ∧
-      2^(truncMass 2 smith) = 64 ∧ 2^(truncMass 2 spectrum) = 1024 ∧
-      fixedCount 4 6 6 = 64 ∧ jointCount 4 6 2 6 = 192 := by sorry
-
-theorem sixDiagonal (A : FourierSix.System) :
-    ∃ (K : Type) (_ : Field K) (ι : A.T.Limit →+* K) (z : Roots K 6)
-      (e : Fin 6 ≃ FourierSix.Site) (L : Array2 K 6 6 ≃ₗ[K] (Charts 6 6 → K)),
-      Injective ι ∧ (∀ j, z.val j = ι (A.root (e j))) ∧
-      (∀ u, L u = integralFourier z.val z.val u) ∧
-      (∀ (x : Fin 1 → Array2 K 6 6) (c : Charts 3 3) (s : Bool × Bool),
-        let j : Charts 6 6 := (e.symm (c.1,s.1), e.symm (c.2,s.2))
-        L (matrixAct (BinaryReturn.matrix K) x 0) j =
-          ι (A.valueAt c s) * L (x 0) j) ∧
-      ∀ (c : Charts 3 3) (s : Bool × Bool),
-        ι (A.valueAt c s) = 0 ↔ c ∈ A.exceptional ∧ s = (false,true) := by sorry
-
-theorem sixWitness :
-    ∃ A : FourierSix.System,
-      (∀ e : Fin 6 ≃ FourierSix.Site,
-        ¬Surjective (integralFourier (A.root ∘ e) (A.root ∘ e))) ∧
-      (∃ (K : Type) (_ : Field K) (ι : A.T.Limit →+* K) (z : Roots K 6)
-          (e : Fin 6 ≃ FourierSix.Site) (L : Array2 K 6 6 ≃ₗ[K] (Charts 6 6 → K)),
-          Injective ι ∧ (∀ j, z.val j = ι (A.root (e j))) ∧
-          (∀ u, L u = integralFourier z.val z.val u) ∧
-          (∀ (x : Fin 1 → Array2 K 6 6) (c : Charts 3 3) (s : Bool × Bool),
-            let j : Charts 6 6 := (e.symm (c.1,s.1), e.symm (c.2,s.2))
-            L (matrixAct (BinaryReturn.matrix K) x 0) j =
-              ι (A.valueAt c s) * L (x 0) j) ∧
-          ∀ (c : Charts 3 3) (s : Bool × Bool),
-            ι (A.valueAt c s) = 0 ↔ c ∈ A.exceptional ∧ s = (false,true)) ∧
-      (A.multiplicity (some 0) = 28 ∧ A.multiplicity (some 1) = 6 ∧ A.multiplicity none = 2) ∧
-      let smith := List.replicate 32 (some 0) ++ [some 1,some 1,none,none]
-      let spectrum := List.replicate (A.multiplicity (some 0)) (some 0) ++
-        List.replicate (A.multiplicity (some 1)) (some 1) ++ List.replicate (A.multiplicity none) none
-      KernelProfile 2 1 36 (fun a => globalCount 6 6 (BinaryReturn.matrix (ZMod (2^a)))) smith ∧
-      globalCount 6 6 (BinaryReturn.matrix (ZMod 4)) = 2^(truncMass 2 smith) ∧
-        2^(truncMass 2 smith) = 64 ∧ 2^(truncMass 2 spectrum) = 1024 ∧
-        fixedCount 4 6 6 = 64 ∧ jointCount 4 6 2 6 = 192 := by sorry
 end DucciClaims

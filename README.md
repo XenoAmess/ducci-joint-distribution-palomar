@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers unequal orbit sizes, return arrays and the sixth-root spectrum.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/a7351a24144b7ea0ddc43369f4768af34aea91cd)
+This comparison covers minimum observations and identification of individual records in Theorem 4.4.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/f61abf29068e19a2f8b2da817b3334b203df6b7e)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

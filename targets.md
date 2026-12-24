@@ -1,66 +1,50 @@
 # Comparison scope
 
-| Paper | Comparator target | Main proof dependencies |
+| Paper | Comparator target | Proof dependencies used by the wrapper |
 | --- | --- | --- |
-| Section 4, existence of a nonidentity root | DucciClaims.nontrivialRoot | Ducci.UnequalSizes.nonidentity |
-| Section 4, choice of representatives | DucciClaims.choosePrimeOrbits | Ducci.UnequalSizes.choose |
-| Section 4, minimal period of a representative | DucciClaims.primeOrbitPeriod | Ducci.UnequalSizes.Choice.period |
-| Section 4, minimal period of each conjugate | DucciClaims.conjugatePeriod | Ducci.UnequalSizes.Choice.point_period |
-| Section 4, distinct Frobenius translates | DucciClaims.conjugatesDistinct | Ducci.UnequalSizes.Choice.point_injective |
-| Section 4, the matching temporal root | DucciClaims.translatedRoot | Ducci.UnequalSizes.Choice.plus_root |
-| Section 4, Frobenius-fixed interpolation coefficients | DucciClaims.interpolationFixed | Ducci.UnequalSizes.Choice.fourier_fixed |
-| Section 4, interpolation on precisely the chosen orbits | DucciClaims.orbitSelector | Ducci.UnequalSizes.Choice.crt |
-| Section 4, derivative of the selected polynomial | DucciClaims.selectedDerivative | Ducci.UnequalSizes.derivative |
-| Section 4, evaluation of the selected polynomial | DucciClaims.selectedValue | Ducci.UnequalSizes.evaluation |
-| Section 4, nonfixed logarithmic ratio | DucciClaims.slopeNotFixed | Ducci.UnequalSizes.ratio |
-| Section 4, values and derivatives at the chosen orbits | DucciClaims.selectorOnOrbit | Ducci.UnequalSizes.Choice.Selects.on_orbit |
-| Section 4, complete zero set | DucciClaims.selectorZeros | Ducci.UnequalSizes.Choice.Selects.exact_zeros |
-| Section 4, slope outside the prime field | DucciClaims.selectorSlope | Ducci.UnequalSizes.Choice.Selects.slope |
-| Section 4, global slope test | DucciClaims.selectorRegular | Ducci.UnequalSizes.Choice.Selects.regular |
-| Section 4, lifting the rule to integral coefficients | DucciClaims.liftSelector | Ducci.UnequalSizes.integral_rule |
-| Section 4, products of the orders | DucciClaims.degreeProducts | Ducci.UnequalSizes.products |
-| Section 4, distinct subset sums at 21 | DucciClaims.subsetSums21 | Ducci.UnequalSizes.separate |
-| Section 4, coincident subset sums at 651 | DucciClaims.subsetSums651 | Ducci.UnequalSizes.collision |
-| Theorem 4.4, integral realization for distinct prime degrees | DucciClaims.unequalConstruction | Ducci.UnequalSizes.construct |
-| Theorem 4.4, order 21 and the minimum observations at every depth | DucciClaims.exampleTwentyOne | unequalConstruction, Ducci.UnequalSizes.orders21, Ducci.UnequalSizes.minimum21 |
-| Theorem 4.4, order 651 and the minimum observations at every depth | DucciClaims.exampleSixFiftyOne | unequalConstruction, Ducci.UnequalSizes.orders651, Ducci.UnequalSizes.minimum651 |
-| Introduction, labelled space-time arrays | DucciClaims.arrayKernel | Ducci.FourierSix.array_kernel |
-| Introduction, time coordinates of the return-word bijection | DucciClaims.recordTime | Ducci.FourierSix.recordEquiv, Ducci.FourierSix.record_time |
-| Introduction, root collisions under reduction | DucciClaims.wildCollision | Ducci.FourierSix.collide |
-| Introduction, failure of surjectivity at wild orders | DucciClaims.wildFailure | Ducci.FourierSix.nonunimodular |
-| Introduction, integral equivalence for two prime-to-p orders | DucciClaims.tameOrders | Ducci.FourierSix.tame_orders |
-| Introduction, complex sixth roots | DucciClaims.sixVanishing | Ducci.FourierSix.vanishing_iff |
-| Introduction, existence of a coherent lifted cube system | DucciClaims.sixSystemExists | Ducci.FourierSix.system_exists |
-| Introduction, reductions of the six roots | DucciClaims.sixRootResidue | Ducci.FourierSix.System.root_res |
-| Introduction, sixth-root equations | DucciClaims.sixRoots | Ducci.FourierSix.System.root_six |
-| Introduction, distinctness of the six lifts | DucciClaims.sixDistinct | Ducci.FourierSix.System.root_inj |
-| Introduction, two exceptional sites | DucciClaims.sixExceptions | Ducci.FourierSix.System.exceptions |
-| Introduction, lifted relation at an exceptional site | DucciClaims.sixLiftPair | Ducci.FourierSix.System.lift_pair |
-| Introduction, valuation of a unit | DucciClaims.sixUnitDepth | Ducci.FourierSix.System.depth_unit |
-| Introduction, valuation of twice a unit | DucciClaims.sixTwiceDepth | Ducci.FourierSix.System.depth_twice |
-| Introduction, valuation for each site and sign | DucciClaims.sixDepths | Ducci.FourierSix.System.depths |
-| Introduction, complete distribution of the spectral valuations | DucciClaims.sixSpectrum | Ducci.FourierSix.System.multiplicities |
-| Introduction, integral profile and spectral truncation at modulus four | DucciClaims.sixComparison | Ducci.FourierSix.table_comparison |
-| Introduction, invertible field transform and the zero eigenvalues | DucciClaims.sixDiagonal | Ducci.FourierSix.System.labels, Ducci.FiveCases.Six.fourier, Ducci.FourierSix.System.zero_iff, Ducci.FourierSix.System.diagonal |
-| Introduction and Table 1, common six-by-six witness | DucciClaims.sixWitness | sixSystemExists, sixDiagonal, sixSpectrum, Ducci.FiveCases.Six.six_profile, sixComparison, Ducci.FourierSix.nonunimodular |
+| Theorem 4.4, validity of the depth two test configurations | DucciClaims.minimumAtTwoValid | Ducci.atTwo_valid |
+| Theorem 4.4, counts distinguishing the depth two configurations | DucciClaims.minimumAtTwoRead | Ducci.atTwo_read |
+| Theorem 4.4, the exceptional case for the total weight | DucciClaims.minimumTotalForced | Ducci.total_forced |
+| Theorem 4.4, necessary and sufficient binary observation types | DucciClaims.minimumSignedMinimum | Ducci.signed_minimum |
+| Theorem 4.4, recovery of individual binary orbit records | DucciClaims.minimumSignedIdentifies | Ducci.signed_identifies |
+| Theorem 4.4, the empty zero set | DucciClaims.minimumSignedEmpty | Ducci.signed_empty |
+| Theorem 4.4, a single observation at odd primes | DucciClaims.minimumOddMinimum | Ducci.odd_minimum |
+| Theorem 4.4, recovery of individual positive records | DucciClaims.minimumOddIdentifies | Ducci.odd_identifies |
+| Theorem 4.4, unique depths for nested live sets | DucciClaims.minimumLayersToDepths | Ducci.layers_to_depths |
+| Theorem 4.4, retained thresholds and equality of capped depths | DucciClaims.minimumReachesTruncated | Ducci.reaches_truncated |
+| Theorem 4.4, prescribed signs and exact depths at each threshold | DucciClaims.minimumPrescribedIff | Ducci.Grid.Orbit.prescribed_iff |
+| Theorem 4.4, visibility of a sign at the given orders | DucciClaims.minimumSignVisible | Ducci.Grid.Orbit.sign_visible |
+| Theorem 4.4, weighted counts for all four types | DucciClaims.minimumBinaryCount | Ducci.Grid.Orbit.binary_count |
+| Theorem 4.4, realization of every valid signed record | DucciClaims.minimumBinaryLift | Ducci.Grid.Orbit.binary_lift |
+| Theorem 4.4, extraction of valid signed records from a lift | DucciClaims.minimumBinaryLayers | Ducci.Grid.Orbit.binary_layers |
+| Theorem 4.4, both directions for a signed family | DucciClaims.minimumBinaryCorrespondence | Ducci.Grid.Orbit.binary_correspondence |
+| Theorem 4.4, transport to another equivalent list comparison | DucciClaims.minimumBinaryMinimal | Ducci.Grid.Orbit.binary_minimal |
+| Theorem 4.4, both directions for a positive family | DucciClaims.minimumSingleCorrespondence | Ducci.Grid.Orbit.single_correspondence |
+| Theorem 4.4, order independence for the positive sign | DucciClaims.minimumSingleCount | Ducci.Grid.Orbit.single_count |
+| Theorem 4.4, full or capped grid lists from their heights | DucciClaims.minimumGridHeights | Ducci.Grid.Orbit.height_iff |
+| Theorem 4.4, heights of the Smith lists from the actual determinants | DucciClaims.minimumOrbitHeights | Ducci.Grid.Orbit.observed_height |
+| Theorem 4.4, binary record correspondence for the matrix rectangle | DucciClaims.minimumBinaryBox | Ducci.Grid.Orbit.Representatives.binary_box |
+| Theorem 4.4, binary record correspondence for the return strip | DucciClaims.minimumBinaryStrip | Ducci.Grid.Orbit.Representatives.binary_strip |
+| Theorem 4.4, positive record realization for the matrix rectangle | DucciClaims.minimumPositiveBox | Ducci.Grid.Orbit.Representatives.positive_box |
+| Theorem 4.4, positive record realization for the return strip | DucciClaims.minimumPositiveStrip | Ducci.Grid.Orbit.Representatives.positive_strip |
+| Theorem 4.4, classification and identification for every realized binary family | DucciClaims.minimumBinaryCriterion | Ducci.signed_minimum, Ducci.signed_empty, Ducci.signed_identifies, Ducci.Grid.Orbit.binary_count |
+| Theorem 4.4, classification and identification for the positive sign | DucciClaims.minimumPositiveCriterion | Ducci.odd_minimum, Ducci.odd_identifies, Ducci.Grid.Orbit.single_count |
+| Theorem 4.4, binary classification and identification for the matrix family | DucciClaims.minimumBinaryBoxTest | Ducci.Grid.Orbit.Representatives.binary_box, DucciClaims.minimumBinaryCriterion |
+| Theorem 4.4, binary classification and identification for the return family | DucciClaims.minimumBinaryStripTest | Ducci.Grid.Orbit.Representatives.binary_strip, DucciClaims.minimumBinaryCriterion |
+| Theorem 4.4, positive-sign classification and identification for the matrix family | DucciClaims.minimumPositiveBoxTest | Ducci.Grid.Orbit.Representatives.positive_box, DucciClaims.minimumPositiveCriterion |
+| Theorem 4.4, positive-sign classification and identification for the return family | DucciClaims.minimumPositiveStripTest | Ducci.Grid.Orbit.Representatives.positive_strip, DucciClaims.minimumPositiveCriterion |
+| Theorem 4.4, transfer of both criteria to Smith lists with common unit deletions | DucciClaims.minimumSmithLists | Ducci.Grid.global_kernel_profile, Ducci.KernelProfile.unique, Ducci.Grid.Orbit.height_iff, Ducci.Grid.Orbit.observed_height |
 
 ## Scope and hypotheses
 
-These targets refer to *Local Smith forms for two cyclic shifts and modular Ducci systems*.
+Theorem 4.4 in *Local Smith forms for two cyclic shifts and modular Ducci systems* asks which collections of orders determine all the Smith lists, and when the lists identify individual orbit records. This batch combines the finite-set criteria in Ducci.lean with all thirteen theorems in MinimalLists.lean. Seven additional targets derive the criteria for determinant measurements and transfer them to Smith lists.
 
-### Unequal orbit sizes after Theorem 4.4
+- **Observation model.** Order pairs are arbitrary nonnegative integers. Their types `common`, `first`, `second` and `total` stand for 00, 10, 01 and 11. A true bit of the sign pair means a minus sign. At index `j` the determinant must be divisible by the prime to the power `j+2`. The cap `none` retains all indices. With `some N`, the condition `retained C 0` means that N is at least two, and the retained indices satisfy `j+2 ≤ N`. A separate depth convention counts how many of these successive thresholds are reached, with zero for an empty record and infinity for a zero determinant.
+- **Classifying the orders.** The orbit weight is its cardinality. If there are no orbits the empty collection determines the lists. For a nonempty set of orbits at an odd prime, any one observation suffices and at least one is required. At two both 10 and 01 are necessary. Type 11 is required unless the cap is two and every orbit has size two. Type 00 is required exactly when distinct subsets can have equal weight. The criteria prove necessity and sufficiency for an arbitrary collection, including repeated observation types.
+- **Identifying the records.** The full family of heights recovers every orbit's sign and depth through the cap exactly when subset weights are injective. `identifying` compares divisibility separately for each orbit, sign and retained threshold. The nested live sets describe finite depths, infinite depths and the absence of a record. The targets on uniqueness and truncation justify the encoding.
+- **Both lift families.** `LiftData` describes one representative per orbit, its positive period and its roots in a common integral ring. The four targets ending in `BoxTest` or `StripTest` apply the criteria directly to determinants of a matrix polynomial with rectangular coefficient increments, or to the return symbol after changing the spatial polynomial. They require the vanishing and slope conditions at the chosen representatives. The two binary correspondences prove both extraction and realization. For the positive sign the construction realizes every nested family, and extraction follows from divisibility. The positive-sign tests use only that sign and give the odd-prime conclusion when it exhausts the admissible signs.
+- **Smith lists.** `minimumSmithLists` treats any family with fixed reduced determinant, complete sign coverage, the slope condition on the grid, and orbit representatives covering all residue zeros. Each supplied list is specified by its length and kernel counts at all precisions after restoring the common number of deleted units. These are the full lists for zero deletions, and allow the unit deletion of the return construction. The proof obtains the grid table and positivity of its depths from the grid theorem, uses uniqueness from the kernel counts and cancels the common units. It proves both directions between the list criteria and the determinant criteria used by the four family tests. The abstract transport lemma `minimumBinaryMinimal` states its comparison hypothesis explicitly. The concrete family tests and the Smith list transfer do not take that comparison as an assumption.
 
-The order b is odd. The specified degrees are distinct primes d for which 2^d minus one divides b. The selector H takes the value one precisely on the chosen conjugates among the b-th roots. The reduction of the scalar return rule is (1+X)H². The construction checks the derivative, excludes slopes in the prime field, covers exactly the reduced zeros and gives their degrees. The integral ring is the inverse limit of the residue rings, and integral scalars in the lifted extension are specified at every precision.
+## Local verification
 
-- The unequalConstruction target constructs a splitting tower, the selected points and polynomial, an integral return matrix and the orbit representatives. It tests simultaneous signed assignments on perturbations supported in the first b spatial powers. An empty record excludes divisibility by four at every sign. A marked record requires exactly 2^(2+n) at the chosen sign or zero at infinite depth, with divisibility by four excluded at the other signs. An empty record is available exactly where the field size exceeds four.
-- The two concrete targets combine this construction with the minimum observations on valid signed layers. The thresholds can be any set containing the first, including the full range. At order 21 the degrees are 2 and 3. The first, second and total views are necessary and sufficient. At order 651 the degrees are 2, 3 and 5. The equal subset sums 2+3 and 5 force the common view as well.
-
-### Fourier calculations in the introduction and Table 1
-
-The recordTime target constructs the equivalence between returning words and labelled arrays in the kernel, including the time coordinate of every state. The tameOrders target constructs the integral transform as a linear equivalence for arbitrary positive spatial and temporal orders prime to p. If either order is divisible by p, the wildFailure target proves that the displayed integral transform cannot be surjective under the given reduction to a field of characteristic p.
-
-The sixDiagonal target constructs a field extension, an injective embedding, the six roots and an invertible transform given by the displayed sums. The proof takes the fraction field of the integral limit. The sixWitness target puts this diagonalization together with failure of integral surjectivity, the all-precision kernel profile and the counts at modulus four. There are 28 spectral valuations zero, six equal to one and two infinite. Truncating them gives 1024. The actual Smith list has 32 zeros, two ones and two infinite exponents, giving 64 fixed points. The joint count at preperiod two and period six is 192.
-
-## Verification
-
-Challenge imports only Mathlib modules. Solution imports UnequalSizes and FourierSix. The local checks compare exact declaration types and reachable definitions. Raw also checks common definitions in the wrapper namespace. Compare normalizes universe names. Audit reports axiom use for each proof. The receipt includes source and object hashes and direct dependencies, distinguishing local compilation and reuse of previously checked objects. Official preflight is separate.
+Challenge.lean imports Mathlib only. Solution.lean imports MinimalLists. The comparison checks all target types and reachable definitions. The audit checks the axioms used by every target proof. The local receipt distinguishes the compiled modules from reused dependencies. Official Palomar preflight and registration are separate steps.

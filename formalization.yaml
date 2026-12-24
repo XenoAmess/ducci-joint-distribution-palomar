@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers unequal orbit sizes, return arrays and the sixth-root spectrum.
+    shifts to local symbols. This comparison covers minimum observations and identification of individual records in Theorem 4.4.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers unequal orbit sizes, return arrays and the sixth-root spectrum.
+    This comparison covers minimum observations and identification of individual records in Theorem 4.4.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,167 +50,131 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Section 4, existence of a nonidentity root"
-      lean: DucciClaims.nontrivialRoot
+    - source: "Theorem 4.4, validity of the depth two test configurations"
+      lean: DucciClaims.minimumAtTwoValid
       module: Solution
       status: proved
-    - source: "Section 4, choice of representatives"
-      lean: DucciClaims.choosePrimeOrbits
+    - source: "Theorem 4.4, counts distinguishing the depth two configurations"
+      lean: DucciClaims.minimumAtTwoRead
       module: Solution
       status: proved
-    - source: "Section 4, minimal period of a representative"
-      lean: DucciClaims.primeOrbitPeriod
+    - source: "Theorem 4.4, the exceptional case for the total weight"
+      lean: DucciClaims.minimumTotalForced
       module: Solution
       status: proved
-    - source: "Section 4, minimal period of each conjugate"
-      lean: DucciClaims.conjugatePeriod
+    - source: "Theorem 4.4, necessary and sufficient binary observation types"
+      lean: DucciClaims.minimumSignedMinimum
       module: Solution
       status: proved
-    - source: "Section 4, distinct Frobenius translates"
-      lean: DucciClaims.conjugatesDistinct
+    - source: "Theorem 4.4, recovery of individual binary orbit records"
+      lean: DucciClaims.minimumSignedIdentifies
       module: Solution
       status: proved
-    - source: "Section 4, the matching temporal root"
-      lean: DucciClaims.translatedRoot
+    - source: "Theorem 4.4, the empty zero set"
+      lean: DucciClaims.minimumSignedEmpty
       module: Solution
       status: proved
-    - source: "Section 4, Frobenius-fixed interpolation coefficients"
-      lean: DucciClaims.interpolationFixed
+    - source: "Theorem 4.4, a single observation at odd primes"
+      lean: DucciClaims.minimumOddMinimum
       module: Solution
       status: proved
-    - source: "Section 4, interpolation on precisely the chosen orbits"
-      lean: DucciClaims.orbitSelector
+    - source: "Theorem 4.4, recovery of individual positive records"
+      lean: DucciClaims.minimumOddIdentifies
       module: Solution
       status: proved
-    - source: "Section 4, derivative of the selected polynomial"
-      lean: DucciClaims.selectedDerivative
+    - source: "Theorem 4.4, unique depths for nested live sets"
+      lean: DucciClaims.minimumLayersToDepths
       module: Solution
       status: proved
-    - source: "Section 4, evaluation of the selected polynomial"
-      lean: DucciClaims.selectedValue
+    - source: "Theorem 4.4, retained thresholds and equality of capped depths"
+      lean: DucciClaims.minimumReachesTruncated
       module: Solution
       status: proved
-    - source: "Section 4, nonfixed logarithmic ratio"
-      lean: DucciClaims.slopeNotFixed
+    - source: "Theorem 4.4, prescribed signs and exact depths at each threshold"
+      lean: DucciClaims.minimumPrescribedIff
       module: Solution
       status: proved
-    - source: "Section 4, values and derivatives at the chosen orbits"
-      lean: DucciClaims.selectorOnOrbit
+    - source: "Theorem 4.4, visibility of a sign at the given orders"
+      lean: DucciClaims.minimumSignVisible
       module: Solution
       status: proved
-    - source: "Section 4, complete zero set"
-      lean: DucciClaims.selectorZeros
+    - source: "Theorem 4.4, weighted counts for all four types"
+      lean: DucciClaims.minimumBinaryCount
       module: Solution
       status: proved
-    - source: "Section 4, slope outside the prime field"
-      lean: DucciClaims.selectorSlope
+    - source: "Theorem 4.4, realization of every valid signed record"
+      lean: DucciClaims.minimumBinaryLift
       module: Solution
       status: proved
-    - source: "Section 4, global slope test"
-      lean: DucciClaims.selectorRegular
+    - source: "Theorem 4.4, extraction of valid signed records from a lift"
+      lean: DucciClaims.minimumBinaryLayers
       module: Solution
       status: proved
-    - source: "Section 4, lifting the rule to integral coefficients"
-      lean: DucciClaims.liftSelector
+    - source: "Theorem 4.4, both directions for a signed family"
+      lean: DucciClaims.minimumBinaryCorrespondence
       module: Solution
       status: proved
-    - source: "Section 4, products of the orders"
-      lean: DucciClaims.degreeProducts
+    - source: "Theorem 4.4, transport to another equivalent list comparison"
+      lean: DucciClaims.minimumBinaryMinimal
       module: Solution
       status: proved
-    - source: "Section 4, distinct subset sums at 21"
-      lean: DucciClaims.subsetSums21
+    - source: "Theorem 4.4, both directions for a positive family"
+      lean: DucciClaims.minimumSingleCorrespondence
       module: Solution
       status: proved
-    - source: "Section 4, coincident subset sums at 651"
-      lean: DucciClaims.subsetSums651
+    - source: "Theorem 4.4, order independence for the positive sign"
+      lean: DucciClaims.minimumSingleCount
       module: Solution
       status: proved
-    - source: "Theorem 4.4, integral realization for distinct prime degrees"
-      lean: DucciClaims.unequalConstruction
+    - source: "Theorem 4.4, full or capped grid lists from their heights"
+      lean: DucciClaims.minimumGridHeights
       module: Solution
       status: proved
-    - source: "Theorem 4.4, order 21 and the minimum observations at every depth"
-      lean: DucciClaims.exampleTwentyOne
+    - source: "Theorem 4.4, heights of the Smith lists from the actual determinants"
+      lean: DucciClaims.minimumOrbitHeights
       module: Solution
       status: proved
-    - source: "Theorem 4.4, order 651 and the minimum observations at every depth"
-      lean: DucciClaims.exampleSixFiftyOne
+    - source: "Theorem 4.4, binary record correspondence for the matrix rectangle"
+      lean: DucciClaims.minimumBinaryBox
       module: Solution
       status: proved
-    - source: "Introduction, labelled space-time arrays"
-      lean: DucciClaims.arrayKernel
+    - source: "Theorem 4.4, binary record correspondence for the return strip"
+      lean: DucciClaims.minimumBinaryStrip
       module: Solution
       status: proved
-    - source: "Introduction, time coordinates of the return-word bijection"
-      lean: DucciClaims.recordTime
+    - source: "Theorem 4.4, positive record realization for the matrix rectangle"
+      lean: DucciClaims.minimumPositiveBox
       module: Solution
       status: proved
-    - source: "Introduction, root collisions under reduction"
-      lean: DucciClaims.wildCollision
+    - source: "Theorem 4.4, positive record realization for the return strip"
+      lean: DucciClaims.minimumPositiveStrip
       module: Solution
       status: proved
-    - source: "Introduction, failure of surjectivity at wild orders"
-      lean: DucciClaims.wildFailure
+    - source: "Theorem 4.4, classification and identification for every realized binary family"
+      lean: DucciClaims.minimumBinaryCriterion
       module: Solution
       status: proved
-    - source: "Introduction, integral equivalence for two prime-to-p orders"
-      lean: DucciClaims.tameOrders
+    - source: "Theorem 4.4, classification and identification for the positive sign"
+      lean: DucciClaims.minimumPositiveCriterion
       module: Solution
       status: proved
-    - source: "Introduction, complex sixth roots"
-      lean: DucciClaims.sixVanishing
+    - source: "Theorem 4.4, binary classification and identification for the matrix family"
+      lean: DucciClaims.minimumBinaryBoxTest
       module: Solution
       status: proved
-    - source: "Introduction, existence of a coherent lifted cube system"
-      lean: DucciClaims.sixSystemExists
+    - source: "Theorem 4.4, binary classification and identification for the return family"
+      lean: DucciClaims.minimumBinaryStripTest
       module: Solution
       status: proved
-    - source: "Introduction, reductions of the six roots"
-      lean: DucciClaims.sixRootResidue
+    - source: "Theorem 4.4, positive-sign classification and identification for the matrix family"
+      lean: DucciClaims.minimumPositiveBoxTest
       module: Solution
       status: proved
-    - source: "Introduction, sixth-root equations"
-      lean: DucciClaims.sixRoots
+    - source: "Theorem 4.4, positive-sign classification and identification for the return family"
+      lean: DucciClaims.minimumPositiveStripTest
       module: Solution
       status: proved
-    - source: "Introduction, distinctness of the six lifts"
-      lean: DucciClaims.sixDistinct
-      module: Solution
-      status: proved
-    - source: "Introduction, two exceptional sites"
-      lean: DucciClaims.sixExceptions
-      module: Solution
-      status: proved
-    - source: "Introduction, lifted relation at an exceptional site"
-      lean: DucciClaims.sixLiftPair
-      module: Solution
-      status: proved
-    - source: "Introduction, valuation of a unit"
-      lean: DucciClaims.sixUnitDepth
-      module: Solution
-      status: proved
-    - source: "Introduction, valuation of twice a unit"
-      lean: DucciClaims.sixTwiceDepth
-      module: Solution
-      status: proved
-    - source: "Introduction, valuation for each site and sign"
-      lean: DucciClaims.sixDepths
-      module: Solution
-      status: proved
-    - source: "Introduction, complete distribution of the spectral valuations"
-      lean: DucciClaims.sixSpectrum
-      module: Solution
-      status: proved
-    - source: "Introduction, integral profile and spectral truncation at modulus four"
-      lean: DucciClaims.sixComparison
-      module: Solution
-      status: proved
-    - source: "Introduction, invertible field transform and the zero eigenvalues"
-      lean: DucciClaims.sixDiagonal
-      module: Solution
-      status: proved
-    - source: "Introduction and Table 1, common six-by-six witness"
-      lean: DucciClaims.sixWitness
+    - source: "Theorem 4.4, transfer of both criteria to Smith lists with common unit deletions"
+      lean: DucciClaims.minimumSmithLists
       module: Solution
       status: proved

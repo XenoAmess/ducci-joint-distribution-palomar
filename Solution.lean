@@ -1,124 +1,326 @@
 module
-public import SampledTables
+
+public import Torsion
+
 @[expose] public section
 
 namespace DucciClaims
-open Ducci Ducci.Grid Ducci.LiftRealization Ducci.LiftRealization.Family
-open scoped Classical
-noncomputable section
-/-- Projection to precision a. -/
-def scalarProjection (p a : ℕ) : Integral p →+* ZMod (p^a) where
-  toFun x := x.1 a
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-  map_zero' := rfl
-  map_one' := rfl
-/-- Reduction of the inverse-limit coefficient ring to its first digit. -/
-def residueMap (p : ℕ) : Integral p →+* ZMod p :=
-  (ZMod.castHom (show p ∣ p^1 by simp) (ZMod p)).comp (scalarProjection p 1)
+open Ducci Ducci.Grid Ducci.Grid.Torsion Finset
 
-end
+/-- Section 2.3, sum over the finite exponents. -/
+theorem torsionFiniteSum (xs : List (Option ℕ)) :
+    torsionLength xs = (xs.filterMap id).sum :=
+  Ducci.Grid.Torsion.finite_sum xs
 
-theorem sampleValueRecord {p m : ℕ} {S N V W I : Type} {K R : I → Type}
-    [Fintype N] [DecidableEq N] [AddCommGroup V] [AddCommGroup W]
-    [∀ i, Field (K i)] [∀ i, CommRing (R i)] [∀ i, IsDomain (R i)]
-    (f : Family p S N V W K R) (nz : ∀ i, (p : R i) ≠ 0)
-    (d : ∀ i, S → R i) (start : ∀ i s, (f.A i s).det = p*d i s)
-    (inj : ∀ i, Function.Injective (fun s => f.red i (d i s)))
-    (w : W) (i : I) (a : S) {r : LiftChoice S m} (obs : f.observed w i r)
-    (n : ℕ) (le : n ≤ m) :
-    (p:R i)^(n+2) ∣ f.value 1 w i a ↔ ∃ k, r = some (a,k) ∧ n ≤ k.val :=
-  Ducci.LiftRealization.Family.value_record f nz d start inj w i a obs n le
+/-- Section 2.3, torsion length of a concatenation. -/
+theorem torsionLengthAppend (xs ys : List (Option ℕ)) :
+    torsionLength (xs ++ ys) = torsionLength xs + torsionLength ys :=
+  Ducci.Grid.Torsion.length_append xs ys
 
-theorem sampleActualTable {p m : ℕ} {S N V W I O : Type} {K R : I → Type}
-    [Fintype N] [DecidableEq N] [AddCommGroup V] [AddCommGroup W]
-    [∀ i, Field (K i)] [∀ i, CommRing (R i)] [∀ i, IsDomain (R i)]
-    (f : Family p S N V W K R) (nz : ∀ i, (p : R i) ≠ 0)
-    (d : ∀ i, S → R i) (start : ∀ i s, (f.A i s).det = p*d i s)
-    (inj : ∀ i, Function.Injective (fun s => f.red i (d i s))) [Fintype I]
-    (weight : I → ℕ) (admitSign : O → S → Prop)
-    (w : W) (r : I → LiftChoice S m) (hr : ∀ i, f.observed w i (r i))
-    (o : O) (n : ℕ) (le : n ≤ m) :
-    table weight admitSign r o n = ∑ i, weight i *
-      (if ∃ a, admitSign o a ∧ (p:R i)^(n+2) ∣ f.value 1 w i a then 1 else 0) :=
-  Ducci.LiftRealization.Family.actual_table f nz d start inj weight admitSign w r hr o n le
+/-- Section 2.3, free rank of a concatenation. -/
+theorem torsionRankAppend (xs ys : List (Option ℕ)) :
+    freeRank (xs ++ ys) = freeRank xs + freeRank ys :=
+  Ducci.Grid.Torsion.rank_append xs ys
 
-theorem sampleTableFrequency {p m : ℕ} {S N I V W O : Type} {K R : I → Type}
-    [Fintype N] [DecidableEq N] [AddCommGroup V] [AddCommGroup W] [Fintype I]
-    [∀ i, Field (K i)] [∀ i, CommRing (R i)] [∀ i, IsDomain (R i)]
-    {f : Family p S N V W K R} (P : Sampling f)
-    (weight : I → ℕ) (allow : O → S → Prop)
-    (D : (Fin (m+1) → V) → ∀ i, S → R i)
-    (eval : ∀ x i a, D x i a = f.value 1 (assemble p P.lift x) i a)
-    (E : (O → Fin (m+1) → ℕ) → Prop) :
-    P.frequency (fun r : I → LiftChoice S m => E (fun o n => table weight allow r o n.val)) =
-      Nat.card {x : Fin (m+1) → V // E (fun o n => ∑ i, weight i *
-        (if ∃ a, allow o a ∧ (p:R i)^(n.val+2) ∣ D x i a then 1 else 0))} :=
-  Ducci.LiftRealization.Family.Sampling.table_frequency P weight allow D eval E
+/-- Section 2.3, torsion length of a repeated exponent. -/
+theorem torsionLengthReplicate (n c : ℕ) :
+    torsionLength (List.replicate n (some c)) = n*c :=
+  Ducci.Grid.Torsion.length_replicate n c
 
-theorem sampleRestrictedValue {p : ℕ} [NeZero p] {S N E I C : Type} {K R : I → Type}
-    [Fintype N] [DecidableEq N] [DecidableEq E] [CommRing C]
-    [∀ i, Field (K i)] [∀ i, CommRing (R i)]
-    (f : Family p S N (Matrix N N (E → ZMod p)) (Matrix N N (E → C)) K R)
-    (φ : C →+* ZMod p) (red : f.reduce = coeffReduce φ)
-    (U : Finset (Position N E)) (fixed : Matrix N N (E → C)) (x : U → C) (i : I) (a : S) :
-    (f.A i a + p • f.B i a fixed + (p^1 : ℕ) • f.B i a (place U x)).det = f.value 1 (fixed + place U x) i a :=
-  Ducci.LiftRealization.Family.restricted_value f φ red U fixed x i a
+/-- Section 2.3, free rank of a repeated finite exponent. -/
+theorem torsionRankReplicate (n c : ℕ) :
+    freeRank (List.replicate n (some c)) = 0 :=
+  Ducci.Grid.Torsion.rank_replicate n c
 
-theorem sampleFreeRepresentatives {p : ℕ} {N E C : Type} [CommRing C]
-    [IsDomain C] (nz : (p:C) ≠ 0)
-    (φ : C →+* ZMod p) (ker : ∀ z : C, φ z = 0 → (p : C) ∣ z)
-    (U : Finset (Position N E)) (lift : (U → ZMod p) → U → C)
-    (hl : ∀ v, freeReduce U φ (lift v) = v) (n : ℕ) (w : U → C) :
-    ∃! x : Fin n → (U → ZMod p), ∃ u, w = assemble p lift x + p^n • u :=
-  Ducci.LiftRealization.Family.free_representatives nz φ ker U lift hl n w
+/-- Section 2.3, invariance of both quantities under permutation. -/
+theorem torsionPermInvariant {xs ys : List (Option ℕ)} (e : xs.Perm ys) :
+    torsionLength xs = torsionLength ys ∧ freeRank xs = freeRank ys :=
+  Ducci.Grid.Torsion.perm_invariant e
 
-theorem sampleRectangleValue {p b t : ℕ} [Fact p.Prime] {I L S N C : Type} {K R : I → Type}
-    [Field L] [CommRing C] [Fintype N] [DecidableEq N]
-    [∀ i, Field (K i)] [∀ i, CharP (K i) p] [∀ i, CommRing (R i)]
-    {g : Grid p b t K L} (z : Signed g S C R)
-    (A : Matrix N N (Polynomial (Polynomial C)))
-    (B : Rectangle b t N C) (i : I) (a : S) :
-    (z.matrixAt (A + p • Signed.expandBox B) i a).det = (z.matrixAt A i a +
-        (p^1 : ℕ) • B.map (boxEval (z.incl i) (z.X i a) (z.Y i a))).det :=
-  Ducci.LiftRealization.Signed.rectangle_value z A B i a
+/-- Section 2.3, linear growth of the truncated sum at high precision. -/
+theorem torsionMassLinear (xs : List (Option ℕ)) {a : ℕ} (ha : torsionLength xs ≤ a) :
+    truncMass a xs = torsionLength xs + a * freeRank xs :=
+  Ducci.Grid.Torsion.mass_linear xs ha
 
-theorem sampleStripValue {p b t : ℕ} [Fact p.Prime] {I L S N C : Type} {K R : I → Type}
-    [Field L] [CommRing C] [Fintype N] [DecidableEq N]
-    [∀ i, Field (K i)] [∀ i, CharP (K i) p] [∀ i, CommRing (R i)]
-    {g : Grid p b t K L} (z : Signed g S C R)
-    (P : Matrix N N (Polynomial C))
-    (B : Strip b N C) (i : I) (a : S) :
-    (z.matrixAt (Signed.returnSymbol (P + p • Signed.expandLine B)) i a).det = (z.matrixAt (Signed.returnSymbol P) i a +
-        (p^1 : ℕ) • (-(B.map (lineEval (z.incl i) (z.X i a))))).det :=
-  Ducci.LiftRealization.Signed.strip_value z P B i a
+/-- Section 2.3, recovery of both quantities from the truncated sums. -/
+theorem torsionMassInvariant {xs ys : List (Option ℕ)}
+    (eq : ∀ a, truncMass a xs = truncMass a ys) :
+    torsionLength xs = torsionLength ys ∧ freeRank xs = freeRank ys :=
+  Ducci.Grid.Torsion.mass_invariant eq
 
-theorem sampleReductionKernel {p : ℕ} (hp : p.Prime) (z : Integral p) (h : residueMap p z = 0) :
-    (p : Integral p) ∣ z :=
-  Ducci.LiftRealization.Family.reduction_kernel hp z h
+/-- Section 2.3, preservation of free rank under translation. -/
+theorem torsionRankShift (g : ℕ) (xs : List (Option ℕ)) :
+    freeRank (shiftEntries g xs) = freeRank xs :=
+  Ducci.Grid.Torsion.rank_shift g xs
 
-theorem sampleFreeDigits {p : ℕ} [Fact p.Prime] {S N E I : Type} {K R : I → Type}
-    [Fintype N] [DecidableEq N] [DecidableEq E] [∀ i, Field (K i)]
-    [∀ i, CommRing (R i)]
-    {f : Family p S N (Matrix N N (E → ZMod p)) (Matrix N N (E → Integral p)) K R}
-    (P : Sampling f) (red : f.reduce = coeffReduce (residueMap p))
-    (U : Finset (Position N E)) (fixed : Matrix N N (E → Integral p))
-    (n : ℕ) (w : U → Integral p) :
-    ∃! x : Fin n → (U → ZMod p), ∃ u, w = assemble p (fun v j => ((v j).val : Integral p)) x + p^n • u :=
-  Ducci.LiftRealization.Family.Sampling.free_digits P red U fixed n w
+/-- Section 2.3, correction for infinite exponents under translation. -/
+theorem torsionLengthShift (g : ℕ) (xs : List (Option ℕ)) :
+    torsionLength (shiftEntries g xs) + g * freeRank xs =
+      torsionLength xs + g * xs.length :=
+  Ducci.Grid.Torsion.length_shift g xs
 
-theorem sampleSquare {p : ℕ} [Fact p.Prime] {S N E I : Type} {K R : I → Type}
-    [Fintype N] [DecidableEq N] [DecidableEq E] [∀ i, Field (K i)]
-    [∀ i, CommRing (R i)] [∀ i, IsDomain (R i)]
-    {f : Family p S N (Matrix N N (E → ZMod p)) (Matrix N N (E → Integral p)) K R}
-    (P : Sampling f) (red : f.reduce = coeffReduce (residueMap p))
-    (U : Finset (Position N E)) (fixed : Matrix N N (E → Integral p))
-    (D : ℕ) (size : Nat.card (∀ i, K i) = p^D)
-    (full : Function.Surjective (columns f.F U)) (sq : D = U.card)
-    (sep : ∀ i (z : R i), (∀ n : ℕ, (p : R i)^n ∣ z) → z = 0) (a : I → S) :
-    ∃ T : (U → Integral p) ≃ (∀ i, R i),
-      (∀ w i, f.value 1 (fixed + place U w) i (a i) = p * T w i) ∧
-      ∀ n : ℕ, ∀ w v, (∀ i, (p : R i)^n ∣ T w i - T v i) ↔
-        ∃ u, w = v + p^n • u :=
-  Ducci.LiftRealization.Family.Sampling.square P red U fixed D size full sq sep a
+/-- Section 2.3, translation of the finite exponents alone. -/
+theorem torsionLengthShiftFinite (g : ℕ) (xs : List (Option ℕ)) :
+    torsionLength (shiftEntries g xs) =
+      torsionLength xs + g * (xs.length - freeRank xs) :=
+  Ducci.Grid.Torsion.length_shift_finite g xs
+
+variable {p : ℕ}
+
+/-- Section 2.3, exact division in the geometric term. -/
+theorem torsionGeometricExact (hp : 2 ≤ p) (k : ℕ) :
+    (p-1) * ((p+1) * ∑ j ∈ range k, p^j) = (p+1)*(p^k-1) :=
+  Ducci.Grid.Torsion.geometric_exact hp k
+
+/-- Section 2.3, the geometric series identity. -/
+theorem torsionGeometricSum (hp : 2 ≤ p) (k : ℕ) :
+    geometric p k = (p+1) * ∑ j ∈ range k, p^j :=
+  Ducci.Grid.Torsion.geometric_sum hp k
+
+/-- Section 2.3, successive differences of the geometric term. -/
+theorem torsionGeometricStep (hp : 2 ≤ p) (k : ℕ) :
+    geometric p (k+1) = geometric p k + (p+1)*p^k :=
+  Ducci.Grid.Torsion.geometric_step hp k
+
+/-- Section 2.3, number of entries at equal levels. -/
+theorem torsionTowerWidth (hp : 2 ≤ p) (k : ℕ) (c : Option ℕ) :
+    (towerList p k c).length = p^k :=
+  Ducci.Grid.Torsion.tower_width hp k c
+
+/-- Section 2.3, free rank at equal levels. -/
+theorem torsionTowerRank (p k : ℕ) (c : Option ℕ) :
+    freeRank (towerList p k c) = if c = none then 1 else 0 :=
+  Ducci.Grid.Torsion.tower_rank p k c
+
+/-- Section 2.3, equal levels with the terminal entry. -/
+theorem torsionTowerLength (hp : 2 ≤ p) (k : ℕ) (c : Option ℕ) :
+    torsionLength (towerList p k c) + 2*k * freeRank (towerList p k c) =
+      geometric p k + c.getD 0 :=
+  Ducci.Grid.Torsion.tower_length hp k c
+
+/-- Section 2.3, level sum in terms of the minimum and the gap. -/
+theorem torsionGapBalance (s r : ℕ) : 2*min s r + gap s r = s+r :=
+  Ducci.Grid.Torsion.gap_balance s r
+
+/-- Section 2.3, one free summand exactly at infinite depth. -/
+theorem torsionLocalRank (p s r : ℕ) (c : Option ℕ) :
+    freeRank (localEntries p s r c) = if c = none then 1 else 0 :=
+  Ducci.Grid.Torsion.local_rank p s r c
+
+/-- Section 2.3, unsigned identity with free rank correction. -/
+theorem torsionLocalBalance (hp : 2 ≤ p) (s r : ℕ) (c : Option ℕ) :
+    torsionLength (localEntries p s r c) + (s+r)*freeRank (localEntries p s r c) =
+      geometric p (min s r) + gap s r * p^min s r + c.getD 0 :=
+  Ducci.Grid.Torsion.local_balance hp s r c
+
+/-- Section 2.3, finite depth and zero free rank. -/
+theorem torsionLocalFinite (hp : 2 ≤ p) (s r c : ℕ) :
+    torsionLength (localEntries p s r (some c)) =
+      geometric p (min s r) + gap s r * p^min s r + c ∧
+    freeRank (localEntries p s r (some c)) = 0 :=
+  Ducci.Grid.Torsion.local_finite hp s r c
+
+/-- Section 2.3, infinite depth and one free summand. -/
+theorem torsionLocalInfinite (hp : 2 ≤ p) (s r : ℕ) :
+    torsionLength (localEntries p s r none) + (s+r) =
+      geometric p (min s r) + gap s r * p^min s r ∧
+    freeRank (localEntries p s r none) = 1 :=
+  Ducci.Grid.Torsion.local_infinite hp s r
+
+/-- Section 2.3, the signed length formula at a single residue zero. -/
+theorem torsionLocalFormula (hp : 2 ≤ p) (s r : ℕ) (c : Option ℕ) :
+    (torsionLength (localEntries p s r c) : ℤ) =
+      ↑((p+1)*(p^min s r-1)/(p-1)) + ↑((max s r - min s r) * p^min s r) +
+      (match c with
+       | some n => (n : ℤ)
+       | none => -(↑(s+r) : ℤ)) :=
+  Ducci.Grid.Torsion.local_formula hp s r c
+
+/-- Section 2.3, either level zero including the origin. -/
+theorem torsionAxes (hp : 2 ≤ p) {s r : ℕ} (h : s = 0 ∨ r = 0) (c : Option ℕ) :
+    torsionLength (localEntries p s r c) = (c.map (· + (s+r))).getD 0 ∧
+    freeRank (localEntries p s r c) = if c = none then 1 else 0 :=
+  Ducci.Grid.Torsion.axes hp h c
+
+/-- Section 2.3, positivity and translation of each intermediate exponent. -/
+theorem torsionRowShift {s r i : ℕ} (hi : i < min s r) :
+    0 < min s r + min s r + 1 - 2*(i+1) ∧
+    s+r+1-2*(i+1) = min s r + min s r + 1 - 2*(i+1) + gap s r :=
+  Ducci.Grid.Torsion.row_shift hi
+
+/-- Section 2.3, absence of free summands among intermediate rows. -/
+theorem torsionMiddleRank (p s r count k : ℕ) :
+    freeRank (middleRow p s r count k) = 0 :=
+  Ducci.Grid.Torsion.middle_rank p s r count k
+
+/-- Section 2.3, weighted sum over intermediate rows. -/
+theorem torsionMiddleSum (p s r count k : ℕ) :
+    torsionLength (middleRow p s r count k) =
+      count * ∑ i ∈ range k, (p-1)*p^i*(s+r+1-2*(i+1)) :=
+  Ducci.Grid.Torsion.middle_sum p s r count k
+
+/-- Section 2.3, permutation into intermediate rows and a terminal entry. -/
+theorem torsionLocalRows (hp : 2 ≤ p) (s r : ℕ) (c : Option ℕ) :
+    (shiftEntries (gap s r) (towerList p (min s r) c)).Perm
+      (middleRow p s r 1 (min s r) ++ [c.map (· + (s+r))]) :=
+  Ducci.Grid.Torsion.local_rows hp s r c
+
+/-- Section 2.3, the exact contribution of the terminal depth. -/
+theorem torsionLocalDecomposition (hp : 2 ≤ p) (s r : ℕ) (c : Option ℕ) :
+    torsionLength (localEntries p s r c) =
+      torsionLength (middleRow p s r 1 (min s r)) + (c.map (· + (s+r))).getD 0 :=
+  Ducci.Grid.Torsion.local_decomposition hp s r c
+
+/-- Section 2.3, equal levels before subtraction. -/
+theorem torsionMiddleEqual (hp : 2 ≤ p) (k : ℕ) :
+    torsionLength (middleRow p k k 1 k) + 2*k = geometric p k :=
+  Ducci.Grid.Torsion.middle_equal hp k
+
+/-- Section 2.3, length of the intermediate rows at equal levels. -/
+theorem torsionMiddleEqualSub (hp : 2 ≤ p) (k : ℕ) :
+    torsionLength (middleRow p k k 1 k) = (p+1)*(p^k-1)/(p-1) - 2*k :=
+  Ducci.Grid.Torsion.middle_equal_sub hp k
+
+/-- Section 2.3, correction at unequal levels. -/
+theorem torsionMiddleUnequal (hp : 2 ≤ p) (s r : ℕ) :
+    torsionLength (middleRow p s r 1 (min s r)) =
+      torsionLength (middleRow p (min s r) (min s r) 1 (min s r)) +
+      gap s r * (p^min s r - 1) :=
+  Ducci.Grid.Torsion.middle_unequal hp s r
+
+section Global
+
+variable {b t : ℕ}
+
+/-- Section 2.3, both quantities summed over residue zeros. -/
+theorem torsionEntriesInvariants (p s r m : ℕ) (Z : Finset (Charts b t))
+    (depth : Charts b t → Option ℕ) :
+    torsionLength (entries p s r m Z depth) =
+      ∑ u ∈ Z, torsionLength (localEntries p s r (depth u)) ∧
+    freeRank (entries p s r m Z depth) =
+      ∑ u ∈ Z, freeRank (localEntries p s r (depth u)) :=
+  Ducci.Grid.Torsion.entries_invariants p s r m Z depth
+
+/-- Section 2.3, cardinality of the subset of infinite depths. -/
+theorem torsionEntriesRank (p s r m : ℕ) (Z : Finset (Charts b t))
+    (depth : Charts b t → Option ℕ) :
+    freeRank (entries p s r m Z depth) = (Z.filter fun u => depth u = none).card :=
+  Ducci.Grid.Torsion.entries_rank p s r m Z depth
+
+/-- Section 2.3, full table including units and free entries. -/
+theorem torsionEntriesBalance (hp : 2 ≤ p) (s r m : ℕ) (Z : Finset (Charts b t))
+    (depth : Charts b t → Option ℕ) :
+    torsionLength (entries p s r m Z depth) + (s+r)*freeRank (entries p s r m Z depth) =
+      Z.card * (geometric p (min s r) + gap s r * p^min s r) +
+      ∑ u ∈ Z, (depth u).getD 0 :=
+  Ducci.Grid.Torsion.entries_balance hp s r m Z depth
+
+/-- Section 2.3, explicit length of the full table. -/
+theorem torsionEntriesLengthFormula (hp : 2 ≤ p) (s r m : ℕ) (Z : Finset (Charts b t))
+    (depth : Charts b t → Option ℕ) :
+    torsionLength (entries p s r m Z depth) =
+      Z.card * (geometric p (min s r) + gap s r * p^min s r) +
+      (∑ u ∈ Z, (depth u).getD 0) - (s+r)*(Z.filter fun u => depth u = none).card :=
+  Ducci.Grid.Torsion.entries_length_formula hp s r m Z depth
+
+end Global
+
+section Cokernel
+
+/-- Section 2.3, number of coordinates contributing to the free part. -/
+theorem torsionZeroSlots (xs : List (Option ℕ)) :
+    Fintype.card (ZeroSlot xs) = freeRank xs :=
+  Ducci.Grid.Torsion.zero_slots xs
+
+/-- Section 2.3, sum indexed by the cyclic quotient factors. -/
+theorem torsionFiniteSlots (xs : List (Option ℕ)) :
+    (∑ i : FiniteSlot xs, (xs.get i.val).getD 0) = torsionLength xs :=
+  Ducci.Grid.Torsion.finite_slots xs
+
+variable (R : Type*) [CommRing R]
+
+/-- Section 2.3, annihilation of the finite part by the indicated power. -/
+theorem torsionFiniteAnnihilator (p : ℕ) (xs : List (Option ℕ)) (z : FinitePart R p xs) :
+    (p:R)^torsionLength xs • z = 0 :=
+  Ducci.Grid.Torsion.finite_annihilator R p xs z
+
+variable {R} {V : Type*} [AddCommGroup V] [Module R V]
+
+/-- Section 2.3, cokernel splitting from linear Smith coordinates. -/
+theorem torsionDiagonalCokernel {xs : List (Option ℕ)} (p : ℕ) (T : V → V)
+    (u v : V ≃ₗ[R] (Fin xs.length → R))
+    (diag : ∀ x i, v (T x) i = limitEntry R p (xs.get i) * u x i) :
+    ∃ f : V →ₗ[R] V, (∀ x, f x = T x) ∧
+      Nonempty ((V ⧸ f.range) ≃ₗ[R] ((Fin (freeRank xs) → R) × FinitePart R p xs)) :=
+  Ducci.Grid.Torsion.diagonal_cokernel p T u v diag
+
+end Cokernel
+
+section Determinant
+
+/-- Section 2.3, product of the Smith entries. -/
+theorem torsionDiagonalProduct (R : Type*) [CommRing R] (p : ℕ) (xs : List (Option ℕ)) :
+    (xs.map (limitEntry R p)).prod =
+      if freeRank xs = 0 then (p:R)^torsionLength xs else 0 :=
+  Ducci.Grid.Torsion.diagonal_product R p xs
+
+/-- Section 2.3, determinant in diagonal coordinates. -/
+theorem torsionDiagonalDet (R : Type*) [CommRing R] (p : ℕ) (xs : List (Option ℕ)) :
+    (Matrix.diagonal (fun i => limitEntry R p (xs.get i))).det =
+      if freeRank xs = 0 then (p:R)^torsionLength xs else 0 :=
+  Ducci.Grid.Torsion.diagonal_det R p xs
+
+/-- Section 2.3, nonvanishing of powers in the inverse limit. -/
+theorem torsionIntegralPowerNe (hp : 2 ≤ p) (n : ℕ) : (p : Integral p)^n ≠ 0 :=
+  Ducci.Grid.Torsion.integral_power_ne hp n
+
+/-- Section 2.3, vanishing of the Smith determinant and positive free rank. -/
+theorem torsionDiagonalDetZero (hp : 2 ≤ p) (xs : List (Option ℕ)) :
+    (Matrix.diagonal (fun i => limitEntry (Integral p) p (xs.get i))).det = 0 ↔
+      0 < freeRank xs :=
+  Ducci.Grid.Torsion.diagonal_det_zero hp xs
+
+end Determinant
+
+/-- Section 2.3, integral grid theorem with both invariants and the cokernel. -/
+theorem integralGridTorsion {p b t : ℕ} (hp : p.Prime) [NeZero b] [NeZero t]
+    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p) :
+    ∃ (S : Tower p) (z : Roots (S.R 1) b) (w : Roots (S.R 1) t),
+      (∀ x : S.R 1, x^b = 1 ↔ ∃ i, z.val i = x) ∧
+      (∀ y : S.R 1, y^t = 1 ↔ ∃ j, w.val j = y) ∧
+      ∀ {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
+        (A : Matrix I I (Symbol2 (Integral p))),
+        S.logarithmicTest hp b t (detAt S.co hp (levels A) 1) →
+        ∃ (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t),
+          Z 1 = z ∧ W 1 = w ∧
+          (∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i) ∧
+          (∀ a i, S.π a ((W (a+1)).val i) = (W a).val i) ∧
+          ∀ s r, ∃ depth : Charts b t → Option ℕ,
+            let G := detAt S.co hp (levels A)
+            let zeros := zeroGrid (G 1) z w
+            let xs := entries p s r (Fintype.card I) zeros depth
+            (∀ u ∈ zeros, ∀ a : ℕ,
+              signedValueZero p s r (G (a+1)) ((Z (a+1)).val u.1) ((W (a+1)).val u.2)
+                ↔ a+1 ≤ (depth u).getD (a+1)) ∧
+            KernelProfile p 1 (Fintype.card I * (b*p^s) * (t*p^r))
+              (fun a => globalCount (b*p^s) (t*p^r) (levels A a)) xs ∧
+            (∀ u ∈ zeros, depth u = none ↔ ∀ a : ℕ,
+              signedValueZero p s r (G (a+1)) ((Z (a+1)).val u.1) ((W (a+1)).val u.2)) ∧
+            freeRank xs = (zeros.filter fun u => depth u = none).card ∧
+            torsionLength xs = (∑ u ∈ zeros, torsionLength (localEntries p s r (depth u))) ∧
+            torsionLength xs + (s+r)*freeRank xs =
+              zeros.card * (geometric p (min s r) + gap s r * p^min s r) +
+              (∑ u ∈ zeros, (depth u).getD 0) ∧
+            (∀ a ≥ torsionLength xs, globalCount (b*p^s) (t*p^r) (levels A a) =
+              p^(torsionLength xs + a*freeRank xs)) ∧
+            let V := I → Array2 (Integral p) (b*p^s) (t*p^r)
+            ((Matrix.diagonal (fun i => limitEntry (Integral p) p (xs.get i))).det = 0 ↔
+              0 < freeRank xs) ∧
+            (∃ u v : V ≃ₗ[Integral p] (Fin xs.length → Integral p),
+              ∀ x i, v (matrixAct A x) i = limitEntry (Integral p) p (xs.get i) * u x i) ∧
+            ∃ f : V →ₗ[Integral p] V, (∀ x, f x = matrixAct A x) ∧
+              Nonempty ((V ⧸ f.range) ≃ₗ[Integral p]
+                ((Fin (freeRank xs) → Integral p) × FinitePart (Integral p) p xs)) :=
+  Ducci.Grid.Torsion.integral_torsion hp hb ht
+
 end DucciClaims

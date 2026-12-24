@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers free coefficients, congruences and the distribution of threshold tables.
+    shifts to local symbols. This comparison covers torsion length, free rank and the integral cokernel in Section 2.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers free coefficients, congruences and the distribution of threshold tables.
+    This comparison covers torsion length, free rank and the integral cokernel in Section 2.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,43 +50,183 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Corollary 4.6 and Theorem 4.7, determinant samples"
-      lean: DucciClaims.sampleValueRecord
+    - source: "Section 2.3, sum over the finite exponents"
+      lean: DucciClaims.torsionFiniteSum
       module: Solution
       status: proved
-    - source: "Corollary 4.6 and Theorem 4.7, determinant samples"
-      lean: DucciClaims.sampleActualTable
+    - source: "Section 2.3, torsion length of a concatenation"
+      lean: DucciClaims.torsionLengthAppend
       module: Solution
       status: proved
-    - source: "Corollary 4.6 and Theorem 4.7, determinant samples"
-      lean: DucciClaims.sampleTableFrequency
+    - source: "Section 2.3, free rank of a concatenation"
+      lean: DucciClaims.torsionRankAppend
       module: Solution
       status: proved
-    - source: "Theorem 4.7, samples on free positions"
-      lean: DucciClaims.sampleRestrictedValue
+    - source: "Section 2.3, torsion length of a repeated exponent"
+      lean: DucciClaims.torsionLengthReplicate
       module: Solution
       status: proved
-    - source: "Theorem 4.7, samples on free positions"
-      lean: DucciClaims.sampleFreeRepresentatives
+    - source: "Section 2.3, free rank of a repeated finite exponent"
+      lean: DucciClaims.torsionRankReplicate
       module: Solution
       status: proved
-    - source: "Theorem 4.1 and Corollary 4.6, signed polynomial values"
-      lean: DucciClaims.sampleRectangleValue
+    - source: "Section 2.3, invariance of both quantities under permutation"
+      lean: DucciClaims.torsionPermInvariant
       module: Solution
       status: proved
-    - source: "Theorem 4.1 and Corollary 4.6, signed polynomial values"
-      lean: DucciClaims.sampleStripValue
+    - source: "Section 2.3, linear growth of the truncated sum at high precision"
+      lean: DucciClaims.torsionMassLinear
       module: Solution
       status: proved
-    - source: "Theorem 4.7, samples on free positions"
-      lean: DucciClaims.sampleReductionKernel
+    - source: "Section 2.3, recovery of both quantities from the truncated sums"
+      lean: DucciClaims.torsionMassInvariant
       module: Solution
       status: proved
-    - source: "Theorem 4.7, samples on free positions"
-      lean: DucciClaims.sampleFreeDigits
+    - source: "Section 2.3, preservation of free rank under translation"
+      lean: DucciClaims.torsionRankShift
       module: Solution
       status: proved
-    - source: "Theorem 4.7, samples on free positions"
-      lean: DucciClaims.sampleSquare
+    - source: "Section 2.3, correction for infinite exponents under translation"
+      lean: DucciClaims.torsionLengthShift
+      module: Solution
+      status: proved
+    - source: "Section 2.3, translation of the finite exponents alone"
+      lean: DucciClaims.torsionLengthShiftFinite
+      module: Solution
+      status: proved
+    - source: "Section 2.3, exact division in the geometric term"
+      lean: DucciClaims.torsionGeometricExact
+      module: Solution
+      status: proved
+    - source: "Section 2.3, the geometric series identity"
+      lean: DucciClaims.torsionGeometricSum
+      module: Solution
+      status: proved
+    - source: "Section 2.3, successive differences of the geometric term"
+      lean: DucciClaims.torsionGeometricStep
+      module: Solution
+      status: proved
+    - source: "Section 2.3, number of entries at equal levels"
+      lean: DucciClaims.torsionTowerWidth
+      module: Solution
+      status: proved
+    - source: "Section 2.3, free rank at equal levels"
+      lean: DucciClaims.torsionTowerRank
+      module: Solution
+      status: proved
+    - source: "Section 2.3, equal levels with the terminal entry"
+      lean: DucciClaims.torsionTowerLength
+      module: Solution
+      status: proved
+    - source: "Section 2.3, level sum in terms of the minimum and the gap"
+      lean: DucciClaims.torsionGapBalance
+      module: Solution
+      status: proved
+    - source: "Section 2.3, one free summand exactly at infinite depth"
+      lean: DucciClaims.torsionLocalRank
+      module: Solution
+      status: proved
+    - source: "Section 2.3, unsigned identity with free rank correction"
+      lean: DucciClaims.torsionLocalBalance
+      module: Solution
+      status: proved
+    - source: "Section 2.3, finite depth and zero free rank"
+      lean: DucciClaims.torsionLocalFinite
+      module: Solution
+      status: proved
+    - source: "Section 2.3, infinite depth and one free summand"
+      lean: DucciClaims.torsionLocalInfinite
+      module: Solution
+      status: proved
+    - source: "Section 2.3, the signed length formula at a single residue zero"
+      lean: DucciClaims.torsionLocalFormula
+      module: Solution
+      status: proved
+    - source: "Section 2.3, either level zero including the origin"
+      lean: DucciClaims.torsionAxes
+      module: Solution
+      status: proved
+    - source: "Section 2.3, positivity and translation of each intermediate exponent"
+      lean: DucciClaims.torsionRowShift
+      module: Solution
+      status: proved
+    - source: "Section 2.3, absence of free summands among intermediate rows"
+      lean: DucciClaims.torsionMiddleRank
+      module: Solution
+      status: proved
+    - source: "Section 2.3, weighted sum over intermediate rows"
+      lean: DucciClaims.torsionMiddleSum
+      module: Solution
+      status: proved
+    - source: "Section 2.3, permutation into intermediate rows and a terminal entry"
+      lean: DucciClaims.torsionLocalRows
+      module: Solution
+      status: proved
+    - source: "Section 2.3, the exact contribution of the terminal depth"
+      lean: DucciClaims.torsionLocalDecomposition
+      module: Solution
+      status: proved
+    - source: "Section 2.3, equal levels before subtraction"
+      lean: DucciClaims.torsionMiddleEqual
+      module: Solution
+      status: proved
+    - source: "Section 2.3, length of the intermediate rows at equal levels"
+      lean: DucciClaims.torsionMiddleEqualSub
+      module: Solution
+      status: proved
+    - source: "Section 2.3, correction at unequal levels"
+      lean: DucciClaims.torsionMiddleUnequal
+      module: Solution
+      status: proved
+    - source: "Section 2.3, both quantities summed over residue zeros"
+      lean: DucciClaims.torsionEntriesInvariants
+      module: Solution
+      status: proved
+    - source: "Section 2.3, cardinality of the subset of infinite depths"
+      lean: DucciClaims.torsionEntriesRank
+      module: Solution
+      status: proved
+    - source: "Section 2.3, full table including units and free entries"
+      lean: DucciClaims.torsionEntriesBalance
+      module: Solution
+      status: proved
+    - source: "Section 2.3, explicit length of the full table"
+      lean: DucciClaims.torsionEntriesLengthFormula
+      module: Solution
+      status: proved
+    - source: "Section 2.3, number of coordinates contributing to the free part"
+      lean: DucciClaims.torsionZeroSlots
+      module: Solution
+      status: proved
+    - source: "Section 2.3, sum indexed by the cyclic quotient factors"
+      lean: DucciClaims.torsionFiniteSlots
+      module: Solution
+      status: proved
+    - source: "Section 2.3, annihilation of the finite part by the indicated power"
+      lean: DucciClaims.torsionFiniteAnnihilator
+      module: Solution
+      status: proved
+    - source: "Section 2.3, cokernel splitting from linear Smith coordinates"
+      lean: DucciClaims.torsionDiagonalCokernel
+      module: Solution
+      status: proved
+    - source: "Section 2.3, product of the Smith entries"
+      lean: DucciClaims.torsionDiagonalProduct
+      module: Solution
+      status: proved
+    - source: "Section 2.3, determinant in diagonal coordinates"
+      lean: DucciClaims.torsionDiagonalDet
+      module: Solution
+      status: proved
+    - source: "Section 2.3, nonvanishing of powers in the inverse limit"
+      lean: DucciClaims.torsionIntegralPowerNe
+      module: Solution
+      status: proved
+    - source: "Section 2.3, vanishing of the Smith determinant and positive free rank"
+      lean: DucciClaims.torsionDiagonalDetZero
+      module: Solution
+      status: proved
+    - source: "Section 2.3, integral grid theorem with both invariants and the cokernel"
+      lean: DucciClaims.integralGridTorsion
       module: Solution
       status: proved

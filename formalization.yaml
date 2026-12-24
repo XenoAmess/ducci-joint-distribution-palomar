@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers joint counts, six comparison tables and the example modulo 5400.
+    shifts to local symbols. This comparison covers the actual four sampling families and the 81 full-rank choices.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers joint counts, six comparison tables and the example modulo 5400.
+    This comparison covers the actual four sampling families and the 81 full-rank choices.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,211 +50,159 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Verification and scope, a return after the prescribed time"
-      lean: DucciClaims.traceCumulativeIff
+    - source: "Exhaustive lifts, Time symbol for a return"
+      lean: DucciClaims.lpTimeEq
       module: Solution
       status: proved
-    - source: "Verification and scope, sum over earlier heights and divisor periods"
-      lean: DucciClaims.traceCumulativeEq
+    - source: "Exhaustive lifts, Realization of every seed by compatible integral lifts"
+      lean: DucciClaims.lpMaterialize
       module: Solution
       status: proved
-    - source: "Verification and scope, separating a single height"
-      lean: DucciClaims.traceLayerEq
+    - source: "Exhaustive lifts, First variation and integral determinant law for every precision"
+      lean: DucciClaims.lpActualLaw
       module: Solution
       status: proved
-    - source: "Verification and scope, subtraction of proper divisor counts"
-      lean: DucciClaims.traceInversion
+    - source: "Exhaustive lifts, Equality of powers for a fixed order"
+      lean: DucciClaims.lpPowerEq
       module: Solution
       status: proved
-    - source: "Verification and scope, sizes of the general and dyadic test families"
-      lean: DucciClaims.traceSystemsTotal
+    - source: "Exhaustive lifts, Powers exhaust the roots"
+      lean: DucciClaims.lpPowerCover
       module: Solution
       status: proved
-    - source: "Verification and scope, numbers of labelled starts from the word spaces"
-      lean: DucciClaims.traceStartsTotal
+    - source: "Exhaustive lifts, Binary logarithmic test"
+      lean: DucciClaims.lpPlusRegular
       module: Solution
       status: proved
-    - source: "Verification and scope, number of power tests and precision pairs"
-      lean: DucciClaims.tracePowerTests
+    - source: "Exhaustive lifts, Binary scalar orbit representatives"
+      lean: DucciClaims.lpPlusSeed
       module: Solution
       status: proved
-    - source: "Verification and scope, divisor counts for coprime factors"
-      lean: DucciClaims.traceProductCount
+    - source: "Exhaustive lifts, Exponent one for the first row"
+      lean: DucciClaims.lpExponents3
       module: Solution
       status: proved
-    - source: "Verification and scope, divisor count of a prime power"
-      lean: DucciClaims.tracePowerCount
+    - source: "Exhaustive lifts, Exponents one and three for the second row"
+      lean: DucciClaims.lpExponents7
       module: Solution
       status: proved
-    - source: "Verification and scope, divisor counts for the six direct tables"
-      lean: DucciClaims.traceSixSizes
+    - source: "Exhaustive lifts, A square root of minus one"
+      lean: DucciClaims.lpPrimitive4
       module: Solution
       status: proved
-    - source: "Verification and scope, combined size of the direct tables"
-      lean: DucciClaims.traceDirectCells
+    - source: "Exhaustive lifts, Characteristic three"
+      lean: DucciClaims.lpThreeEq
       module: Solution
       status: proved
-    - source: "Verification and scope, finding a root outside two smaller root sets"
-      lean: DucciClaims.countLargeAway
+    - source: "Exhaustive lifts, Orders of the third-row roots"
+      lean: DucciClaims.lpQuartic
       module: Solution
       status: proved
-    - source: "Verification and scope, a Frobenius identity for translated roots"
-      lean: DucciClaims.countLargeRelation
+    - source: "Exhaustive lifts, Third-row scalar value and logarithmic slope"
+      lean: DucciClaims.lpThirdEval
       module: Solution
       status: proved
-    - source: "Verification and scope, relating orders before and after translation"
-      lean: DucciClaims.countLargePeriodLink
+    - source: "Exhaustive lifts, All third-row zero pairs"
+      lean: DucciClaims.lpThirdZero
       module: Solution
       status: proved
-    - source: "Verification and scope, ruling out a square equal to one"
-      lean: DucciClaims.countLargeSquareNe
+    - source: "Exhaustive lifts, Single third-row orbit"
+      lean: DucciClaims.lpThirdSeed
       module: Solution
       status: proved
-    - source: "Verification and scope, order of two in characteristic three"
-      lean: DucciClaims.countLargeOrderTwo
+    - source: "Exhaustive lifts, Determinant evaluation for the displayed matrix"
+      lean: DucciClaims.lpFourthValue
       module: Solution
       status: proved
-    - source: "Verification and scope, possible orders from tenth roots"
-      lean: DucciClaims.countLargeThreeUpper
+    - source: "Exhaustive lifts, Logarithmic test for a product"
+      lean: DucciClaims.lpRegularProduct
       module: Solution
       status: proved
-    - source: "Verification and scope, an order of eighty in characteristic three"
-      lean: DucciClaims.countLargeThreeEighty
+    - source: "Exhaustive lifts, Logarithmic test for the matrix determinant"
+      lean: DucciClaims.lpFourthRegular
       module: Solution
       status: proved
-    - source: "Verification and scope, order of two in characteristic five"
-      lean: DucciClaims.countLargeOrderFour
+    - source: "Exhaustive lifts, Two orbits at the same spatial root"
+      lean: DucciClaims.lpFourthSeed
       module: Solution
       status: proved
-    - source: "Verification and scope, possible orders from sixth roots"
-      lean: DucciClaims.countLargeFiveUpper
+    - source: "Exhaustive lifts, Binary scalar reduction"
+      lean: DucciClaims.lpFirstReduction
       module: Solution
       status: proved
-    - source: "Verification and scope, an order of six in characteristic five"
-      lean: DucciClaims.countLargeFiveSix
+    - source: "Exhaustive lifts, Ternary scalar reduction"
+      lean: DucciClaims.lpThirdReduction
       module: Solution
       status: proved
-    - source: "Verification and scope, prime factors of 5400"
-      lean: DucciClaims.countLargePrimes
+    - source: "Exhaustive lifts, Binary matrix reduction"
+      lean: DucciClaims.lpFourthReduction
       module: Solution
       status: proved
-    - source: "Verification and scope, exact valuation with a prime-free cofactor"
-      lean: DucciClaims.countLargeExponent
+    - source: "Exhaustive lifts, From seeds and cardinality to integral lifts"
+      lean: DucciClaims.lpRealize
       module: Solution
       status: proved
-    - source: "Verification and scope, valuations of length thirty"
-      lean: DucciClaims.countLargeLength
+    - source: "Exhaustive lifts, Binary scalar family with one or more orbits"
+      lean: DucciClaims.lpBinaryRow
       module: Solution
       status: proved
-    - source: "Verification and scope, precisions in modulus 5400"
-      lean: DucciClaims.countLargePrecisions
+    - source: "Exhaustive lifts, One binary orbit of size two with kernel size two"
+      lean: DucciClaims.lpRowOne
       module: Solution
       status: proved
-    - source: "Verification and scope, maximum height bound at modulus 5400"
-      lean: DucciClaims.countLargeHeight
+    - source: "Exhaustive lifts, Two binary orbits of size three with kernel size two"
+      lean: DucciClaims.lpRowTwo
       module: Solution
       status: proved
-    - source: "Verification and scope, coprimality of a translated order"
-      lean: DucciClaims.traceBaseCoprime
+    - source: "Exhaustive lifts, One ternary orbit of size two with kernel size nine"
+      lean: DucciClaims.lpRowThree
       module: Solution
       status: proved
-    - source: "Verification and scope, positive finite depths"
-      lean: DucciClaims.traceDepthPos
+    - source: "Exhaustive lifts, Two matrix orbits of size two with kernel size 256"
+      lean: DucciClaims.lpRowFour
       module: Solution
       status: proved
-    - source: "Verification and scope, orbit cutoffs at spatial valuation one"
-      lean: DucciClaims.countLargeSizes
+    - source: "Exhaustive lifts, First variation at each of the two matrix roots"
+      lean: DucciClaims.lpFourthDigit
       module: Solution
       status: proved
-    - source: "Verification and scope, translated spatial roots and the orbit bases"
-      lean: DucciClaims.countLargeBases
+    - source: "Exhaustive lifts, Every choice of free columns and the binary test"
+      lean: DucciClaims.lpFourthColumns
       module: Solution
       status: proved
-    - source: "Verification and scope, local periods obtained by multiplication by a prime power"
-      lean: DucciClaims.countLargeOfferMul
+    - source: "Exhaustive lifts, Sign frequencies and all free-position laws from regular representatives"
+      lean: DucciClaims.lpFourthResult
       module: Solution
       status: proved
-    - source: "Verification and scope, the three possible binary base orders"
-      lean: DucciClaims.countLargeBaseTwo
+    - source: "Exhaustive lifts, Unconditional realization of 16 equal fibres and 81 four-position sets"
+      lean: DucciClaims.lpFourthComplete
       module: Solution
       status: proved
-    - source: "Verification and scope, upper set for every orbit contribution"
-      lean: DucciClaims.countLargeAllowedUpper
+    - source: "Exhaustive lifts, Support of an individual signed record"
+      lean: DucciClaims.lpInChoices
       module: Solution
       status: proved
-    - source: "Verification and scope, realization of the eleven generators"
-      lean: DucciClaims.countLargeRealizable
+    - source: "Exhaustive lifts, Encoding one orbit"
+      lean: DucciClaims.lpChartSingle
       module: Solution
       status: proved
-    - source: "Verification and scope, the displayed partition of the sixty divisor candidates"
-      lean: DucciClaims.countLargePartition
+    - source: "Exhaustive lifts, Encoding ordered pairs of orbits"
+      lean: DucciClaims.lpChartPair
       module: Solution
       status: proved
-    - source: "Verification and scope, generation of every period by least common multiples"
-      lean: DucciClaims.countLargeSeedTest
+    - source: "Exhaustive lifts, Encoding the ternary record"
+      lean: DucciClaims.lpChartPlain
       module: Solution
       status: proved
-    - source: "Verification and scope, exclusion of the fourteen missing divisors"
-      lean: DucciClaims.countLargeExcludeTest
+    - source: "Exhaustive lifts, Counting a support by removing repetitions"
+      lean: DucciClaims.lpCardList
       module: Solution
       status: proved
-    - source: "Verification and scope, divisibility of every local upper bound"
-      lean: DucciClaims.countLargeCommonBound
+    - source: "Exhaustive lifts, From positive record weights to counts of observed lists"
+      lean: DucciClaims.lpCalculate
       module: Solution
       status: proved
-    - source: "Verification and scope, exact list of periods of words modulo 5400"
-      lean: DucciClaims.countLargePeriods
-      module: Solution
-      status: proved
-    - source: "Verification and scope, all positive cells at length thirty"
-      lean: DucciClaims.countLargeSupport
-      module: Solution
-      status: proved
-    - source: "Verification and scope, the operator identity after nine steps"
-      lean: DucciClaims.countLargePower
-      module: Solution
-      status: proved
-    - source: "Verification and scope, exactly forty-six periods among sixty divisors"
-      lean: DucciClaims.countLargeCounts
-      module: Solution
-      status: proved
-    - source: "Verification and scope, powers of the map from the orbit of one basis word"
-      lean: DucciClaims.tracePulseExpansion
-      module: Solution
-      status: proved
-    - source: "Verification and scope, exact extremal height and period in all 139 systems"
-      lean: DucciClaims.traceAllLimits
-      module: Solution
-      status: proved
-    - source: "Verification and scope, the trial periods have no repetitions"
-      lean: DucciClaims.traceTrialPeriods
-      module: Solution
-      status: proved
-    - source: "Verification and scope, the 139 system rows and their distinct period and cell counts"
-      lean: DucciClaims.traceCellSchedule
-      module: Solution
-      status: proved
-    - source: "Verification and scope, the six parameter sets and the number of cells in each"
-      lean: DucciClaims.traceDirectSizes
-      module: Solution
-      status: proved
-    - source: "Verification and scope, the exact common return law of every traced system"
-      lean: DucciClaims.traceReturnIff
-      module: Solution
-      status: proved
-    - source: "Verification and scope, return counts for the dyadic cases and every odd multiplier"
-      lean: DucciClaims.traceDyadicReturns
-      module: Solution
-      status: proved
-    - source: "Verification and scope, the nine input tables with twelve layers and six odd multipliers"
-      lean: DucciClaims.traceDyadicSize
-      module: Solution
-      status: proved
-    - source: "Verification and scope, sharp height and period of the operator at modulus 5400"
-      lean: DucciClaims.countLargeReturnIff
-      module: Solution
-      status: proved
-    - source: "Verification and scope, the exact number of positive cells among the 660 positions"
-      lean: DucciClaims.countLargeCellTotals
+    - source: "Exhaustive lifts, The four rows counted from signed determinants on actual lifts"
+      lean: DucciClaims.lpNumerical
       module: Solution
       status: proved

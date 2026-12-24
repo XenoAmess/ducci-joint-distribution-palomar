@@ -1,556 +1,678 @@
 module
-public import CountChecks
-public import LargeExample
+public import LiftParameters
 @[expose] public section
 
 namespace DucciClaims
 noncomputable section
-open Ducci Ducci.Grid Ducci.OrbitSupport Ducci.Trace Ducci.LargeExample Function Finset
-
-section Tracing
-variable {m n i h e d : ℕ} [NeZero m] [NeZero n] {x : Word m n}
-
-omit [NeZero m] [NeZero n] in
-/-- Verification and scope, a return after the prescribed time. -/
-theorem traceCumulativeIff (pair : HasPair x i e) (pos : 0 < d) :
-    step^[h+d] x = step^[h] x ↔ i ≤ h ∧ e ∣ d :=
-  Ducci.Trace.cumulative_iff pair pos
-
-/-- Verification and scope, sum over earlier heights and divisor periods. -/
-theorem traceCumulativeEq (m n h d : ℕ) [NeZero m] [NeZero n] (hd : 0 < d) :
-    cumulative m n h d = ∑ i ∈ range (h+1), ∑ e ∈ d.divisors, jointCount m n i e :=
-  Ducci.Trace.cumulative_eq m n h d hd
-
-/-- Verification and scope, separating a single height. -/
-theorem traceLayerEq (m n h d : ℕ) [NeZero m] [NeZero n] (hd : 0 < d) :
-    difference m n h d = ∑ e ∈ d.divisors, jointCount m n h e :=
-  Ducci.Trace.layer_eq m n h d hd
-
-/-- Verification and scope, subtraction of proper divisor counts. -/
-theorem traceInversion (m n h d : ℕ) [NeZero m] [NeZero n] (hd : 0 < d) :
-    jointCount m n h d = difference m n h d -
-      ∑ e ∈ d.divisors.erase d, jointCount m n h e :=
-  Ducci.Trace.inversion m n h d hd
-
-/-- Verification and scope, sizes of the general and dyadic test families. -/
-theorem traceSystemsTotal :
-    systems.length = 139 ∧ (systems.map (fun u => u.1^u.2)).sum = 949307 ∧
-    dyadic.length = 9 ∧ (dyadic.map (fun u => (2^u.1)^(3*2^u.2))).sum = 307848 :=
-  Ducci.Trace.systems_total
-
-/-- Verification and scope, numbers of labelled starts from the word spaces. -/
-theorem traceStartsTotal :
-    (systems.map (fun u => Nat.card (Word u.1 u.2))).sum = 949307 ∧
-    (dyadic.map (fun u => Nat.card (Word (2^u.1) (3*2^u.2)))).sum = 307848 :=
-  Ducci.Trace.starts_total
-
-/-- Verification and scope, number of power tests and precision pairs. -/
-theorem tracePowerTests :
-    ((([2,3,5,7,11].flatMap powers).map Prod.snd).sum = 525) ∧ 525*6 = 3150 :=
-  Ducci.Trace.power_tests
-
-/-- Verification and scope, divisor counts for coprime factors. -/
-theorem traceProductCount {a b : ℕ} (h : a.Coprime b) (ha : a ≠ 0) (hb : b ≠ 0) :
-    (a*b).divisors.card = a.divisors.card * b.divisors.card :=
-  Ducci.Trace.product_count h ha hb
-
-/-- Verification and scope, divisor count of a prime power. -/
-theorem tracePowerCount (p k : ℕ) (hp : p.Prime) : (p^k).divisors.card = k+1 :=
-  Ducci.Trace.power_count p k hp
-
-/-- Verification and scope, divisor counts for the six direct tables. -/
-theorem traceSixSizes :
-    (6:ℕ).divisors.card = 4 ∧ (60:ℕ).divisors.card = 12 ∧
-    (10368:ℕ).divisors.card = 40 ∧ (10800:ℕ).divisors.card = 60 ∧
-    (486:ℕ).divisors.card = 12 ∧ (1193556:ℕ).divisors.card = 48 :=
-  Ducci.Trace.six_sizes
-
-/-- Verification and scope, combined size of the direct tables. -/
-theorem traceDirectCells :
-    ((2+2)*(6:ℕ).divisors.card + (3+2)*(60:ℕ).divisors.card +
-     (14+2)*(10368:ℕ).divisors.card + (9+2)*(10800:ℕ).divisors.card +
-     (27+2)*(486:ℕ).divisors.card + (4+2)*(1193556:ℕ).divisors.card) = 2012 :=
-  Ducci.Trace.direct_cells
-
-end Tracing
-
-section Field
-variable {K : Type} [Field K]
-
-/-- Verification and scope, finding a root outside two smaller root sets. -/
-theorem countLargeAway {n a b : ℕ} (z : Roots K n) (ha : 0 < a) (hb : 0 < b) (lt : a+b < n) :
-    ∃ x : K, x^n = 1 ∧ x^a ≠ 1 ∧ x^b ≠ 1 :=
-  Ducci.LargeExample.away z ha hb lt
-
-/-- Verification and scope, a Frobenius identity for translated roots. -/
-theorem countLargeRelation {x : K} {p r : ℕ} (hp : p.Prime) (hz : (p:K) = 0)
-    (hx : x^(r+2) = 1) (ne : x ≠ -1) (i : ℕ) (hi : r+1 = p^i) :
-    (1+x)^r * x = 1 :=
-  Ducci.LargeExample.relation hp hz hx ne i hi
-
-/-- Verification and scope, relating orders before and after translation. -/
-theorem countLargePeriodLink {x y : K} {r : ℕ} (eq : y^r*x = 1) (k : ℕ) :
-    y^(r*k) = 1 ↔ x^k = 1 :=
-  Ducci.LargeExample.period_link eq k
-
-/-- Verification and scope, ruling out a square equal to one. -/
-theorem countLargeSquareNe {x : K} (ne : x ≠ -1) (n : x ≠ 1) : x^2 ≠ 1 :=
-  Ducci.LargeExample.square_ne ne n
-
-section Three
-variable [CharP K 3]
-
-/-- Verification and scope, order of two in characteristic three. -/
-theorem countLargeOrderTwo : orderOf (1+(1:K)) = 2 :=
-  Ducci.LargeExample.order_two (K := K)
-
-/-- Verification and scope, possible orders from tenth roots. -/
-theorem countLargeThreeUpper {x : K} (hx : x^10 = 1) (ne : x ≠ -1) :
-    orderOf (1+x) ∈ ({2,10,20,40,80} : Finset ℕ) :=
-  Ducci.LargeExample.three_upper hx ne
-
-/-- Verification and scope, an order of eighty in characteristic three. -/
-theorem countLargeThreeEighty (z : Roots K 10) :
-    ∃ x : K, x^10 = 1 ∧ x ≠ -1 ∧ orderOf (1+x) = 80 :=
-  Ducci.LargeExample.three_eighty z
-
-end Three
-
-section Five
-variable [CharP K 5]
-
-/-- Verification and scope, order of two in characteristic five. -/
-theorem countLargeOrderFour : orderOf (1+(1:K)) = 4 :=
-  Ducci.LargeExample.order_four (K := K)
-
-/-- Verification and scope, possible orders from sixth roots. -/
-theorem countLargeFiveUpper {x : K} (hx : x^6 = 1) (ne : x ≠ -1) :
-    orderOf (1+x) ∈ ({4,6,12,24} : Finset ℕ) :=
-  Ducci.LargeExample.five_upper hx ne
-
-/-- Verification and scope, an order of six in characteristic five. -/
-theorem countLargeFiveSix (z : Roots K 6) :
-    ∃ x : K, x^6 = 1 ∧ x ≠ -1 ∧ orderOf (1+x) = 6 :=
-  Ducci.LargeExample.five_six z
-
-end Five
-end Field
-
-/-- Verification and scope, prime factors of 5400. -/
-theorem countLargePrimes : (5400:ℕ).primeFactors = {2,3,5} :=
-  Ducci.LargeExample.primes
-
-/-- Verification and scope, exact valuation with a prime-free cofactor. -/
-theorem countLargeExponent {p r a n : ℕ} (hp : p.Prime) (eq : n = p^a*r)
-    (nr : ¬ p ∣ r) (pos : r ≠ 0) : n.factorization p = a :=
-  Ducci.LargeExample.exponent hp eq nr pos
-
-/-- Verification and scope, valuations of length thirty. -/
-theorem countLargeLength :
-    (30:ℕ).factorization 2 = 1 ∧ (30:ℕ).factorization 3 = 1 ∧
-      (30:ℕ).factorization 5 = 1 :=
-  Ducci.LargeExample.length
-
-/-- Verification and scope, precisions in modulus 5400. -/
-theorem countLargePrecisions :
-    (5400:ℕ).factorization 2 = 3 ∧ (5400:ℕ).factorization 3 = 3 ∧
-      (5400:ℕ).factorization 5 = 2 :=
-  Ducci.LargeExample.precisions
-
-/-- Verification and scope, maximum height bound at modulus 5400. -/
-theorem countLargeHeight : fullHeight 5400 30 = 9 :=
-  Ducci.LargeExample.height
-
-section OrbitData
-open OddReturn
-variable {n p a B : ℕ} (F : Setup p a n B)
-
-/-- Verification and scope, coprimality of a translated order. -/
-theorem traceBaseCoprime (u : F.Pt) : Nat.Coprime (orderOf (F.Y u)) p :=
-  Ducci.OrbitSupport.Setup.base_coprime F u
-
-/-- Verification and scope, positive finite depths. -/
-theorem traceDepthPos (u : F.Pt) (k : ℕ) (eq : depth F.S F.Z F.W u.val = some k) : 0 < k :=
-  Ducci.OrbitSupport.Setup.depth_pos F u k eq
-
-def traceParam (u : F.Pt) : SupportOrbit := by
-  classical
-  exact {
-    p := p
-    prime := F.hp
-    a := a
-    precision := F.ha
-    s := F.s
-    size := 1
-    nonempty := by decide
-    base := orderOf (F.Y u)
-    primeTo := traceBaseCoprime F u
-    depth := if p = 2 then some 1 else depth F.S F.Z F.W u.val
-    positive := by
-      intro k hk
-      split at hk
-      · exact (Option.some.inj hk) ▸ Nat.one_pos
-      · exact traceDepthPos F u k hk
-    binaryDepth := fun e => ite_eq_left e
-    cubic := decide (p = 2 ∧ F.X u ^ 2 + F.X u + 1 = 0)
-    cubicPrime := fun h => (of_decide_eq_true h).1
-    rational := decide (p ≠ 2 ∧ F.X u = F.X u ^ p)
-    rationalOdd := fun h => (of_decide_eq_true h).1 }
-
-def traceData (q : F.Orbits) : SupportOrbit :=
-  { traceParam F q.out with
-    size := Nat.card {u // F.orbit u = q}
-    nonempty := Nat.card_pos_iff.mpr ⟨⟨⟨q.out, q.out_eq⟩⟩, inferInstance⟩ }
-
-end OrbitData
-
-def traceRecord {m n : ℕ} (T : Tables m n) (i : T.Index) : SupportOrbit := traceData (T i.1) i.2
-
-def traceOffers {p a B : ℕ} (F : Setup p a 30 B) (d : ℕ) : Prop :=
-  ∃ o : F.Orbits, (traceData F o).allowed d
-
-section Orbit
-variable {p a B : ℕ} (F : Setup p a 30 B)
-
-/-- Verification and scope, orbit cutoffs at spatial valuation one. -/
-theorem countLargeSizes (h : (30:ℕ).factorization p = 1) :
-    F.b = 30/p ∧ ∀ o : F.Orbits, (traceData F o).cutoff = a :=
-  Ducci.LargeExample.sizes F h
-
-/-- Verification and scope, translated spatial roots and the orbit bases. -/
-theorem countLargeBases (k : ℕ) :
-    (∃ o : F.Orbits, (traceData F o).base = k) ↔
-      ∃ x : F.S.R 1, x^F.b = 1 ∧ x ≠ -1 ∧ orderOf (1+x) = k :=
-  Ducci.LargeExample.bases F k
-
-/-- Verification and scope, local periods obtained by multiplication by a prime power. -/
-theorem countLargeOfferMul {k j : ℕ} (h : (30:ℕ).factorization p = 1)
-    (base : ∃ x : F.S.R 1, x^F.b = 1 ∧ x ≠ -1 ∧ orderOf (1+x) = k)
-    (le : j ≤ a) : traceOffers F (k*p^j) :=
-  Ducci.LargeExample.offer_mul F h base le
-
-/-- Verification and scope, the three possible binary base orders. -/
-theorem countLargeBaseTwo (F : Setup 2 a 30 B) (k : ℕ) :
-    (∃ x : F.S.R 1, x^F.b = 1 ∧ x ≠ -1 ∧ orderOf (1+x) = k) ↔
-      k ∈ ({3,5,15} : Finset ℕ) :=
-  Ducci.LargeExample.base_two F k
-
-end Orbit
-
-section Tables
-variable (T : Tables 5400 30)
-
-/-- Verification and scope, upper set for every orbit contribution. -/
-theorem countLargeAllowedUpper (i : T.Index) (d : ℕ) (h : (traceRecord T i).allowed d) : d ∈ upper :=
-  Ducci.LargeExample.allowed_upper T i d h
-
-/-- Verification and scope, realization of the eleven generators. -/
-theorem countLargeRealizable (k : ℕ) (h : k ∈ generators) :
-    ∃ i : T.Index, (traceRecord T i).allowed k :=
-  Ducci.LargeExample.realizable T k h
-
-end Tables
-
-/-- Verification and scope, the displayed partition of the sixty divisor candidates. -/
-theorem countLargePartition : (10800:ℕ).divisors = present ∪ missing :=
-  Ducci.LargeExample.partition
-
-/-- Verification and scope, generation of every period by least common multiples. -/
-theorem countLargeSeedTest : ∀ d ∈ present, 0 < d ∧ joinBelow generators d = d :=
-  Ducci.LargeExample.seed_test
-
-/-- Verification and scope, exclusion of the fourteen missing divisors. -/
-theorem countLargeExcludeTest : ∀ d ∈ missing, ¬ d ∣ joinBelow upper d :=
-  Ducci.LargeExample.exclude_test
-
-/-- Verification and scope, divisibility of every local upper bound. -/
-theorem countLargeCommonBound : ∀ k ∈ upper, k ∣ 10800 :=
-  Ducci.LargeExample.common_bound
-
-/-- Verification and scope, exact list of periods of words modulo 5400. -/
-theorem countLargePeriods (d : ℕ) : (∃ x : Word 5400 30, ExactPeriod x d) ↔ d ∈ present :=
-  Ducci.LargeExample.periods d
-
-/-- Verification and scope, all positive cells at length thirty. -/
-theorem countLargeSupport (h d : ℕ) :
-    0 < jointCount 5400 30 h d ↔ h ≤ 9 ∧ d ∈ present :=
-  Ducci.LargeExample.support h d
-
-/-- Verification and scope, the operator identity after nine steps. -/
-theorem countLargePower : (step : Word 5400 30 → Word 5400 30)^[9+10800] = step^[9] :=
-  Ducci.LargeExample.power
-
-/-- Verification and scope, exactly forty-six periods among sixty divisors. -/
-theorem countLargeCounts :
-    (Nat.divisors 10800).card = 60 ∧
-      Nat.card {d : ℕ // d ∣ 10800 ∧ ∃ x : Word 5400 30, ExactPeriod x d} = 46 ∧
-      Nat.card {d : ℕ // ∃ x : Word 5400 30, ExactPeriod x d} = 46 :=
-  Ducci.LargeExample.counts
-
-
-/-- Each tuple gives modulus, length, maximum height and common period. -/
-abbrev TestSize := ℕ × ℕ × ℕ × ℕ
-
-def tracedCases : List TestSize :=
-  [(1,1,0,1), (1,2,0,1), (1,3,0,1), (1,4,0,1), (1,5,0,1),
-   (1,6,0,1), (1,7,0,1), (1,8,0,1), (1,9,0,1), (1,10,0,1),
-   (2,1,1,1), (2,2,2,1), (2,3,1,3), (2,4,4,1), (2,5,1,15),
-   (2,6,2,6), (2,7,1,7), (2,8,8,1), (2,9,1,63), (2,10,2,30),
-   (3,1,0,2), (3,2,1,2), (3,3,0,6), (3,4,1,8), (3,5,0,40),
-   (3,6,3,6), (3,7,0,182), (3,8,1,8), (3,9,0,18), (3,10,1,80),
-   (4,1,2,1), (4,2,3,1), (4,3,2,6), (4,4,6,1), (4,5,2,30),
-   (4,6,3,12), (4,7,2,14), (4,8,12,1), (5,1,0,4), (5,2,1,4),
-   (5,3,0,12), (5,4,1,4), (5,5,0,20), (5,6,1,24), (5,7,0,868),
-   (6,1,1,2), (6,2,2,2), (6,3,1,6), (6,4,4,8), (6,5,1,120),
-   (6,6,3,6), (7,1,0,3), (7,2,1,3), (7,3,0,6), (7,4,1,24),
-   (7,5,0,240), (8,1,3,1), (8,2,4,1), (8,3,3,6), (8,4,8,1),
-   (8,5,3,60), (9,1,0,6), (9,2,1,6), (9,3,0,18), (9,4,1,24),
-   (9,5,0,120), (10,1,1,4), (10,2,2,4), (10,3,1,12), (10,4,4,4),
-   (11,1,0,10), (11,2,1,10), (11,3,0,30), (11,4,1,40), (12,1,2,2),
-   (12,2,3,2), (12,3,2,6), (12,4,6,8), (13,1,0,12), (13,2,1,12),
-   (13,3,0,12), (13,4,1,12), (14,1,1,3), (14,2,2,3), (14,3,1,6),
-   (14,4,4,24), (15,1,0,4), (15,2,1,4), (15,3,0,12), (15,4,1,8),
-   (16,1,4,1), (16,2,5,1), (16,3,4,6), (16,4,10,1), (17,1,0,8),
-   (17,2,1,8), (17,3,0,24), (18,1,1,6), (18,2,2,6), (18,3,1,18),
-   (19,1,0,18), (19,2,1,18), (19,3,0,18), (20,1,2,4), (20,2,3,4),
-   (20,3,2,12), (21,1,0,6), (21,2,1,6), (21,3,0,6), (25,1,0,20),
-   (25,2,1,20), (25,3,0,60), (27,1,0,18), (27,2,1,18), (27,3,0,54),
-   (28,1,2,3), (28,2,3,3), (28,3,2,6), (30,1,1,4), (30,2,2,4),
-   (30,3,1,12), (35,1,0,12), (35,2,1,12), (35,3,0,12), (36,1,2,6),
-   (36,2,3,6), (36,3,2,18), (45,1,0,12), (45,2,1,12), (49,1,0,21),
-   (49,2,1,21), (63,1,0,6), (63,2,1,6), (72,1,3,6), (72,2,4,6),
-   (81,1,0,54), (81,2,1,54), (105,1,0,12), (105,2,1,12)]
-
-/-- The six independent tables, with the bounds used to enumerate cells. -/
-def directCases : List TestSize :=
-  [(12,3,2,6),
-   (8,15,3,60),
-   (5184,12,14,10368),
-   (5400,30,9,10800),
-   (81,18,27,486),
-   (20892021712,3,4,1193556)]
-
-/-- The standard basis word at the origin. -/
-def pulse (m n : ℕ) : Word m n := fun i => if i = 0 then 1 else 0
-
-def exactLimits (r : TestSize) : Prop :=
-  let (m,n,H,L) := r
-  0 < m ∧ 0 < n ∧ HasPair (pulse m n) H L ∧
-    ∀ x : Word m n, ∀ h d, HasPair x h d → h ≤ H ∧ d ∣ L
-
-/-- The tracing experiment includes periods through 32 as well as divisors. -/
-def trialPeriods (L : ℕ) : List ℕ :=
-  ((List.range (max L 32)).map (· + 1)).filter (fun j => j ≤ 32 ∨ j ∣ L)
-
-def directSize (r : TestSize) : ℕ := (r.2.2.1+2)*r.2.2.2.divisors.card
-
-/-- Verification and scope, powers of the map from the orbit of one basis word. -/
-theorem tracePulseExpansion {m n : ℕ} [NeZero n] (x : Word m n) (k : ℕ) (j : ZMod n) :
-    step^[k] x j = ∑ i, x i * step^[k] (pulse m n) (j-i) := by
-  induction k generalizing j with
-  | zero => simp [pulse, sub_eq_zero, mul_ite]
-  | succ k ih =>
-    simp only [iterate_succ_apply', step, mul_add, sum_add_distrib]
-    rw [ih j,ih (j+1)]
-    simp only [add_sub_right_comm j (1 : ZMod n)]
-
-private def runStep (m : ℕ) (xs : List ℕ) : List ℕ := List.zipWith (fun x y => (x+y)%m) xs (xs.rotate 1)
-
-private def testRow (m n k : ℕ) := (runStep m)^[k] ((List.range n).map (fun i => if i = 0 then 1%m else 0))
-
-private def testSchedule (m n h d : ℕ) : Bool :=
-  0 < m && 0 < n && 0 < d &&
-  testRow m n (h+d) == testRow m n h &&
-  (h == 0 || testRow m n (h-1+d) != testRow m n (h-1)) &&
-  (List.range d).all (fun j => !(0 < j && j ∣ d && testRow m n (h+j) == testRow m n h))
-
-private def encode {m n : ℕ} (x : Word m n) :=
-  (List.range n).map (fun i : ℕ => (x (i : ZMod n)).val)
-
-private theorem encode_inj {m n : ℕ} [NeZero m] [NeZero n] :
-    Injective (encode (m := m) (n := n)) := by
-  intro x y eq
-  funext i
-  apply ZMod.val_injective
-  have e := congrArg (fun v : List ℕ => v[i.val]?) eq
-  simpa [encode, List.getElem?_eq_getElem, i.val_lt] using e
-
-private theorem encode_step {m n : ℕ} [NeZero m] [NeZero n] (x : Word m n) :
-    encode (step x) = runStep m (encode x) := by
-  apply List.ext_getElem (by simp [runStep, encode])
-  intro i hi h
-  have lt : i < n := by simpa [encode] using hi
-  simp only [runStep, List.getElem_zipWith, List.getElem_rotate, encode, List.getElem_map,
-    List.getElem_range, List.length_map, List.length_range, step, ZMod.val_add]
-  rw [show (↑((i+1)%n) : ZMod n) = i+1 by
-    rw [← ZMod.val_natCast, ZMod.natCast_zmod_val, Nat.cast_add,Nat.cast_one]]
-
-private theorem encode_pulse (m n : ℕ) [NeZero m] [NeZero n] (k : ℕ) :
-    encode (step^[k] (pulse m n)) = testRow m n k := by
-  have sem : Semiconj (encode (m:=m) (n:=n)) step (runStep m) := encode_step
-  rw [sem.iterate_right k, testRow]
-  congr 1
-  unfold encode
-  apply List.map_congr_left
-  intro i hi
-  have lt := List.mem_range.mp hi
-  have eq : (i : ZMod n) = 0 ↔ i = 0 := by
-    rw [← ZMod.val_eq_zero, ZMod.val_natCast_of_lt lt]
-  by_cases h : i = 0 <;> simp [pulse,eq,h,ZMod.val_one_eq_one_mod]
-
-private theorem test_sound (m n h d : ℕ) (ok : testSchedule m n h d) :
-    exactLimits (m,n,h,d) := by
-  simp only [testSchedule, Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq,
-    Bool.or_eq_true,bne_iff_ne,List.all_eq_true,List.mem_range,Bool.not_eq_true',
-    ← Bool.not_eq_true] at ok
-  obtain ⟨⟨⟨⟨⟨hm,hn⟩,hd⟩,ret⟩,early⟩,small⟩ := ok
-  let _ : NeZero m := ⟨hm.ne'⟩
-  let _ : NeZero n := ⟨hn.ne'⟩
-  have same : step^[h+d] (pulse m n) = step^[h] (pulse m n) :=
-    encode_inj (by rw [encode_pulse,encode_pulse,ret])
-  obtain ⟨⟨i,e⟩,pair,_⟩ := hasPair_existsUnique m n (pulse m n)
-  change HasPair (pulse m n) i e at pair
-  obtain ⟨le,dv⟩ := (cumulative_iff pair hd).mp same
-  have ih : i = h := by
-    by_contra ne
-    have f := (cumulative_iff (h := h-1) pair hd).mpr ⟨by omega,dv⟩
-    have eq := congrArg encode f
-    rw [encode_pulse,encode_pulse] at eq
-    exact (early.resolve_left (by omega)) eq
-  subst i
-  have ed : e = d := by
-    by_contra ne
-    have lt : e < d := lt_of_le_of_ne (Nat.le_of_dvd hd dv) ne
-    have f := (cumulative_iff (h := h) pair pair.1).mpr ⟨le_rfl,dvd_refl _⟩
-    have eq := congrArg encode f
-    rw [encode_pulse,encode_pulse] at eq
-    exact small e lt ⟨⟨pair.1,dv⟩,eq⟩
-  subst e
-  refine ⟨hm,hn,pair,?_⟩
-  intro x u v hx
-  apply (cumulative_iff hx hd).mp
-  funext j
-  rw [tracePulseExpansion,tracePulseExpansion,same]
-
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 2800000 in
-/-- Verification and scope, exact extremal height and period in all 139 systems. -/
-theorem traceAllLimits :
-    ∀ r ∈ tracedCases, exactLimits r := by
-  have e : (tracedCases.all fun r => testSchedule r.1 r.2.1 r.2.2.1 r.2.2.2) = true :=
-    by decide +kernel
-  exact fun r h => test_sound _ _ _ _ (List.all_eq_true.mp e r h)
-
-/-- Verification and scope, the trial periods have no repetitions. -/
-theorem traceTrialPeriods {L : ℕ} (h : 0 < L) :
-    (trialPeriods L).Nodup ∧
-    ∀ d, d ∈ trialPeriods L ↔ 0 < d ∧ (d ≤ 32 ∨ d ∣ L) := by
-  constructor
-  · exact (List.nodup_range.map (fun a b e => Nat.succ.inj e)).filter _
-  intro d
-  simp only [trialPeriods,List.mem_filter,List.mem_map,List.mem_range,decide_eq_true_eq]
-  constructor
-  · rintro ⟨⟨i,_,rfl⟩,e⟩
-    exact ⟨Nat.succ_pos _,e⟩
-  · rintro ⟨pos,e⟩
-    refine ⟨⟨d-1,?_,by omega⟩,e⟩
-    rcases e with le | dv
-    · omega
-    · have := Nat.le_of_dvd h dv
-      omega
-
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1800000 in
-/-- Verification and scope, the 139 system rows and their distinct period and cell counts. -/
-theorem traceCellSchedule :
-    tracedCases.map (fun r => (r.1,r.2.1)) = systems ∧
-    systems.Nodup ∧ dyadic.Nodup ∧
-    (tracedCases.map (fun r => (trialPeriods r.2.2.2).length)).sum = 4477 ∧
-    (tracedCases.map (fun r => (r.2.2.1+2) * (trialPeriods r.2.2.2).length)).sum = 15589 := by
-  decide +kernel
-
-/-- Verification and scope, the six parameter sets and the number of cells in each. -/
-theorem traceDirectSizes :
-    directCases.length = 6 ∧
-    directCases.map directSize = [16,60,640,660,348,288] ∧
-    (directCases.map directSize).sum = 2012 := by
-  have general (v : ℕ → ℕ) (a : v 6 = 4) (b : v 60 = 12) (c : v 10368 = 40)
-      (d : v 10800 = 60) (e : v 486 = 12) (f : v 1193556 = 48) :
-      let sz := fun r : TestSize => (r.2.2.1+2)*v r.2.2.2
-      directCases.length = 6 ∧ directCases.map sz = [16,60,640,660,348,288] ∧
-      (directCases.map sz).sum = 2012 := by
-    intro sz
-    have val : directCases.map sz = [16,60,640,660,348,288] := by
-      simp only [directCases, List.map_cons, List.map_nil, sz, a,b,c,d,e,f]
-    exact ⟨rfl,val,by rw [val]; rfl⟩
-  obtain ⟨a,b,c,d,e,f⟩ := traceSixSizes
-  exact general (fun L => L.divisors.card) a b c d e f
-
-/-- Verification and scope, the exact common return law of every traced system. -/
-theorem traceReturnIff {m n H L : ℕ} (r : (m,n,H,L) ∈ tracedCases) (h d : ℕ) (hd : 0 < d) :
-    (step : Word m n → Word m n)^[h+d] = step^[h] ↔ H ≤ h ∧ L ∣ d := by
-  obtain ⟨hm,hn,pair,all⟩ := traceAllLimits _ r
-  let _ : NeZero m := ⟨hm.ne'⟩
-  let _ : NeZero n := ⟨hn.ne'⟩
-  constructor
-  · intro eq
-    exact (cumulative_iff pair hd).mp (congrFun eq _)
-  · rintro ⟨le,dv⟩
-    funext x
-    obtain ⟨⟨i,e⟩,hx,_⟩ := hasPair_existsUnique m n x
-    obtain ⟨hi,he⟩ := all x i e hx
-    exact (cumulative_iff hx hd).mpr ⟨hi.trans le,he.trans dv⟩
-
-/-- Verification and scope, return counts for the dyadic cases and every odd multiplier. -/
-theorem traceDyadicReturns (a s r u : ℕ) (hu : Odd u) :
-    fixedCount (2^a) (3*2^s) (3*2^r*u) =
-      2^(if r = 0 then 2*min a (s+1)
-         else 2*a + ∑ j ∈ range (min s r), 2^(j+1) * min a (s+r+1-2*(j+1))) := by
-  exact Ducci.F_cube a s r hu
-
-/-- Verification and scope, the nine input tables with twelve layers and six odd multipliers. -/
-theorem traceDyadicSize :
-    dyadic.length * (List.range 12).length * ([1,3,5,7,11,105] : List ℕ).length = 648 ∧
-    ∀ u ∈ ([1,3,5,7,11,105] : List ℕ), Odd u := by
-  refine ⟨by rw [traceSystemsTotal.2.2.1]; rfl, ?_⟩
-  intro u hu
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
-  rcases hu with rfl|rfl|rfl|rfl|rfl|rfl <;> exact Nat.odd_iff.mpr rfl
-
-/-- Verification and scope, sharp height and period of the operator at modulus 5400. -/
-theorem countLargeReturnIff (h d : ℕ) (hd : 0 < d) :
-    (step : Word 5400 30 → Word 5400 30)^[h+d] = step^[h] ↔ 9 ≤ h ∧ 10800 ∣ d := by
-  have pos : 0 < jointCount 5400 30 9 10800 := (countLargeSupport _ _).mpr ⟨le_rfl,by decide⟩
-  obtain ⟨⟨x,hx⟩⟩ := (Nat.card_pos_iff.mp pos).1
-  constructor
-  · exact fun e => (cumulative_iff hx hd).mp (congrFun e x)
-  · intro eq
-    funext y
-    obtain ⟨⟨a,b⟩,hy,_⟩ := hasPair_existsUnique 5400 30 y
-    change HasPair y a b at hy
-    have e := (cumulative_iff (h:=9) hy (by decide : 0 < 10800)).mp (congrFun countLargePower y)
-    exact (cumulative_iff hy hd).mpr ⟨e.1.trans eq.1,e.2.trans eq.2⟩
-
-/-- Verification and scope, the exact number of positive cells among the 660 positions. -/
-theorem countLargeCellTotals :
-    let cells := range 11 ×ˢ (10800:ℕ).divisors
-    cells.card = 660 ∧
-    ∃ active : Finset (ℕ × ℕ), active ⊆ cells ∧ active.card = 460 ∧
-      ∀ h d, (h,d) ∈ active ↔ 0 < jointCount 5400 30 h d := by
-  intro cells
-  have n : present.card = 46 := by decide
-  refine ⟨?_, range 10 ×ˢ present, ?_, ?_, ?_⟩
-  · rw [show cells = range 11 ×ˢ (10800:ℕ).divisors from rfl,card_product,card_range,
-      countLargeCounts.1]
-  · rintro ⟨h,d⟩ e
-    obtain ⟨a,b⟩ := mem_product.mp e
-    apply mem_product.mpr
-    refine ⟨mem_range.mpr (lt_trans (mem_range.mp a) (by decide : 10 < 11)),?_⟩
-    rw [countLargePartition]
-    exact mem_union_left _ b
-  · rw [card_product,card_range,n]
-  · intro h d
-    rw [countLargeSupport, mem_product, mem_range, Nat.lt_succ_iff]
+namespace Parameters
+open Ducci.Grid Ducci.LiftParameters
+abbrev lpBase (p : ℕ) (N : Type) := Matrix N N (Polynomial (Integral p))
+def lpFirstP : lpBase 2 (Fin 1) := fun _ _ => 1+Polynomial.X
+def lpThirdP : lpBase 3 (Fin 1) := fun _ _ => thirdPoly _
+def lpFourthP : lpBase 2 (Fin 2) := fourthPoly _
+def lpProjection {p : ℕ} (T : Tower p) (a : ℕ) : T.Limit →+* T.R a where
+  toFun x := x.1 a
+  map_add' _ _ := rfl
+  map_mul' _ _ := rfl
+  map_zero' := rfl
+  map_one' := rfl
+open Ducci Ducci.Grid Ducci.Grid.Orbit Ducci.LiftRealization Function
+section
+open Ducci Ducci.Grid Ducci.Grid.Orbit Ducci.LiftRealization Function
+/-- Projection to precision a. -/
+def scalarProjection (p a : ℕ) : Integral p →+* ZMod (p^a) where
+  toFun x := x.1 a
+  map_add' _ _ := rfl
+  map_mul' _ _ := rfl
+  map_zero' := rfl
+  map_one' := rfl
+/-- Reduction of the inverse-limit coefficient ring to its first digit. -/
+def residueMap (p : ℕ) : Integral p →+* ZMod p :=
+  (ZMod.castHom (show p ∣ p^1 by simp) (ZMod p)).comp (scalarProjection p 1)
+
+/-- A choice of one pair of roots per orbit. Only equations in the ambient
+ring and its residue field are required, with no smaller fields supplied. -/
+structure LiftData (p b t : ℕ) (I R L : Type) [CommRing R] [Field L]
+    [CharP L p] where
+  hb : Nat.Coprime b p
+  ht : Nat.Coprime t p
+  red : R →+* L
+  ker : ∀ z, red z = 0 ↔ (p:R) ∣ z
+  nz : (p:R) ≠ 0
+  sep : ∀ z : R, (∀ a : ℕ, (p:R)^a ∣ z) → z = 0
+  incl : Integral p →+* R
+  residual : ∀ z, red (incl z) = scalarMap p L (residueMap p z)
+  approx : ∀ z a, ∃ n : ℕ, (p:R)^a ∣ incl z - n
+  x : I → R
+  y : I → R
+  hx : ∀ i, x i ^ b = 1
+  hy : ∀ i, y i ^ t = 1
+  d : I → ℕ
+  pos : ∀ i, 0 < d i
+  fx : ∀ i, red (x i) ^ (p^d i) = red (x i)
+  fy : ∀ i, red (y i) ^ (p^d i) = red (y i)
+  distinct : ∀ i j (k : Fin (d j)),
+    red (x i) = red (x j) ^ (p^k.val) →
+    red (y i) = red (y j) ^ (p^k.val) → i = j ∧ k.val = 0
+namespace LiftData
+variable {p b t : ℕ} {I R L : Type} [CommRing R] [Field L] [CharP L p] (g : LiftData p b t I R L)
+abbrev K (i : I) := ↥(small (g.red (g.x i)) (g.red (g.y i)))
+abbrev O (i : I) := ↥(ring p (g.x i) (g.y i))
+variable {N : Type} [Fintype N] [DecidableEq N]
+/-- Zero and slope hypotheses at the selected representatives. -/
+
+def good (A : Matrix N N (Symbol2 (Integral p))) :=
+  ∀ i, let G := mapSymbol (g.red.comp g.incl) A.det
+       value G (g.red (g.x i)) (g.red (g.y i)) = 0 ∧
+       independentAt p G (g.red (g.x i)) (g.red (g.y i))
+end LiftData
+
+variable {p b t : ℕ} {I R L : Type} [CommRing R] [Field L] [CharP L p]
+  (g : LiftData p b t I R L)
+/-- Integral scalars in the completed ring of a particular orbit. -/
+def embedAt (i : I) : Integral p →+* g.O i :=
+  g.incl.codRestrict _ fun z a => by
+    obtain ⟨n,hn⟩ := g.approx z a
+    let A := Subring.closure ({g.x i,g.y i} : Set R)
+    exact ⟨n,show (n:R) ∈ A by rw [← A.coe_natCast]; exact Subtype.property _,hn⟩
+/-- Spatial lift as an element of its orbit ring. -/
+def rootX (i : I) : g.O i :=
+  ⟨g.x i,fun _ => ⟨g.x i,Subring.subset_closure (Or.inl rfl),by simp⟩⟩
+/-- Temporal lift as an element of its orbit ring. -/
+def rootY (i : I) : g.O i :=
+  ⟨g.y i,fun _ => ⟨g.y i,Subring.subset_closure (Or.inr rfl),by simp⟩⟩
+/-- Evaluate at the two signed roots and take the determinant. -/
+def pairedDet {N S : Type} [Fintype N] [DecidableEq N] (u v : S → Bool)
+    (A : Matrix N N (Symbol2 (Integral p))) (i : I) (s : S) : g.O i :=
+  ((atPair (embedAt g i) (signAt (rootX g i) (u s))
+    (signAt (rootY g i) (v s))).mapMatrix A).det
+end
+/-- The signed determinant record at precision m+2. -/
+def measured {R S : Type} [CommRing R] {m : ℕ}
+    (p : ℕ) (D : S → R) (r : LiftChoice S m) : Prop :=
+  r.elim (¬∃ s, (p:R)^2 ∣ D s)
+    (fun q => (p:R)^2 ∣ D q.1 ∧ ∀ n ≤ m, (p:R)^(2+n) ∣ D q.1 ↔ n ≤ q.2.val)
+section
+variable {p m b t : ℕ} {N E I S R L : Type} [CommRing R] [Field L] [CharP L p]
+  [DecidableEq N] [DecidableEq E]
+/-- Insert the free coefficients and fill every other position with zero. -/
+def insertFree {A : Type} [Zero A] (U : Finset (N × N × E)) (x : U → A) :
+    Matrix N N (E → A) :=
+  Matrix.of fun i j e => if h : (i,j,e) ∈ U then x ⟨(i,j,e),h⟩ else 0
+/-- Reduction of each coefficient to the first digit. -/
+noncomputable def firstDigit (p : ℕ) (B : Matrix N N (E → Integral p)) : Matrix N N (E → ZMod p) :=
+  Matrix.of fun i j e => residueMap p (B i j e)
+/-- Independent digits on U added to a fixed coefficient array. -/
+noncomputable def freeDraw (p m : ℕ) (U : Finset (N × N × E))
+    (fixed : Matrix N N (E → Integral p)) (x : Fin (m+1) → U → ZMod p) :=
+  fixed + insertFree U (assemble p (fun d j => ((d j).val : Integral p)) x)
+/-- A count of digit strings using the actual determinant function. -/
+noncomputable def frequency (g : LiftData p b t I R L) (m : ℕ)
+    (D : Matrix N N (E → Integral p) → ∀ i, S → g.O i)
+    {X : Type} (draw : X → Matrix N N (E → Integral p)) (event : (I → LiftChoice S m) → Prop) :=
+  Nat.card {x : X // ∃ r, (∀ i, measured p (D (draw x) i) (r i)) ∧ event r}
+open scoped Classical in
+/-- The number of entries at or beyond each admitted depth, weighted by orbit size. -/
+noncomputable def tailTable {J : Type} [Fintype I] (w : I → ℕ)
+    (allowed : J → S → Prop) (r : I → LiftChoice S m) (o : J) (n : ℕ) :=
+  ∑ i ∈ Finset.univ.filter (fun i => ∃ s k, r i = some (s,k) ∧ allowed o s ∧ n ≤ k.val), w i
+end
+open Ducci.LiftTable Ducci.LiftParameters
+variable {p b t w : ℕ} {I S L R N : Type} [Field L] [CommRing R] [Fintype N] [DecidableEq N]
+
+section
+variable [CharP L p] (g : LiftData p b t I R L)
+  (P : lpBase p N) (u v : S → Bool)
+
+/-- Direct evaluation of the determinant of YI-(P+pB). -/
+def D (B : Strip b N (Integral p)) : ∀ i, S → g.O i :=
+  pairedDet g u v (Signed.returnSymbol (P + p • Signed.expandLine B))
+
+def outcome (lift : Strip b N (ZMod p) → Strip b N (Integral p)) {m : ℕ}
+    (x : Fin (m+1) → Strip b N (ZMod p)) (r : I → LiftChoice S m) :=
+  ∀ i, measured p (D g P u v (assemble p lift x) i) (r i)
+
+/-- The additive first variation is linked to the integral determinants. -/
+def variationMap (F : Strip b N (ZMod p) →+ (∀ i, g.K i)) :=
+  ∀ B i s, ∃ q : g.O i, D g P u v B i s = D g P u v 0 i s + p*q ∧
+    g.red q.val = (F (firstDigit p B) i).val
+
+def law [Fintype I] [Fintype S] (w free : ℕ) :=
+  (∃ F : Strip b N (ZMod p) →+ (∀ i, g.K i),
+    Surjective F ∧ Nat.card F.ker = free ∧ variationMap g P u v F) ∧
+  (∀ i, Nat.card (g.K i) = p^w) ∧
+  ∃ lift : Strip b N (ZMod p) → Strip b N (Integral p),
+    (∀ x, firstDigit p (lift x) = x) ∧
+    ∀ m : ℕ, ∀ r : I → LiftChoice S m,
+      Nat.card {x // outcome g P u v lift x r} =
+        free^(m+1) * ∏ i, liftMultiplicity (p^w) (Fintype.card S) (r i)
+end
+
+/-- The ambient finite free tower, compatible scalars, and one pair per orbit. -/
+def setup (p b t w : ℕ) (I : Type) (P : lpBase p N)
+    (test : ∀ T : Tower p, [Field (T.R 1)] → [CharP (T.R 1) p] →
+      LiftData p b t I T.Limit (T.R 1) → Prop) : Prop :=
+  ∃ T : Tower p,
+    let _ := T.field.toField
+    ∃ (_ : CharP (T.R 1) p) (_ : Finite (T.R 1)) (_ : IsDomain T.Limit)
+      (g : LiftData p b t I T.Limit (T.R 1)),
+      g.red = (lpProjection T 1) ∧
+      (∀ a z (n : ℕ), scalarProjection p a z = n → lpProjection T a (g.incl z) = n) ∧
+      g.d = (fun _ => w) ∧
+      (∀ x y, x^b = 1 → y^t = 1 →
+        value (mapSymbol (g.red.comp g.incl) (Signed.returnSymbol P).det) x y = 0 →
+        ∃ i, ∃ k : Fin (g.d i), g.red (g.x i)^(p^k.val) = x ∧ g.red (g.y i)^(p^k.val) = y) ∧
+      g.good (Signed.returnSymbol P) ∧ test T g
+
+def slopes [CharP L p] (g : LiftData p b t I R L) (P : lpBase p N) :=
+  ∀ x y : L, x^b = 1 → y^t = 1 → independentAt p (mapSymbol (g.red.comp g.incl) (Signed.returnSymbol P).det) x y
+
+def row (p b t w free : ℕ) (I : Type) [Fintype I] [Fintype S]
+    (P : lpBase p N) (u v : S → Bool)
+    (extra : ∀ L : Type, [Field L] → (I → L) → (I → L) → Prop) : Prop :=
+  setup p b t w I P fun _ _ _ g =>
+    slopes g P ∧
+    law g P u v w free ∧ extra _ (g.red ∘ g.x) (g.red ∘ g.y)
+
+def shows (p b t w : ℕ) {m : ℕ} (P : lpBase p N) (u v : S → Bool)
+    (encode : (I → LiftChoice S m) → List (Rec m)) (total ordered frames : ℕ) : Prop :=
+  setup p b t w I P fun _ _ _ g =>
+    ∃ lift : Strip b N (ZMod p) → Strip b N (Integral p),
+      (∀ x, firstDigit p (lift x) = x) ∧
+      Nat.card (Fin (m+1) → Strip b N (ZMod p)) = total ∧ Injective encode ∧
+      Nat.card {l // ∃ r, encode r = l ∧ ∃ x, outcome g P u v lift x r} = ordered ∧
+      Nat.card {l // ∃ r, frame w (encode r) = l ∧ ∃ x, outcome g P u v lift x r} = frames
+
+section Fourth
+variable [CharP L 2] (g : LiftData 2 3 3 Bool R L)
+
+def preserves (lift : Input → Strip 3 (Fin 2) (Integral 2))
+    (m : ℕ) (fixed : Strip 3 (Fin 2) (Integral 2)) (U : Finset Pos) :=
+  ∀ E : (Sign → ℕ → ℕ) → Prop,
+    frequency g m (D g lpFourthP Prod.fst Prod.snd) (freeDraw 2 m U fixed)
+      (E ∘ tailTable (fun _ => 2) admitsSign) * Nat.card (Fin (m+1) → Input) =
+    frequency g m (D g lpFourthP Prod.fst Prod.snd)
+      (fun x : Fin (m+1) → Input => assemble 2 lift x)
+      (E ∘ tailTable (fun _ => 2) admitsSign) * Nat.card (Fin (m+1) → U → Bit)
+
+def fourthResult : Prop :=
+  ∃ lift : Input → Strip 3 (Fin 2) (Integral 2),
+    (∀ x, firstDigit 2 (lift x) = x) ∧
+    (∀ r : Bool → Sign, Nat.card {v : Fin 1 → Input // outcome g lpFourthP Prod.fst Prod.snd lift v
+      (fun i => (some (r i,0) : LiftChoice Sign 0))} = 256) ∧
+    ∀ m : ℕ, ∀ fixed : Strip 3 (Fin 2) (Integral 2),
+      (∀ U : Finset Pos, frequency g m (D g lpFourthP Prod.fst Prod.snd) (freeDraw 2 m U fixed)
+        (fun r => ∀ i, ∃ k, r i = some ((false,false),k)) * 16 =
+        Nat.card (Fin (m+1) → U → Bit) ↔ preserves g lift m fixed U) ∧
+      Nat.card {U : Finset Pos // U.card = 4 ∧ preserves g lift m fixed U} = 81
+end Fourth
+attribute [local instance] Ducci.Grid.Orbit.Representatives.instField
+    Ducci.Grid.Orbit.Representatives.instChar Ducci.Grid.Orbit.Representatives.instFinite
+private def LiftData.actual {p b t : ℕ} {I R L : Type} [CommRing R] [Field L] [CharP L p]
+    (g : LiftData p b t I R L) : Representatives p b t I R L :=
+  ⟨g.hb,g.ht,g.red,g.ker,g.nz,g.sep,g.incl,g.residual,g.approx,g.x,g.y,
+      g.hx,g.hy,g.d,g.pos,g.fx,g.fy,g.distinct⟩
+private def fromRep {p b t : ℕ} {I R L : Type} [CommRing R] [Field L] [CharP L p]
+    (g : Representatives p b t I R L) : LiftData p b t I R L :=
+  ⟨g.hb,g.ht,g.red,g.ker,g.nz,g.sep,g.incl,g.residual,g.approx,g.x,g.y,
+      g.hx,g.hy,g.d,g.pos,g.fx,g.fy,g.distinct⟩
+section
+variable {p b t w : ℕ} {I S L R N : Type} [Field L] [CommRing R] [Fintype N] [DecidableEq N]
+  [Fact p.Prime] [NeZero b] [NeZero t]
+  [CharP L p] [Finite L] [IsDomain R]
+  (g : Representatives p b t I R L) (P : Base p N) (u v : S → Bool)
+  (hu : ∀ s, p ≠ 2 → u s = false) (hv : ∀ s, p ≠ 2 → v s = false)
+include hu hv in
+private theorem dEval (B : Strip b N (Integral p)) (i : I) :
+    D (fromRep g) P u v B i = ((g.signed u v hu hv).strip P).value 1 B i := by
+  funext s
+  have he := (g.signed u v hu hv).strip_evaluation P B 1 i s
+  simp only [pow_one] at he
+  unfold Family.value
+  rw [pow_one]
+  exact congrArg Matrix.det he
+
+private theorem agrees (A : ((g.signed u v hu hv).strip P).Sampling)
+    {m : ℕ} (x : Fin (m+1) → Strip b N (ZMod p)) (r : I → LiftChoice S m) :
+    outcome (fromRep g) P u v A.lift x r = A.outcome x r := by
+  unfold outcome Family.Sampling.outcome
+  apply propext
+  apply forall_congr'
+  intro i
+  rw [dEval g P u v hu hv]
+  cases r i with
+  | none => rfl
+  | some a => rcases a with ⟨s,k⟩; rfl
+
+private theorem variation (B : Strip b N (Integral p)) (i : I) (s : S) :
+    ∃ q : (fromRep g).O i,
+      D (fromRep g) P u v B i s = D (fromRep g) P u v 0 i s + p*q ∧
+      (fromRep g).red q.val = (((g.signed u v hu hv).strip P).F (firstDigit p B) i).val := by
+  obtain ⟨q,eq,rq⟩ := Family.variation ((g.signed u v hu hv).strip P)
+    (show 0 < 1 by decide) 0 B 0 i s
+  simp only [pow_zero,one_smul,zero_add,Nat.add_zero,pow_one] at eq
+  rw [dEval g P u v hu hv,dEval g P u v hu hv]
+  exact ⟨q,eq,congrArg Subtype.val rq⟩
+
+private theorem lawProof [Fintype I] [Fintype S] {free : ℕ}
+    (h : Law g P u v hu hv w free) : law (fromRep g) P u v w free := by
+  obtain ⟨sur,ker,size,A,freq⟩ := h
+  refine ⟨⟨_,sur,ker,variation g P u v hu hv⟩,fun i =>
+    (Nat.card_eq_fintype_card (α := g.K i)).trans (size i),A.lift,A.section_lift,?_⟩
+  intro m r
+  simp only [agrees g P u v hu hv]
+  exact freq m r
+
+omit [Fact p.Prime] in
+private theorem onCoeffs (hp : p.Prime) (T : Tower p) (a : ℕ) (z : Integral p) (n : ℕ)
+    (h : scalarProjection p a z = n) : T.proj a (T.incl hp z) = n := by
+  change projection p a z = n at h
+  rw [T.proj_incl,h,map_natCast]
+end
+
+section Proofs
+variable {p b t w : ℕ} {I S L R N : Type} [Field L] [CommRing R] [Fintype N] [DecidableEq N]
+  [Fact p.Prime] [NeZero b] [NeZero t]
+  [Fintype I] [Fintype S] {free m : ℕ} {P : Base p N} {u v : S → Bool}
+  {hu : ∀ s, p ≠ 2 → u s = false} {hv : ∀ s, p ≠ 2 → v s = false}
+  {extra : ∀ L : Type, [Field L] → (I → L) → (I → L) → Prop}
+
+private theorem exportRow (h : Row p b t w free I P u v hu hv extra) :
+    row p b t w free I P u v extra := by
+  obtain ⟨T,g,hr,hi,deg,cov,reg,good,law,ex⟩ := h
+  let hp := (Fact.out : p.Prime)
+  let _ := T.field.toField
+  let _ := (CharP.charP_iff_prime_eq_zero hp).mpr (T.residue_p_zero hp)
+  let _ : Finite (T.R 1) := Finite.of_injective _ (T.e 1).injective
+  let _ := T.domain hp
+  refine ⟨T,inferInstance,inferInstance,inferInstance,fromRep g,hr,?_,deg,?_,good,?_,
+    lawProof g P u v hu hv law,ex⟩
+  · intro a z n hz
+    change T.proj a (g.incl z) = n
+    rw [hi]
+    exact onCoeffs hp T a z n hz
+  · change ∀ x y, x^b = 1 → y^t = 1 →
+      value (mapSymbol (g.red.comp g.incl) (Signed.returnSymbol P).det) x y = 0 → _
+    rw [hi,hr]
+    exact cov.2
+  · unfold slopes
+    change ∀ x y, x^b = 1 → y^t = 1 →
+      independentAt p (mapSymbol (g.red.comp g.incl) (Signed.returnSymbol P).det) x y
+    rw [hi,hr]
+    exact reg
+
+omit [Fintype I] [Fintype S] in
+private theorem exportShows {encode : (I → LiftChoice S m) → List (Rec m)}
+    {total ordered frames : ℕ} (h : Shows p b t w P u v hu hv encode total ordered frames) :
+    shows p b t w P u v encode total ordered frames := by
+  obtain ⟨T,g,hr,hi,deg,cov,good,A,n,inj,a,c⟩ := h
+  let hp := (Fact.out : p.Prime)
+  let _ := T.field.toField
+  let _ := (CharP.charP_iff_prime_eq_zero hp).mpr (T.residue_p_zero hp)
+  let _ : Finite (T.R 1) := Finite.of_injective _ (T.e 1).injective
+  let _ := T.domain hp
+  refine ⟨T,inferInstance,inferInstance,inferInstance,fromRep g,hr,?_,deg,?_,good,
+    A.lift,A.section_lift,n,inj,?_,?_⟩
+  · intro j z k hz
+    change T.proj j (g.incl z) = k
+    rw [hi]
+    exact onCoeffs hp T j z k hz
+  · change ∀ x y, x^b = 1 → y^t = 1 →
+      value (mapSymbol (g.red.comp g.incl) (Signed.returnSymbol P).det) x y = 0 → _
+    rw [hi,hr]
+    exact cov.2
+  · simp only [agrees g P u v hu hv]
+    exact a
+  · simp only [agrees g P u v hu hv]
+    exact c
+end Proofs
+
+section FourthProof
+variable {L R : Type} [Field L] [CommRing R] [CharP L 2] [Finite L] [IsDomain R]
+    (g : Representatives 2 3 3 Bool R L)
+
+private theorem exportFourth (h : FourthResult g) : fourthResult (fromRep g) := by
+  obtain ⟨A,signs,all⟩ := h
+  have agr {m : ℕ} (x : Fin (m+1) → Input) (r : Bool → LiftChoice Sign m) :
+      outcome (fromRep g) lpFourthP Prod.fst Prod.snd A.lift x r = A.outcome x r :=
+    agrees g lpFourthP Prod.fst Prod.snd binaryX binaryY A x r
+  refine ⟨A.lift,A.section_lift,?_,?_⟩
+  · intro r
+    simp only [agr]
+    exact signs r
+  intro m fixed
+  have sm (U : Finset Pos) (event : (Bool → LiftChoice Sign m) → Prop) :
+      frequency (fromRep g) m (D (fromRep g) lpFourthP Prod.fst Prod.snd)
+        (freeDraw 2 m U fixed) event =
+        (A.restricted (integralRed 2) rfl U fixed).frequency event := by
+    let f := fourthFamily g
+    let ff := f.restrict (integralRed 2) rfl U fixed
+    let Q := A.restricted (integralRed 2) rfl U fixed
+    have eq (x : Fin (m+1) → U → Bit) (i : Bool) :
+        D (fromRep g) lpFourthP Prod.fst Prod.snd (freeDraw 2 m U fixed x) i =
+        ff.value 1 (assemble 2 Q.lift x) i := by
+      rw [dEval g lpFourthP Prod.fst Prod.snd binaryX binaryY]
+      funext s
+      let B := assemble 2 Q.lift x
+      change (f.A i s + (2^1 : ℕ) • f.B i s (fixed + place U B)).det =
+        (f.A i s + (2:ℕ) • f.B i s fixed + (2^1 : ℕ) • f.B i s (place U B)).det
+      rw [map_add,smul_add,pow_one,add_assoc]
+    have obs (x : Fin (m+1) → U → Bit) (i : Bool) (a : LiftChoice Sign m) :
+        measured 2 (D (fromRep g) lpFourthP Prod.fst Prod.snd (freeDraw 2 m U fixed x) i) a =
+        ff.observed (assemble 2 Q.lift x) i a := by
+      rw [eq]
+      rcases a with _|⟨s,k⟩ <;> rfl
+    simp only [frequency,obs]
+    rfl
+  have lg (event : (Bool → LiftChoice Sign m) → Prop) :
+      frequency (fromRep g) m (D (fromRep g) lpFourthP Prod.fst Prod.snd)
+        (fun x : Fin (m+1) → Input => assemble 2 A.lift x) event = A.frequency event := by
+    change Nat.card {x : Fin (m+1) → Input // ∃ r, outcome (fromRep g) lpFourthP
+      Prod.fst Prod.snd A.lift x r ∧ event r} = _
+    simp only [agr]
+    rfl
+  have laws (U : Finset Pos) :
+      preserves (fromRep g) A.lift m fixed U = LiftParameters.preserves g A m fixed U := by
+    unfold preserves
+    simp only [sm,lg]
+    rfl
+  simp only [sm,laws]
+  exact all m fixed
+end FourthProof
+
+end Parameters
+open Ducci Ducci.Grid Ducci.LiftRealization Ducci.LiftTable Ducci.LiftParameters Parameters Function Polynomial
+attribute [local instance] Ducci.Grid.Orbit.Representatives.instField
+    Ducci.Grid.Orbit.Representatives.instChar Ducci.Grid.Orbit.Representatives.instFinite
+variable {p b t w : ℕ} {I S L R N : Type} [Field L] [CommRing R] [Fintype N] [DecidableEq N]
+
+theorem lpTimeEq (P : lpBase p N) : Signed.returnSymbol P = timeSymbol P :=
+  Ducci.LiftParameters.time_eq P
+
+section Towers
+
+theorem lpMaterialize [NeZero b] [NeZero t] (hp : p.Prime) (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
+    (hw : 0 < w) (T : Tower p) (Z : Roots (T.R 1) b) (W : Roots (T.R 1) t)
+    (P : lpBase p N) :
+    let _ := T.field.toField
+    ∃ (_ : CharP (T.R 1) p) (φ : Integral p →+* T.Limit),
+      (∀ a z (n : ℕ), scalarProjection p a z = n → lpProjection T a (φ z) = n) ∧
+      ∀ s : Seed p b t w I (T.R 1) (mapSymbol ((lpProjection T 1).comp φ) (Signed.returnSymbol P).det),
+        ∃ g : LiftData p b t I T.Limit (T.R 1),
+          g.red = (lpProjection T 1) ∧ g.incl = φ ∧ g.d = (fun _ => w) ∧
+          (∀ i, g.red (g.x i) = s.x i) ∧ (∀ i, g.red (g.y i) = s.y i) ∧
+          g.good (Signed.returnSymbol P) :=
+  by
+    let _ := T.field.toField
+    let h := (CharP.charP_iff_prime_eq_zero hp).mpr (T.residue_p_zero hp)
+    refine ⟨h,T.incl hp,onCoeffs hp T,?_⟩
+    intro s
+    obtain ⟨g,hr,hi,d,xx,yy,_,good⟩ := materialize hp hb ht hw T Z W P s
+    exact ⟨fromRep g,hr,hi,d,xx,yy,good⟩
+
+variable [Fact p.Prime] [NeZero b] [NeZero t] [CharP L p] [Finite L] [IsDomain R]
+    [Fintype I] [Fintype S] [Nonempty S]
+
+theorem lpActualLaw (g : LiftData p b t I R L) (P : lpBase p N)
+    (u v : S → Bool) (hu : ∀ s, p ≠ 2 → u s = false) (hv : ∀ s, p ≠ 2 → v s = false)
+    (deg : g.d = fun _ => w) (good : g.good (Signed.returnSymbol P))
+    (inj : Injective fun s => (u s,v s)) (free : ℕ)
+    (size : p^(b*Fintype.card N*Fintype.card N) = free * (p^w)^Fintype.card I) :
+    law g P u v w free :=
+  lawProof g.actual P u v hu hv (actual_law g.actual P u v hu hv deg good inj free size)
+
+end Towers
+section Powers
+
+theorem lpPowerEq {a : L} (nz : a ≠ 0) (ord : orderOf a = b) (m n : ℕ) :
+    a^m = a^n ↔ m%b = n%b :=
+  Ducci.LiftParameters.power_eq nz ord m n
+
+variable [NeZero b]
+
+theorem lpPowerCover {a : L} (nz : a ≠ 0) (ord : orderOf a = b) (x : L) (hx : x^b = 1) :
+    ∃ j : Fin b, a^j.val = x :=
+  Ducci.LiftParameters.power_cover nz ord x hx
+
+theorem lpPlusRegular {x y : L} (hx : x ≠ 0) (hy : y ≠ 0) :
+    independentAt 2 (scalarTime (1+X)) x y :=
+  Ducci.LiftParameters.plus_regular hx hy
+
+variable [CharP L 2]
+
+theorem lpPlusSeed (prime : b.Prime) (exp : b+1 = 2^w)
+    (Z : Roots L b) (r : Powers b w I) :
+    Nonempty (Seed 2 b b w I L (scalarTime (1+X))) :=
+  Ducci.LiftParameters.plus_seed prime exp Z r
+
+theorem lpExponents3 : ∃ e : Powers 3 2 Unit, e.e = fun _ => 1 :=
+  ⟨exponents3,rfl⟩
+
+theorem lpExponents7 : ∃ e : Powers 7 3 Bool, e.e = fun i => if i then 3 else 1 :=
+  ⟨exponents7,rfl⟩
+
+end Powers
+section Third
+
+theorem lpPrimitive4 (Z : Roots L 4) : ∃ a : L, a^2 = -1 :=
+  Ducci.LiftParameters.primitive4 Z
+
+variable [CharP L 3]
+
+theorem lpThreeEq : (3:L) = 0 :=
+  Ducci.LiftParameters.three_eq (L := L)
+
+theorem lpQuartic {a : L} (ha : a^2 = -1) :
+    a^4 = 1 ∧ a^3 = -a ∧ a^3 ≠ a ∧ (1+a)^8 = 1 ∧ (1+a)^9 = 1+a :=
+  Ducci.LiftParameters.quartic ha
+
+theorem lpThirdEval {a : L} (ha : a^2 = -1) :
+    (thirdPoly L).eval a = 1+a ∧
+    a * (thirdPoly L).derivative.eval a / (thirdPoly L).eval a = -a :=
+  Ducci.LiftParameters.third_eval ha
+
+theorem lpThirdZero {x y : L} (hx : x^4 = 1) (hy : y^8 = 1) :
+    value (scalarTime (thirdPoly L)) x y = 0 ↔ x^2 = -1 ∧ y = 1+x :=
+  Ducci.LiftParameters.third_zero hx hy
+
+theorem lpThirdSeed (Z : Roots L 4) :
+    Nonempty (Seed 3 4 8 2 Unit L (scalarTime (thirdPoly L))) :=
+  Ducci.LiftParameters.third_seed Z
+
+end Third
+section BinaryMatrix
+
+theorem lpFourthValue (x y : L) : value (fourthDet L) x y = (block x y).det :=
+  Ducci.LiftParameters.fourth_value x y
+
+theorem lpRegularProduct {x y : L} {F H : Symbol2 L}
+    (zero : value F x y = 0) (nz : value H x y ≠ 0) (reg : independentAt p F x y) :
+    independentAt p (F*H) x y :=
+  Ducci.LiftParameters.regular_product zero nz reg
+
+variable [CharP L 2]
+
+theorem lpFourthRegular {x y : L} (hx : x^3 = 1) (hy : y^3 = 1) :
+    independentAt 2 (fourthDet L) x y :=
+  Ducci.LiftParameters.fourth_regular hx hy
+
+theorem lpFourthSeed (Z : Roots L 3) :
+    ∃ s : Seed 2 3 3 2 Bool L (fourthDet L),
+      (∀ i, s.x i ≠ 1) ∧ s.y false = s.x false ^ 2 ∧ s.y true = 1 :=
+  Ducci.LiftParameters.fourth_seed Z
+
+end BinaryMatrix
+
+theorem lpFirstReduction (φ : Integral 2 →+* L) :
+    mapSymbol φ (Signed.returnSymbol lpFirstP).det = scalarTime (1+X) :=
+  Ducci.LiftParameters.first_reduction φ
+
+theorem lpThirdReduction (φ : Integral 3 →+* L) :
+    mapSymbol φ (Signed.returnSymbol lpThirdP).det = scalarTime (thirdPoly L) :=
+  Ducci.LiftParameters.third_reduction φ
+
+theorem lpFourthReduction (φ : Integral 2 →+* L) :
+    mapSymbol φ (Signed.returnSymbol lpFourthP).det = fourthDet L :=
+  Ducci.LiftParameters.fourth_reduction φ
+
+section Rows
+variable [Fintype I] [Fintype S] [Nonempty S]
+
+theorem lpRealize [Fact p.Prime] [NeZero b] [NeZero t] (hb : Nat.Coprime b p) (ht : Nat.Coprime t p) (hw : 0 < w) (free : ℕ)
+    (P : lpBase p N) (u v : S → Bool)
+    (hu : ∀ s, p ≠ 2 → u s = false) (hv : ∀ s, p ≠ 2 → v s = false)
+    (inj : Injective fun s => (u s,v s))
+    (size : p^(b*Fintype.card N*Fintype.card N) = free * (p^w)^Fintype.card I)
+    (extra : ∀ L : Type, [Field L] → (I → L) → (I → L) → Prop)
+    (build : ∀ (K : Type) [Field K] [CharP K p] (φ : Integral p →+* K),
+      Roots K b → ∃ s : Seed p b t w I K (mapSymbol φ (Signed.returnSymbol P).det),
+        extra K s.x s.y) :
+    row p b t w free I P u v extra :=
+  exportRow (realize hb ht hw free P u v hu hv inj size extra build)
+
+theorem lpBinaryRow {b w : ℕ} [NeZero b] (prime : b.Prime) (eq : b+1 = 2^w)
+    (hb : Nat.Coprime b 2) (hw : 0 < w) (r : Powers b w I)
+    (size : 2^b = 2*(2^w)^Fintype.card I) :
+    row 2 b b w 2 I lpFirstP Prod.fst Prod.snd
+      (fun _ _ x y => ∀ i, y i = 1+x i) :=
+  exportRow (Ducci.LiftParameters.binary_row prime eq hb hw r size)
+
+theorem lpRowOne :
+    row 2 3 3 2 2 Unit lpFirstP Prod.fst Prod.snd
+      (fun _ _ x y => ∀ i, y i = 1+x i) :=
+  exportRow (Ducci.LiftParameters.row_one)
+
+theorem lpRowTwo :
+    row 2 7 7 3 2 Bool lpFirstP Prod.fst Prod.snd
+      (fun _ _ x y => ∀ i, y i = 1+x i) :=
+  exportRow (Ducci.LiftParameters.row_two)
+
+theorem lpRowThree :
+    row 3 4 8 2 9 Unit lpThirdP plain plain
+      (fun _ _ x y => ∀ i, x i ^ 2 = -1 ∧ y i = 1+x i) :=
+  exportRow (Ducci.LiftParameters.row_three)
+
+theorem lpRowFour :
+    row 2 3 3 2 256 Bool lpFourthP Prod.fst Prod.snd
+      (fun _ _ x y => (∀ i, x i ≠ 1) ∧ y false = x false ^ 2 ∧ y true = 1) :=
+  exportRow (Ducci.LiftParameters.row_four)
+
+end Rows
+section Last
+variable [CharP L 2] [Finite L] [IsDomain R] (g : LiftData 2 3 3 Bool R L)
+
+theorem lpFourthDigit :
+    ∃ F : Input →+ (∀ i, g.K i),
+      variationMap g lpFourthP Prod.fst Prod.snd F ∧
+      ∀ i, ∃ (M : Type) (e : Field M), let _ := e
+        ∃ c : CharP M 2, let _ := c
+          ∃ (ι : M →+* L) (x y : M), Injective ι ∧
+            ι x = g.red (g.x i) ∧ ι y = g.red (g.y i) ∧
+            ∀ B, (F B i).val = ι (LiftTable.variation x y B) :=
+  by
+    let h := g.actual
+    refine ⟨(fourthFamily h).F,Parameters.variation h lpFourthP Prod.fst Prod.snd binaryX binaryY,?_⟩
+    intro i
+    exact ⟨h.K i,h.instField i,h.instChar i,h.charts.embed i,h.charts.x i,h.charts.y i,
+      RingHom.injective _,rfl,rfl,fun B => congrArg Subtype.val (fourth_digit h B i)⟩
+
+theorem lpFourthColumns (deg : g.d = fun _ => 2) (ne : ∀ i, g.red (g.x i) ≠ 1)
+    (a : g.red (g.y false) = g.red (g.x false)^2) (b : g.red (g.y true) = 1) :
+    ∃ F : Input →+ (∀ i, g.K i),
+      variationMap g lpFourthP Prod.fst Prod.snd F ∧
+      ∀ U : Finset Pos, Surjective (columns F U) ↔ Surjective (columns digit U) :=
+  ⟨(fourthFamily g.actual).F,Parameters.variation g.actual lpFourthP Prod.fst Prod.snd binaryX binaryY,
+    fourth_columns g.actual deg ne a b⟩
+
+theorem lpFourthResult (deg : g.d = fun _ => 2) (ne : ∀ i, g.red (g.x i) ≠ 1)
+    (a : g.red (g.y false) = g.red (g.x false)^2) (b : g.red (g.y true) = 1)
+    (good : g.good (Signed.returnSymbol lpFourthP)) : fourthResult g :=
+  exportFourth g.actual (fourth_result g.actual deg ne a b
+    (actual_law g.actual lpFourthP Prod.fst Prod.snd binaryX binaryY deg good
+      (fun _ _ h => h) 256 (by decide)))
+
+end Last
+
+theorem lpFourthComplete : setup 2 3 3 2 Bool lpFourthP (fun _ _ _ g => fourthResult g) :=
+  by
+    obtain ⟨T,g,hr,hi,deg,cov,good,h⟩ := fourth_complete
+    let _ := T.field.toField
+    let _ := (CharP.charP_iff_prime_eq_zero Nat.prime_two).mpr (T.residue_p_zero Nat.prime_two)
+    let _ : Finite (T.R 1) := Finite.of_injective _ (T.e 1).injective
+    let _ := T.domain Nat.prime_two
+    refine ⟨T,inferInstance,inferInstance,inferInstance,fromRep g,hr,?_,deg,?_,good,exportFourth g h⟩
+    · intro a z n hz
+      change lpProjection T a (g.incl z) = n
+      rw [hi]
+      exact onCoeffs Nat.prime_two T a z n hz
+    · change ∀ x y, x^3 = 1 → y^3 = 1 →
+        value (mapSymbol (g.red.comp g.incl) (Signed.returnSymbol lpFourthP).det) x y = 0 → _
+      rw [hi,hr]
+      exact cov.2
+
+section Reports
+variable {m Q : ℕ}
+
+theorem lpInChoices (Q : ℕ) (r : Rec m) :
+    r ∈ choices m Q signs ↔ 0 < liftMultiplicity Q 4 r :=
+  Ducci.LiftParameters.in_choices Q r
+
+theorem lpChartSingle : Chart Q (firstCode (m := m)) (oneRow m Q signs) :=
+  Ducci.LiftParameters.chart_single
+
+theorem lpChartPair : Chart Q (pairCode (m := m)) (twoRow m Q) :=
+  Ducci.LiftParameters.chart_pair
+
+theorem lpChartPlain : Chart 9 (thirdCode (m := 1)) (oneRow 1 9 [(false,false)]) :=
+  Ducci.LiftParameters.chart_plain
+
+theorem lpCardList {α : Type} [DecidableEq α] (ls : List α) (pred : α → Prop)
+    (h : ∀ x, x ∈ ls ↔ pred x) :
+    Nat.card {x // pred x} = ls.dedup.length :=
+  Ducci.LiftParameters.card_list ls pred h
+
+end Reports
+
+theorem lpCalculate {m free : ℕ} [NeZero p] [Fintype I] [Fintype S] {P : lpBase p N} {u v : S → Bool}
+    {extra : ∀ L : Type, [Field L] → (I → L) → (I → L) → Prop}
+    {encode : (I → LiftChoice S m) → List (Rec m)} {records : List (List (Rec m))}
+    {total ordered frames : ℕ}
+    (h : row p b t w free I P u v extra) (chart : Chart (p^w) encode records)
+    (size : Nat.card (Fin (m+1) → Strip b N (ZMod p)) = total) (pos : 0 < free)
+    (count : rowTotals w (p^w) (Fintype.card S) free records = (total,ordered,frames)) :
+    shows p b t w P u v encode total ordered frames :=
+  by
+    obtain ⟨T,cp,fin,dom,g,hr,hi,deg,cover,good,_,⟨_,_,lift,hl,freq⟩,_⟩ := h
+    let _ := T.field.toField
+    let _ := cp
+    have avail (r : I → LiftChoice S m) :
+        (∃ x, outcome g P u v lift x r) ↔ 0 < mass (p^w) r := by
+      rw [← Nat.mul_pos_iff_of_pos_left (pow_pos pos (m+1)),mass,← freq m r,Nat.card_pos_iff]
+      exact ⟨fun ⟨x,h⟩ => ⟨⟨⟨x,h⟩⟩,inferInstance⟩,fun ⟨⟨⟨x,h⟩⟩,_⟩ => ⟨x,h⟩⟩
+    have support (l) : l ∈ records ↔ ∃ r, encode r = l ∧ ∃ x, outcome g P u v lift x r := by
+      simp only [chart.2,avail]
+    obtain ⟨n,k⟩ := Prod.mk.inj (Prod.mk.inj count).2
+    refine ⟨T,cp,fin,dom,g,hr,hi,deg,cover,good,lift,hl,size,chart.1,?_,?_⟩
+    · exact (card_list records _ support).trans n
+    · apply Eq.trans _ k
+      apply card_list (records.map (frame w))
+      intro l
+      rw [List.mem_map]
+      constructor
+      · rintro ⟨a,ha,rfl⟩
+        obtain ⟨r,rfl,h⟩ := (support _).mp ha
+        exact ⟨r,rfl,h⟩
+      · rintro ⟨r,rfl,h⟩
+        exact ⟨encode r,(support _).mpr ⟨r,rfl,h⟩,rfl⟩
+
+theorem lpNumerical :
+    shows 2 3 3 2 lpFirstP Prod.fst Prod.snd (firstCode (m := 2)) 512 12 12 ∧
+    shows 2 7 7 3 lpFirstP Prod.fst Prod.snd (pairCode (m := 1)) 16384 81 45 ∧
+    shows 3 4 8 2 lpThirdP plain plain (thirdCode (m := 1)) 6561 3 3 ∧
+    shows 2 3 3 2 lpFourthP Prod.fst Prod.snd (pairCode (m := 0)) 4096 16 10 :=
+  by
+    obtain ⟨a,b,c,d⟩ := numerical
+    exact ⟨exportShows a,exportShows b,exportShows c,exportShows d⟩
 
 end
 end DucciClaims

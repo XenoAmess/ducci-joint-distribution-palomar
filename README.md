@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers the exported restricted-coordinate comparisons in Section 9.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/93c8b0961bef7b81c3c96b5506c042d6af50a056)
+This comparison covers the exported lift, trace and direct-count comparisons in Section 9.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/4067dea391daddf53a3a9bc58beb5a626be51518)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

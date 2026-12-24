@@ -1,33 +1,108 @@
 module
-public import ObservationC
+public import ObservationD
 
 @[expose] public section
-open Ducci.ObservedC
+open Ducci.ObservedD
 
 namespace DucciClaims
 
-theorem observed_coordinates0 : count coordinates0 = 51712 ∧ coordinates0.all (coordinates 4194304) = true :=
-  Ducci.ObservedC.certified_coordinates0
+theorem observed_lifts_30 : result lifts_30 8 2048 9216 :=
+  Ducci.ObservedD.certified_lifts_30
 
-theorem observed_coordinates1 : count coordinates1 = 32768 ∧ coordinates1.all (coordinates 4194304) = true :=
-  Ducci.ObservedC.certified_coordinates1
+theorem observed_lift_freq_30 : result lift_freq_30 128 12 12 :=
+  Ducci.ObservedD.certified_lift_freq_30
 
-theorem observed_coordinates2 : count coordinates2 = 56704 ∧ coordinates2.all (coordinates 4194304) = true :=
-  Ducci.ObservedC.certified_coordinates2
+theorem observed_lifts_70 : result lifts_70 8 65536 688128 :=
+  Ducci.ObservedD.certified_lifts_70
 
-theorem observed_coordinates3 : count coordinates3 = 72192 ∧ coordinates3.all (coordinates 4194304) = true :=
-  Ducci.ObservedC.certified_coordinates3
+theorem observed_lift_freq_70 : result lift_freq_70 8192 81 81 :=
+  Ducci.ObservedD.certified_lift_freq_70
 
-theorem observed_coordinates4 : count coordinates4 = 234208 ∧ coordinates4.all (coordinates 4194304) = true :=
-  Ducci.ObservedC.certified_coordinates4
+theorem observed_lifts_40 : result lifts_40 8 26244 209952 :=
+  Ducci.ObservedD.certified_lifts_40
 
-theorem observed_coordinates5 : count coordinates5 = 50144 ∧ coordinates5.all (coordinates 4194304) = true :=
-  Ducci.ObservedC.certified_coordinates5
+theorem observed_lift_freq_40 : result lift_freq_40 8192 3 3 :=
+  Ducci.ObservedD.certified_lift_freq_40
 
-theorem observed_coordinates6 : count coordinates6 = 23144 ∧ coordinates6.all (coordinates 4194304) = true :=
-  Ducci.ObservedC.certified_coordinates6
+theorem observed_matrix_lifts0 : result matrix_lifts0 8 16384 147456 :=
+  Ducci.ObservedD.certified_matrix_lifts0
 
-theorem observed_coordinates7 : count coordinates7 = 10569 ∧ coordinates7.all (coordinates 4194304) = true :=
-  Ducci.ObservedC.certified_coordinates7
+theorem observed_matrix_freq0 : result matrix_freq0 512 16 16 :=
+  Ducci.ObservedD.certified_matrix_freq0
+
+theorem observed_general_cell0 : result general_cell0 65536 15393 15393 :=
+  Ducci.ObservedD.certified_general_cell0
+
+theorem observed_general_cell1 : result general_cell1 65536 122 122 :=
+  Ducci.ObservedD.certified_general_cell1
+
+theorem observed_general_cell2 : result general_cell2 65536 74 74 :=
+  Ducci.ObservedD.certified_general_cell2
+
+theorem observed_general_power0 : result general_power0 256 3038 3038 :=
+  Ducci.ObservedD.certified_general_power0
+
+theorem observed_general_power1 : result general_power1 256 112 112 :=
+  Ducci.ObservedD.certified_general_power1
+
+theorem observed_direct0 : result direct0 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 891 891 :=
+  Ducci.ObservedD.certified_direct0
+
+theorem observed_direct1 : result direct1 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
+  Ducci.ObservedD.certified_direct1
+
+theorem observed_direct2 : result direct2 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
+  Ducci.ObservedD.certified_direct2
+
+theorem observed_direct3 : result direct3 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
+  Ducci.ObservedD.certified_direct3
+
+theorem observed_direct4 : result direct4 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 66 66 :=
+  Ducci.ObservedD.certified_direct4
+
+theorem observed_direct5 : result direct5 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 71 71 :=
+  Ducci.ObservedD.certified_direct5
+
+theorem observed_direct6 : result direct6 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 67 67 :=
+  Ducci.ObservedD.certified_direct6
+
+theorem observed_direct7 : result direct7 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
+  Ducci.ObservedD.certified_direct7
+
+theorem observed_direct8 : result direct8 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
+  Ducci.ObservedD.certified_direct8
+
+theorem observed_direct9 : result direct9 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
+  Ducci.ObservedD.certified_direct9
+
+theorem observed_direct10 : result direct10 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
+  Ducci.ObservedD.certified_direct10
+
+theorem observed_direct11 : result direct11 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 65 65 :=
+  Ducci.ObservedD.certified_direct11
+
+theorem observed_direct12 : result direct12 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 65 65 :=
+  Ducci.ObservedD.certified_direct12
+
+theorem observed_direct13 : result direct13 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
+  Ducci.ObservedD.certified_direct13
+
+theorem observed_direct14 : result direct14 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
+  Ducci.ObservedD.certified_direct14
+
+theorem observed_direct15 : result direct15 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 67 67 :=
+  Ducci.ObservedD.certified_direct15
+
+theorem observed_direct16 : result direct16 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
+  Ducci.ObservedD.certified_direct16
+
+theorem observed_direct17 : result direct17 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 69 69 :=
+  Ducci.ObservedD.certified_direct17
+
+theorem observed_direct18 : result direct18 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 11 11 :=
+  Ducci.ObservedD.certified_direct18
+
+theorem observed_pilot0 : result pilot0 131072 9 384 :=
+  Ducci.ObservedD.certified_pilot0
 
 end DucciClaims

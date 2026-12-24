@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the exported restricted-coordinate comparisons in Section 9.
+    shifts to local symbols. This comparison covers the exported lift, trace and direct-count comparisons in Section 9.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers the exported restricted-coordinate comparisons in Section 9.
+    This comparison covers the exported lift, trace and direct-count comparisons in Section 9.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,35 +50,135 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Section 9, coordinates"
-      lean: DucciClaims.observed_coordinates0
+    - source: "Section 9, lifts_3"
+      lean: DucciClaims.observed_lifts_30
       module: Solution
       status: proved
-    - source: "Section 9, coordinates"
-      lean: DucciClaims.observed_coordinates1
+    - source: "Section 9, lift_freq_3"
+      lean: DucciClaims.observed_lift_freq_30
       module: Solution
       status: proved
-    - source: "Section 9, coordinates"
-      lean: DucciClaims.observed_coordinates2
+    - source: "Section 9, lifts_7"
+      lean: DucciClaims.observed_lifts_70
       module: Solution
       status: proved
-    - source: "Section 9, coordinates"
-      lean: DucciClaims.observed_coordinates3
+    - source: "Section 9, lift_freq_7"
+      lean: DucciClaims.observed_lift_freq_70
       module: Solution
       status: proved
-    - source: "Section 9, coordinates"
-      lean: DucciClaims.observed_coordinates4
+    - source: "Section 9, lifts_4"
+      lean: DucciClaims.observed_lifts_40
       module: Solution
       status: proved
-    - source: "Section 9, coordinates"
-      lean: DucciClaims.observed_coordinates5
+    - source: "Section 9, lift_freq_4"
+      lean: DucciClaims.observed_lift_freq_40
       module: Solution
       status: proved
-    - source: "Section 9, coordinates"
-      lean: DucciClaims.observed_coordinates6
+    - source: "Section 9, matrix_lifts"
+      lean: DucciClaims.observed_matrix_lifts0
       module: Solution
       status: proved
-    - source: "Section 9, coordinates"
-      lean: DucciClaims.observed_coordinates7
+    - source: "Section 9, matrix_freq"
+      lean: DucciClaims.observed_matrix_freq0
+      module: Solution
+      status: proved
+    - source: "Section 9, general_cell"
+      lean: DucciClaims.observed_general_cell0
+      module: Solution
+      status: proved
+    - source: "Section 9, general_cell"
+      lean: DucciClaims.observed_general_cell1
+      module: Solution
+      status: proved
+    - source: "Section 9, general_cell"
+      lean: DucciClaims.observed_general_cell2
+      module: Solution
+      status: proved
+    - source: "Section 9, general_power"
+      lean: DucciClaims.observed_general_power0
+      module: Solution
+      status: proved
+    - source: "Section 9, general_power"
+      lean: DucciClaims.observed_general_power1
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct0
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct1
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct2
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct3
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct4
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct5
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct6
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct7
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct8
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct9
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct10
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct11
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct12
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct13
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct14
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct15
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct16
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct17
+      module: Solution
+      status: proved
+    - source: "Section 9, direct"
+      lean: DucciClaims.observed_direct18
+      module: Solution
+      status: proved
+    - source: "Section 9, pilot"
+      lean: DucciClaims.observed_pilot0
       module: Solution
       status: proved

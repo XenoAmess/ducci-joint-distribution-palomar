@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers the unramified multiplier, periods and regular cycles in Section 8.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/449d82319ea03c8a2f6679546d3e40da867535ce)
+This comparison covers examples over two, three and five and the perturbation at five.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/106ccab7d33f0cb951fa39aefce476e8cbd2749f)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

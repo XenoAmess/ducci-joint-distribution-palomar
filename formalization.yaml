@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the unramified multiplier, periods and regular cycles in Section 8.
+    shifts to local symbols. This comparison covers examples over two, three and five and the perturbation at five.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers the unramified multiplier, periods and regular cycles in Section 8.
+    This comparison covers examples over two, three and five and the perturbation at five.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,99 +50,347 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Existence and uniqueness of the finite valuation"
-      lean: DucciClaims.periodValuation
+    - source: "Rational tangent at three, Residue zeros"
+      lean: DucciClaims.mxRationalPoint
       module: Solution
       status: proved
-    - source: "Digit cancellation"
-      lean: DucciClaims.periodCancel
+    - source: "Rational tangent at three, Logarithmic derivative and failure of independence"
+      lean: DucciClaims.mxRationalSlope
       module: Solution
       status: proved
-    - source: "All returns and the exact multiplier order"
-      lean: DucciClaims.periodMultiplier
+    - source: "Rational tangent at three, Depth one"
+      lean: DucciClaims.mxTernaryDepth
       module: Solution
       status: proved
-    - source: "One-site weighted shift"
-      lean: DucciClaims.periodWeighted
+    - source: "Rational tangent at three, Quadratic contact polynomial"
+      lean: DucciClaims.mxTernaryContact
       module: Solution
       status: proved
-    - source: "Spatial coordinates and the forward shift"
-      lean: DucciClaims.periodTransform
+    - source: "Rational tangent at three, Critical evaluation"
+      lean: DucciClaims.mxTernaryCritical
       module: Solution
       status: proved
-    - source: "Individual periods of all labelled words at tame length"
-      lean: DucciClaims.periodUnramifiedWords
+    - source: "Rational tangent at three, Reduction modulo the cubic relation"
+      lean: DucciClaims.mxCyclicIdentity
       module: Solution
       status: proved
-    - source: "An orbit block as a quotient of the completed ring"
-      lean: DucciClaims.periodQuotient
+    - source: "Rational tangent at three, Six steps on a word"
+      lean: DucciClaims.mxSixSteps
       module: Solution
       status: proved
-    - source: "Valuation in the orbit block and in the splitting ring"
-      lean: DucciClaims.periodValuationDescent
+    - source: "Rational tangent at three, Fixed-point equation"
+      lean: DucciClaims.mxTernaryFixed
       module: Solution
       status: proved
-    - source: "The multiplier is a unit on every retained block"
-      lean: DucciClaims.periodRetainedUnit
+    - source: "Rational tangent at three, Actual return profile"
+      lean: DucciClaims.mxTernaryProfile
       module: Solution
       status: proved
-    - source: "Every valuation occurs as an image of a labelled word"
-      lean: DucciClaims.periodAllValuations
+    - source: "Rational tangent at three, Failure of the predicted profile"
+      lean: DucciClaims.mxTernaryCounterexample
       module: Solution
       status: proved
-    - source: "Exact period at any given valuation"
-      lean: DucciClaims.periodAtValuation
+    - source: "Two by two symbol, Determinant formula"
+      lean: DucciClaims.mxDetSymbol
       module: Solution
       status: proved
-    - source: "The original length and each nonzero point of an orbit block"
-      lean: DucciClaims.periodUnramifiedOrbit
+    - source: "Two by two symbol, Determinant under coefficient maps"
+      lean: DucciClaims.mxMapDet
       module: Solution
       status: proved
-    - source: "A proper divisor lies below a prime quotient"
-      lean: DucciClaims.periodProperDivisor
+    - source: "Two by two symbol, Determinant at each precision"
+      lean: DucciClaims.mxTowerDet
       module: Solution
       status: proved
-    - source: "The automorphism of a fixed subgroup for any additive endomorphism"
-      lean: DucciClaims.periodFixedAutomorphism
+    - source: "Two by two symbol, Reduction modulo two"
+      lean: DucciClaims.mxReduction
       module: Solution
       status: proved
-    - source: "The fixed subgroup contains exactly the returning labelled words"
-      lean: DucciClaims.periodFixedCard
+    - source: "Two by two symbol, Independence of the reduced symbol from h"
+      lean: DucciClaims.mxFixedReduction
       module: Solution
       status: proved
-    - source: "The induced automorphism exists uniquely"
-      lean: DucciClaims.periodAutomorphism
+    - source: "Two by two symbol, Evaluation formula"
+      lean: DucciClaims.mxEvalDet
       module: Solution
       status: proved
-    - source: "Restriction preserves every individual period"
-      lean: DucciClaims.periodRestriction
+    - source: "Two by two symbol, Values on the cube roots"
+      lean: DucciClaims.mxAtCube
       module: Solution
       status: proved
-    - source: "Powers acting trivially on the fixed subgroup"
-      lean: DucciClaims.periodOrderDivides
+    - source: "Two by two symbol, Cyclotomic relation"
+      lean: DucciClaims.mxCubeEq
       module: Solution
       status: proved
-    - source: "All prime tests are necessary and sufficient"
-      lean: DucciClaims.periodOrderPrime
+    - source: "Two by two symbol, Nonzero cube roots"
+      lean: DucciClaims.mxCubeNe
       module: Solution
       status: proved
-    - source: "A regular cycle on the fixed subgroup"
-      lean: DucciClaims.periodRegularCycle
+    - source: "Two by two symbol, Cyclotomic relation over fields"
+      lean: DucciClaims.mxCubeEqField
       module: Solution
       status: proved
-    - source: "Order equal to d and a labelled point of exact period d"
-      lean: DucciClaims.periodExactOrder
+    - source: "Two by two symbol, Zero grid"
+      lean: DucciClaims.mxResidueZeros
       module: Solution
       status: proved
-    - source: "Independent local choices over the Frobenius orbits"
-      lean: DucciClaims.periodOrbitOrder
+    - source: "Two by two symbol, Logarithmic partial derivatives"
+      lean: DucciClaims.mxPartials
       module: Solution
       status: proved
-    - source: "Height range for the joint support"
-      lean: DucciClaims.periodJointOrder
+    - source: "Two by two symbol, Independence of the two derivatives"
+      lean: DucciClaims.mxRegular
       module: Solution
       status: proved
-    - source: "Joint criterion without a supplied automorphism or tower"
-      lean: DucciClaims.periodFullCriterion
+    - source: "Two by two symbol, Three signed values"
+      lean: DucciClaims.mxSignedFactors
+      module: Solution
+      status: proved
+    - source: "Two by two symbol, Three changes of sign"
+      lean: DucciClaims.mxSignedChanges
+      module: Solution
+      status: proved
+    - source: "Two by two symbol, Exact depth of a power of two"
+      lean: DucciClaims.mxExactPower
+      module: Solution
+      status: proved
+    - source: "Two by two symbol, Depth for each pair of lifts"
+      lean: DucciClaims.mxResolvedDepth
+      module: Solution
+      status: proved
+    - source: "Two by two symbol, Distinct roots"
+      lean: DucciClaims.mxInjectiveRoots
+      module: Solution
+      status: proved
+    - source: "Two by two symbol, Membership in the nontrivial root set"
+      lean: DucciClaims.mxMemNontrivialRoots
+      module: Solution
+      status: proved
+    - source: "Two by two symbol, Number of nontrivial roots"
+      lean: DucciClaims.mxNontrivialCard
+      module: Solution
+      status: proved
+    - source: "Two by two symbol, Product grid"
+      lean: DucciClaims.mxGridDescription
+      module: Solution
+      status: proved
+    - source: "Two by two symbol, Four residue zeros"
+      lean: DucciClaims.mxGridCard
+      module: Solution
+      status: proved
+    - source: "Two by two symbol, Two diagonal pairs"
+      lean: DucciClaims.mxDiagonalCard
+      module: Solution
+      status: proved
+    - source: "Two by two symbol, Truncated sums"
+      lean: DucciClaims.mxTableMass
+      module: Solution
+      status: proved
+    - source: "Two by two symbol, List length"
+      lean: DucciClaims.mxTableLength
+      module: Solution
+      status: proved
+    - source: "Two by two symbol, Profile for arbitrary valuations of the orders"
+      lean: DucciClaims.mxBinaryProfile
+      module: Solution
+      status: proved
+    - source: "Two by two symbol, Integral Smith bases"
+      lean: DucciClaims.mxBinarySmith
+      module: Solution
+      status: proved
+    - source: "Two by two symbol, Order 72"
+      lean: DucciClaims.mxOrder72
+      module: Solution
+      status: proved
+    - source: "Two by two symbol, Unbounded finite exponents"
+      lean: DucciClaims.mxUnbounded
+      module: Solution
+      status: proved
+    - source: "Rational tangent at three, Erroneous application of the ordinary rule"
+      lean: DucciClaims.mxTernaryPrediction
+      module: Solution
+      status: proved
+    - source: "Rational tangent at three, Order 18 profile"
+      lean: DucciClaims.mxTernaryGrid
+      module: Solution
+      status: proved
+    - source: "Rational tangent at three, Return operator of order three"
+      lean: DucciClaims.mxTernaryReturn
+      module: Solution
+      status: proved
+    - source: "Rational tangent at three, Compatible Smith bases for the return at every precision"
+      lean: DucciClaims.mxTernarySmith
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, The trivial cube root gives no point"
+      lean: DucciClaims.fvExcludesOne
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Order six at primitive cube roots"
+      lean: DucciClaims.fvSixthOrder
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Coordinates at a zero"
+      lean: DucciClaims.fvGoodPoint
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Two points"
+      lean: DucciClaims.fvPointCount
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Independence at every zero"
+      lean: DucciClaims.fvRegularAt
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, One Frobenius orbit"
+      lean: DucciClaims.fvOneOrbit
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Determinant at arbitrary precision"
+      lean: DucciClaims.fvProjectedDet
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Reduced determinant"
+      lean: DucciClaims.fvResidueDet
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Logarithmic test"
+      lean: DucciClaims.fvRegular
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Exact equality of the lifted roots"
+      lean: DucciClaims.fvLiftedPair
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Lifted evaluation and residual divisibility"
+      lean: DucciClaims.fvLiftedTest
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Shape of the list"
+      lean: DucciClaims.fvTableEq
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, A common depth for all shift orders"
+      lean: DucciClaims.fvGridData
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Width of the return list"
+      lean: DucciClaims.fvTableWidth
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Return profile after deleting units"
+      lean: DucciClaims.fvReturnOfGrid
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Integral Smith bases for the grid"
+      lean: DucciClaims.fvGridSmith
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Constant perturbation"
+      lean: DucciClaims.fvLiteralRule
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Infinite depth"
+      lean: DucciClaims.fvDepthZero
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Prescribed finite depth"
+      lean: DucciClaims.fvDepthFinite
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Profiles at every pair of shift orders"
+      lean: DucciClaims.fvBothOrders
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Fixed points"
+      lean: DucciClaims.fvFiveFixed
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Integral Smith bases for the Ducci return"
+      lean: DucciClaims.fvIntegralDucci
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Orders 450 and 15"
+      lean: DucciClaims.fvOrder450
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Orders 450 and 15 with finite depth"
+      lean: DucciClaims.fvFiniteOrder450
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Reduction of the scalar action"
+      lean: DucciClaims.fvReduction
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Scalar return kernel size"
+      lean: DucciClaims.fvScalarCount
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Integral Smith bases from any scalar return profile"
+      lean: DucciClaims.fvIntegralOfProfile
+      module: Solution
+      status: proved
+    - source: "Orders 450 and 15 at five, Integral Smith bases for the perturbed return"
+      lean: DucciClaims.fvIntegralPerturbed
+      module: Solution
+      status: proved
+    - source: "Coefficient experiment at five, Three-digit representatives"
+      lean: DucciClaims.fvSampleSpec
+      module: Solution
+      status: proved
+    - source: "Coefficient experiment at five, Evaluation modulo five"
+      lean: DucciClaims.fvResidueEvaluation
+      module: Solution
+      status: proved
+    - source: "Coefficient experiment at five, Capped depth criterion"
+      lean: DucciClaims.fvDepthTwo
+      module: Solution
+      status: proved
+    - source: "Coefficient experiment at five, Upper bound on the middle rows"
+      lean: DucciClaims.fvMiddleCapped
+      module: Solution
+      status: proved
+    - source: "Coefficient experiment at five, Number of entries above the cutoff"
+      lean: DucciClaims.fvTableCapped
+      module: Solution
+      status: proved
+    - source: "Coefficient experiment at five, Differencing kernel lengths"
+      lean: DucciClaims.fvHEq
+      module: Solution
+      status: proved
+    - source: "Coefficient experiment at five, Observation from the three digits"
+      lean: DucciClaims.fvHDigits
+      module: Solution
+      status: proved
+    - source: "Coefficient experiment at five, Observation for each sign policy"
+      lean: DucciClaims.fvSampleObservation
+      module: Solution
+      status: proved
+    - source: "Coefficient experiment at five, Joint counts and marginal probability"
+      lean: DucciClaims.fvHistogram
+      module: Solution
+      status: proved
+    - source: "Six by six grid, Two binary residue zeros"
+      lean: DucciClaims.sxCubeSites
+      module: Solution
+      status: proved
+    - source: "Six by six grid, Order 36 profile"
+      lean: DucciClaims.sxSixProfile
+      module: Solution
+      status: proved
+    - source: "Six by six grid, Integral Smith bases at two"
+      lean: DucciClaims.sxSixSmith
+      module: Solution
+      status: proved
+    - source: "Six by six grid, Tame transform and the shift"
+      lean: DucciClaims.sxTransformShift
+      module: Solution
+      status: proved
+    - source: "Six by six grid, Spatial operator"
+      lean: DucciClaims.sxSpatial
+      module: Solution
+      status: proved
+    - source: "Six by six grid, Eigenvalues on the Fourier basis"
+      lean: DucciClaims.sxEigenvalues
       module: Solution
       status: proved

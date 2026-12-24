@@ -18,6 +18,13 @@ the challenge. The proofs allow only propext, Classical.choice and Quot.sound.
 The workflow runs the official full Palomar mechanical preflight. A workflow
 run is separate from permanent registration.
 
+## Proof index
+
+The [index for version 1](MAP-v1.md) lists the fixed source and
+mechanical run for each batch. For the last verified comparison, see
+[the frozen source](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/9a7894228775b4c207cb8ac63d26eedce4937768).
+The index and this note were added after those runs.
+
 ## Scope
 
 This comparison covers the full truncated Smith lists of the four sampling families in Section 9.

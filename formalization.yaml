@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the exported lift, trace and direct-count comparisons in Section 9.
+    shifts to local symbols. This comparison covers the residue field degree criterion and the construction in Section 2.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers the exported lift, trace and direct-count comparisons in Section 9.
+    This comparison covers the residue field degree criterion and the construction in Section 2.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,135 +50,71 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Section 9, lifts_3"
-      lean: DucciClaims.observed_lifts_30
+    - source: "Every positive common multiple, and only these"
+      lean: DucciClaims.degreeSplitting
       module: Solution
       status: proved
-    - source: "Section 9, lift_freq_3"
-      lean: DucciClaims.observed_lift_freq_30
+    - source: "Realization of any prescribed positive degree"
+      lean: DucciClaims.degreePrescribed
       module: Solution
       status: proved
-    - source: "Section 9, lifts_7"
-      lean: DucciClaims.observed_lifts_70
+    - source: "Cardinality of the residue field"
+      lean: DucciClaims.degreeResidueSize
       module: Solution
       status: proved
-    - source: "Section 9, lift_freq_7"
-      lean: DucciClaims.observed_lift_freq_70
+    - source: "One order and the divisibility test"
+      lean: DucciClaims.degreeRootsIff
       module: Solution
       status: proved
-    - source: "Section 9, lifts_4"
-      lean: DucciClaims.observed_lifts_40
+    - source: "Both orders and the divisibility test"
+      lean: DucciClaims.degreeTwoOrders
       module: Solution
       status: proved
-    - source: "Section 9, lift_freq_4"
-      lean: DucciClaims.observed_lift_freq_40
+    - source: "Order modulo each index"
+      lean: DucciClaims.degreeOrderCondition
       module: Solution
       status: proved
-    - source: "Section 9, matrix_lifts"
-      lean: DucciClaims.observed_matrix_lifts0
+    - source: "Both orders and the common multiple criterion"
+      lean: DucciClaims.degreeCriterion
       module: Solution
       status: proved
-    - source: "Section 9, matrix_freq"
-      lean: DucciClaims.observed_matrix_freq0
+    - source: "No restriction at modulus one"
+      lean: DucciClaims.degreeOne
       module: Solution
       status: proved
-    - source: "Section 9, general_cell"
-      lean: DucciClaims.observed_general_cell0
+    - source: "Simultaneous realization of tame orders"
+      lean: DucciClaims.degreeCommon
       module: Solution
       status: proved
-    - source: "Section 9, general_cell"
-      lean: DucciClaims.observed_general_cell1
+    - source: "Counting distinct roots"
+      lean: DucciClaims.degreeRootBound
       module: Solution
       status: proved
-    - source: "Section 9, general_cell"
-      lean: DucciClaims.observed_general_cell2
+    - source: "Divisors inherit a full set of distinct roots"
+      lean: DucciClaims.degreeDivisorRoots
       module: Solution
       status: proved
-    - source: "Section 9, general_power"
-      lean: DucciClaims.observed_general_power0
+    - source: "Splitting test for arbitrary finite fields"
+      lean: DucciClaims.degreeRootsInField
       module: Solution
       status: proved
-    - source: "Section 9, general_power"
-      lean: DucciClaims.observed_general_power1
+    - source: "Excluding all shorter periods at once"
+      lean: DucciClaims.degreeAvoidingPolynomial
       module: Solution
       status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct0
+    - source: "A full Frobenius orbit"
+      lean: DucciClaims.degreeFullOrbit
       module: Solution
       status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct1
+    - source: "Frobenius invariant coefficients"
+      lean: DucciClaims.degreeOrbitPolynomial
       module: Solution
       status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct2
+    - source: "Irreducibility by the orbit length"
+      lean: DucciClaims.degreeOrbitIrreducible
       module: Solution
       status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct3
-      module: Solution
-      status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct4
-      module: Solution
-      status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct5
-      module: Solution
-      status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct6
-      module: Solution
-      status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct7
-      module: Solution
-      status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct8
-      module: Solution
-      status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct9
-      module: Solution
-      status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct10
-      module: Solution
-      status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct11
-      module: Solution
-      status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct12
-      module: Solution
-      status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct13
-      module: Solution
-      status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct14
-      module: Solution
-      status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct15
-      module: Solution
-      status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct16
-      module: Solution
-      status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct17
-      module: Solution
-      status: proved
-    - source: "Section 9, direct"
-      lean: DucciClaims.observed_direct18
-      module: Solution
-      status: proved
-    - source: "Section 9, pilot"
-      lean: DucciClaims.observed_pilot0
+    - source: "Descending the orbit polynomial to the prime field"
+      lean: DucciClaims.degreeIrreducible
       module: Solution
       status: proved

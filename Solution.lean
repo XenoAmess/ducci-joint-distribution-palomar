@@ -1,108 +1,96 @@
 module
-public import ObservationD
-
+public import SplitDegree
 @[expose] public section
-open Ducci.ObservedD
 
 namespace DucciClaims
+open Ducci Ducci.Grid Ducci.Grid.MonicExtension Polynomial Function
+variable {p b t d : ℕ} (T : Tower p)
 
-theorem observed_lifts_30 : result lifts_30 8 2048 9216 :=
-  Ducci.ObservedD.certified_lifts_30
+theorem degreeSplitting (hp : p.Prime) (hd : 0 < d) [NeZero b] [NeZero t] :
+    (∃ S : Tower p, S.f = d ∧
+      Nonempty (Roots (S.R 1) b) ∧ Nonempty (Roots (S.R 1) t)) ↔
+      orderOf (p : ZMod b) ∣ d ∧ orderOf (p : ZMod t) ∣ d := by
+  exact Ducci.Grid.Tower.splitting_degree hp hd
 
-theorem observed_lift_freq_30 : result lift_freq_30 128 12 12 :=
-  Ducci.ObservedD.certified_lift_freq_30
+theorem degreePrescribed (hp : p.Prime) (hd : 0 < d) :
+    ∃ S : Tower p, S.f = d := by
+  exact Ducci.Grid.Tower.prescribed_degree hp hd
 
-theorem observed_lifts_70 : result lifts_70 8 65536 688128 :=
-  Ducci.ObservedD.certified_lifts_70
+theorem degreeResidueSize (hp : p.Prime) : Nat.card (T.R 1) = p^T.f := by
+  exact Ducci.Grid.Tower.residue_size T hp
 
-theorem observed_lift_freq_70 : result lift_freq_70 8192 81 81 :=
-  Ducci.ObservedD.certified_lift_freq_70
+theorem degreeRootsIff (hp : p.Prime) [NeZero b] :
+    Nonempty (Roots (T.R 1) b) ↔ b ∣ p^T.f - 1 := by
+  exact Ducci.Grid.Tower.roots_iff_degree T hp
 
-theorem observed_lifts_40 : result lifts_40 8 26244 209952 :=
-  Ducci.ObservedD.certified_lifts_40
+theorem degreeTwoOrders (hp : p.Prime) [NeZero b] [NeZero t] :
+    (Nonempty (Roots (T.R 1) b) ∧ Nonempty (Roots (T.R 1) t)) ↔
+      b ∣ p^T.f - 1 ∧ t ∣ p^T.f - 1 := by
+  exact Ducci.Grid.Tower.two_orders T hp
 
-theorem observed_lift_freq_40 : result lift_freq_40 8192 3 3 :=
-  Ducci.ObservedD.certified_lift_freq_40
+theorem degreeOrderCondition (hp : p.Prime) (d b : ℕ) :
+    b ∣ p^d - 1 ↔ orderOf (p : ZMod b) ∣ d := by
+  exact Ducci.Grid.Tower.order_condition hp d b
 
-theorem observed_matrix_lifts0 : result matrix_lifts0 8 16384 147456 :=
-  Ducci.ObservedD.certified_matrix_lifts0
+theorem degreeCriterion (hp : p.Prime) [NeZero b] [NeZero t] :
+    (Nonempty (Roots (T.R 1) b) ∧ Nonempty (Roots (T.R 1) t)) ↔
+      orderOf (p : ZMod b) ∣ T.f ∧ orderOf (p : ZMod t) ∣ T.f := by
+  exact Ducci.Grid.Tower.degree_criterion T hp
 
-theorem observed_matrix_freq0 : result matrix_freq0 512 16 16 :=
-  Ducci.ObservedD.certified_matrix_freq0
+theorem degreeOne (hp : p.Prime) :
+    Nonempty (Roots (T.R 1) 1) ∧ orderOf (p : ZMod 1) = 1 := by
+  exact Ducci.Grid.Tower.degree_one T hp
 
-theorem observed_general_cell0 : result general_cell0 65536 15393 15393 :=
-  Ducci.ObservedD.certified_general_cell0
+theorem degreeCommon (hp : p.Prime) [NeZero b] [NeZero t]
+    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p) :
+    ∃ S : Tower p, orderOf (p : ZMod b) ∣ S.f ∧ orderOf (p : ZMod t) ∣ S.f ∧
+      Nonempty (Roots (S.R 1) b) ∧ Nonempty (Roots (S.R 1) t) := by
+  exact Ducci.Grid.Tower.common_degree hp hb ht
 
-theorem observed_general_cell1 : result general_cell1 65536 122 122 :=
-  Ducci.ObservedD.certified_general_cell1
+section
+variable {K : Type} [Field K]
 
-theorem observed_general_cell2 : result general_cell2 65536 74 74 :=
-  Ducci.ObservedD.certified_general_cell2
+theorem degreeRootBound {P : K[X]} (nz : P ≠ 0) (v : Fin b → K)
+    (inj : Injective v) (roots : ∀ i, P.eval (v i) = 0) : b ≤ P.natDegree := by
+  exact Ducci.Grid.Tower.root_bound nz v inj roots
 
-theorem observed_general_power0 : result general_power0 256 3038 3038 :=
-  Ducci.ObservedD.certified_general_power0
+theorem degreeDivisorRoots (F P : K[X]) (nz : F ≠ 0) (dvd : P ∣ F)
+    (v : Fin F.natDegree → K) (inj : Injective v) (roots : ∀ i, F.eval (v i) = 0) :
+    ∃ z : Fin P.natDegree → K, Injective z ∧ ∀ i, P.eval (z i) = 0 := by
+  exact Ducci.Grid.Tower.divisor_roots F P nz dvd v inj roots
 
-theorem observed_general_power1 : result general_power1 256 112 112 :=
-  Ducci.ObservedD.certified_general_power1
+theorem degreeRootsInField [Finite K] [NeZero b] :
+    Nonempty (Roots K b) ↔ b ∣ Nat.card K - 1 := by
+  exact Ducci.Grid.Tower.roots_in_field (K := K)
 
-theorem observed_direct0 : result direct0 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 891 891 :=
-  Ducci.ObservedD.certified_direct0
+theorem degreeAvoidingPolynomial (hp : p.Prime) (n : ℕ) :
+    ∃ P : K[X], P ≠ 0 ∧ P.natDegree < p^(n+1)-1 ∧
+      ∀ i : ℕ, 0 < i → i ≤ n → ∀ x : K, x^(p^i-1) = 1 → P.eval x = 0 := by
+  exact Ducci.Grid.Tower.avoiding_polynomial (K := K) hp n
 
-theorem observed_direct1 : result direct1 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
-  Ducci.ObservedD.certified_direct1
+theorem degreeFullOrbit (hp : p.Prime) (hz : (p:K) = 0) (hd : 0 < d)
+    (z : Roots K (p^d-1)) :
+    ∃ x : K, x^(p^d) = x ∧ Injective (fun i : Fin d => x^(p^i.val)) := by
+  exact Ducci.Grid.Tower.full_orbit hp hz hd z
 
-theorem observed_direct2 : result direct2 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
-  Ducci.ObservedD.certified_direct2
+theorem degreeOrbitPolynomial (hp : p.Prime) (hz : (p:K) = 0) (hd : 0 < d)
+    (x : K) (close : x^(p^d) = x) :
+    ∃ P : K[X], P.Monic ∧ P.natDegree = d ∧ P.IsRoot x ∧
+      ∀ j, P.coeff j = P.coeff j ^ p := by
+  exact Ducci.Grid.Tower.orbit_polynomial hp hz hd x close
 
-theorem observed_direct3 : result direct3 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
-  Ducci.ObservedD.certified_direct3
+variable {F : Type} [Field F]
 
-theorem observed_direct4 : result direct4 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 66 66 :=
-  Ducci.ObservedD.certified_direct4
+theorem degreeOrbitIrreducible (hp : p.Prime) (hz : (p:K) = 0)
+    (φ : F →+* K) (fixed : ∀ c, φ c = (φ c)^p)
+    (hd : 0 < d) (x : K) (inj : Injective (fun i : Fin d => x^(p^i.val)))
+    (P : F[X]) (deg : P.natDegree = d) (root : (P.map φ).IsRoot x) : Irreducible P := by
+  exact Ducci.Grid.Tower.orbit_irreducible hp hz φ fixed hd x inj P deg root
 
-theorem observed_direct5 : result direct5 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 71 71 :=
-  Ducci.ObservedD.certified_direct5
+end
 
-theorem observed_direct6 : result direct6 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 67 67 :=
-  Ducci.ObservedD.certified_direct6
-
-theorem observed_direct7 : result direct7 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
-  Ducci.ObservedD.certified_direct7
-
-theorem observed_direct8 : result direct8 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
-  Ducci.ObservedD.certified_direct8
-
-theorem observed_direct9 : result direct9 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
-  Ducci.ObservedD.certified_direct9
-
-theorem observed_direct10 : result direct10 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
-  Ducci.ObservedD.certified_direct10
-
-theorem observed_direct11 : result direct11 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 65 65 :=
-  Ducci.ObservedD.certified_direct11
-
-theorem observed_direct12 : result direct12 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 65 65 :=
-  Ducci.ObservedD.certified_direct12
-
-theorem observed_direct13 : result direct13 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
-  Ducci.ObservedD.certified_direct13
-
-theorem observed_direct14 : result direct14 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
-  Ducci.ObservedD.certified_direct14
-
-theorem observed_direct15 : result direct15 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 67 67 :=
-  Ducci.ObservedD.certified_direct15
-
-theorem observed_direct16 : result direct16 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 64 64 :=
-  Ducci.ObservedD.certified_direct16
-
-theorem observed_direct17 : result direct17 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 69 69 :=
-  Ducci.ObservedD.certified_direct17
-
-theorem observed_direct18 : result direct18 9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696 11 11 :=
-  Ducci.ObservedD.certified_direct18
-
-theorem observed_pilot0 : result pilot0 131072 9 384 :=
-  Ducci.ObservedD.certified_pilot0
+theorem degreeIrreducible (hp : p.Prime) (hd : 0 < d) :
+    ∃ c : Fin d → ZMod (p^1), Irreducible (relation c) := by
+  exact Ducci.Grid.Tower.irreducible_degree hp hd
 
 end DucciClaims

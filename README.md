@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers the exported lift, trace and direct-count comparisons in Section 9.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/4067dea391daddf53a3a9bc58beb5a626be51518)
+This comparison covers the residue field degree criterion and the construction in Section 2.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/187255487fdabae74f7e844e9ecf35de686881ff)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

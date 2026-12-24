@@ -1,39 +1,57 @@
-# Theorem 3.2 on critical depth and the two examples
+# Comparison scope
 
-| Scope | Comparator target | Main proof dependencies |
+| Paper | Comparator target | Main proof dependencies |
 | --- | --- | --- |
-| Existence and uniqueness for all divisibility tests | DucciClaims.depthUnique | Ducci.CyclotomicDepth.valuation_test |
-| A characteristic zero domain with a primitive root | DucciClaims.depthCyclotomic | Ducci.CyclotomicDepth.domain, Ducci.CyclotomicDepth.char_zero, Ducci.CyclotomicDepth.root_primitive |
-| Power basis and p-adic completeness | DucciClaims.depthBasis | Ducci.CyclotomicDepth.power_basis, Ducci.CyclotomicDepth.complete_digits |
-| Primitive evaluation by partial sums | DucciClaims.depthPrimitiveEvaluation | Ducci.CyclotomicDepth.primitive_evaluation |
-| Independence of the chosen primitive root | DucciClaims.depthPrimitiveOrder | Ducci.CyclotomicDepth.primitive_order |
-| Every maximizing twist in the normalized matrix theorem | DucciClaims.depthTangentMatrix | Ducci.CyclotomicDepth.tangent_matrix |
-| Balanced critical list and the strict inequality case | DucciClaims.depthCriticalProfile | Ducci.CyclotomicDepth.critical_profile |
-| All finite boundary depths and infinity | DucciClaims.depthBoundaryExample | Ducci.CyclotomicDepth.boundary_example |
-| The order-seven contact at three | DucciClaims.depthTernaryExample | Ducci.CyclotomicDepth.ternary_example |
-| Comparison with the ordinary recurrence | DucciClaims.depthTernaryOrdinary | Ducci.CyclotomicDepth.ternary_ordinary |
-| Polynomial symbols for the boundary family | DucciClaims.depthBoundarySymbol | Ducci.CyclotomicDepth.boundary_symbol |
-| Polynomial symbol for the ternary example | DucciClaims.depthTernarySymbol | Ducci.CyclotomicDepth.ternary_symbol |
-| Normalization of the scalar return | DucciClaims.depthSymbolRoot | Ducci.CyclotomicDepth.symbol_root |
-| Normalization and infinite order | DucciClaims.depthNormalization | Ducci.CyclotomicDepth.valuation_parameter, Ducci.CyclotomicDepth.valuation_prime, Ducci.CyclotomicDepth.valuation_infinite |
-| Product and sum rules | DucciClaims.depthArithmetic | Ducci.CyclotomicDepth.valuation_mul, Ducci.CyclotomicDepth.valuation_add |
-| Finite tests for the critical order | DucciClaims.depthFiniteTests | Ducci.CyclotomicDepth.depth_iff, Ducci.CyclotomicDepth.valuation_iff |
-| Balanced exponents for a cyclotomic quotient | DucciClaims.depthBalanced | Ducci.CyclotomicDepth.balanced_from_evaluation |
-| Twists at congruent indices | DucciClaims.depthTwistChoice | Ducci.CyclotomicDepth.twist_value, Ducci.CyclotomicDepth.twist_choice |
-| Ordinary order at the origin | DucciClaims.depthOriginTest | Ducci.CyclotomicDepth.origin_test, Ducci.CyclotomicDepth.origin_one |
-| Boundary profiles at every admissible order | DucciClaims.depthBoundaryProfile | depthBoundaryExample, depthCriticalProfile |
-| Failure of the ordinary prediction at precision four | DucciClaims.depthTernaryDiscrepancy | depthTernaryExample, depthTernaryOrdinary |
+| Theorem 5.3, Prime-power annihilation in each tower ring | DucciClaims.urScalarNil | Ducci.DigitCoordinates.drop |
+| Theorem 5.3, The prime vanishes in the residue field | DucciClaims.urResidueZero | Ducci.Grid.Tower.residue_p_zero |
+| Theorem 5.3, Kernel of reduction | DucciClaims.urKernel | Ducci.Grid.Tower.red_kernel |
+| Theorem 5.3, Separation of the inverse limit | DucciClaims.urSeparated | Ducci.Grid.Tower.separated |
+| Theorem 5.3, Cardinality of the residue field | DucciClaims.urResidueSize | Ducci.UniformReturn.cardResidue |
+| Theorem 5.3, Characteristic zero of the integral limit | DucciClaims.urLimitChar | Ducci.UniformReturn.limit_char |
+| Theorem 5.3, Lifting roots of order prime to p | DucciClaims.urRootLift | Ducci.UniformReturn.root_lift |
+| Theorem 5.3, Preservation of the zero residue under the shift | DucciClaims.urNextDigit | Ducci.UniformReturn.next_digit |
+| Theorem 5.3, One further divisibility test | DucciClaims.urStepTest | Ducci.UniformReturn.step_test |
+| Theorem 5.3, Agreement of every divisibility test across towers | DucciClaims.urCompare | Ducci.UniformReturn.compare |
+| Theorem 5.3, Approximation by a subring surjective modulo p | DucciClaims.urApproximate | Ducci.UniformReturn.approximate |
+| Theorem 5.3, Extension to compatible inverse limits | DucciClaims.urExtendMap | Ducci.UniformReturn.extend_map |
+| Theorem 5.3, The residue multiplicative order is positive and prime to p | DucciClaims.urOrder | Ducci.UniformReturn.order_data |
+| Theorem 5.3, Existence of a Teichmüller section | DucciClaims.urSection | Ducci.UniformReturn.section_exists |
+| Theorem 5.3, Uniqueness of torsion lifts | DucciClaims.urUnique | Ducci.UniformReturn.SectionLift.unique |
+| Theorem 5.3, Compatibility of the section with p-th powers | DucciClaims.urPower | Ducci.UniformReturn.SectionLift.power |
+| Theorem 5.3, A homomorphism is determined by the section | DucciClaims.urDetermine | Ducci.UniformReturn.SectionLift.determine |
+| Theorem 5.3, Lifting any residue embedding | DucciClaims.urMap | Ducci.UniformReturn.SectionLift.map |
+| Theorem 5.3, Frobenius automorphism on the tower limit | DucciClaims.urFrobenius | Ducci.UniformReturn.SectionLift.frobenius |
+| Theorem 5.3, Frobenius-compatible extension between towers | DucciClaims.urExtension | Ducci.UniformReturn.SectionLift.extension |
+| Theorem 5.3, A tower splitting the correction polynomial | DucciClaims.urSplit | Ducci.UniformReturn.split_E |
+| Theorem 5.3, Upper bound on the two middle rows | DucciClaims.urRowBound | Ducci.UniformReturn.row_small |
+| Theorem 5.3, Only finite base entries can reach the threshold | DucciClaims.urFiniteEntries | Ducci.UniformReturn.finite_entries |
+| Theorem 5.3, Reduction of a Teichmüller root at each precision | DucciClaims.urProject | Ducci.UniformReturn.project_val |
+| Theorem 5.3, Contact depth agrees with divisibility of the lifted difference | DucciClaims.urDelta | Ducci.UniformReturn.depth_delta |
+| Theorem 5.3, Large finite depth as membership in the level set | DucciClaims.urDepthLevel | Ducci.UniformReturn.depth_level |
+| Theorem 5.3, Large entries equal the number of qualifying grid points | DucciClaims.urGridHits | Ducci.UniformReturn.grid_hits |
+| Theorem 5.3, Counting from an arbitrary valid kernel profile | DucciClaims.urProfileCount | Ducci.UniformReturn.profile_count |
+| Theorem 5.3, An actual Smith form for every positive length and time | DucciClaims.urTable | Ducci.UniformReturn.table_spec |
+| Theorem 5.3, Independence of the large finite count from the chosen list | DucciClaims.urChoice | Ducci.UniformReturn.U_spec |
+| Theorem 5.3, Reflection of coefficient divisibility | DucciClaims.urReflect | Ducci.UniformReturn.reflect_coefficients |
+| Theorem 5.3, Compatibility of scalar maps and reduction | DucciClaims.urReduction | Ducci.UniformReturn.residue_comp |
+| Theorem 5.3, Integral numerator and the next polynomial for every monic lift | DucciClaims.urNextIntegral | Ducci.UniformReturn.next_integral |
+| Theorem 5.3, Existence of a monic lift of the same degree | DucciClaims.urMonicInput | Ducci.UniformReturn.monic_input |
+| Theorem 5.3, Actual return table, recurrence, extrema and least coordinate periods | DucciClaims.urUniformReturn | Ducci.UniformReturn.uniform_return |
 
-## Scope
+## Scope and hypotheses
 
-The coefficient ring is the inverse limit of a tower of finite free extensions with a field as residue ring. The cyclotomic ring is the quotient by the explicit shifted geometric sum. Its distinguished parameter is the class of X, so 1+X has exact order p^(s+1). The target `depthUnique` proves the existence and uniqueness of the order satisfying all divisibility tests. The targets `depthNormalization` and `depthArithmetic` identify the orders of X, p, products and zero, and give the lower bound for sums. The target `depthFiniteTests` identifies this order with the finite unit-times-power tests.
+The paper is *Local Smith forms for two cyclic shifts and modular Ducci systems*.
+The main target DucciClaims.urUniformReturn applies at every prime p at least five.
+It constructs one splitting tower, one torsion section and one polynomial sequence
+before quantifying over the positive word lengths and return times.
 
-The target `depthPrimitiveEvaluation` constructs a series value by partial-sum congruences for every coefficient homomorphism into a domain containing a primitive root. The target `depthPrimitiveOrder` adds separation by powers of the root minus one and recovers all divisibility tests for any such value.
+- The chosen integral diagonal is for the d-th return minus the identity on words indexed by ZMod n. Its length and all prime-power kernel counts come with the diagonal. The statistic counts entries at least v_p(nd)+j for j at least two and excludes infinite entries. DucciClaims.urChoice permits any equivalent kernel profile.
+- The polynomial at level two comes from the roots of the correction polynomial after removing zero, minus one and the two primitive cube roots of unity. Its degree is p minus five minus the number of admissible prime-field roots. The sequence consists of monic squarefree polynomials from level two on. Each divides its predecessor and the sequence eventually reaches one.
+- DucciClaims.urNextIntegral proves divisibility of the remainder coefficients by the required power of p and the common-divisor characterization of the next polynomial over the prime field. It allows every monic lift of a nonconstant input, including the degree-preserving lifts supplied by DucciClaims.urMonicInput.
+- For every level j at least two the joint gcd degree equals the finite Smith count. Simultaneous maxima, all maximizing length and time pairs, and the two least coordinate periods are expressed using orders on the level sets.
 
-The input of `depthTangentMatrix` is a normalized matrix over the inverse limit. The hypotheses concern its reduced determinant, including the simple time derivative and rational tangent. The implicit branch is produced first. For each positive spatial exponent, the output describes all maximizing twists, their common seed lists, and the kernel profile for every temporal exponent at least as large. The target `depthCriticalProfile` starts from an individual maximizing twist when the order at the origin is one. It gives the balanced critical list and the forced depth above the boundary. The order in both targets is calculated by the same characteristic-zero divisibility tests.
+The wrapper definitions use the original word operator, scalar maps, unramified structure, Smith table, counting statistic and recurrence. Aliases.lean checks ten equalities with the original definitions by reflexivity. The two input files are independent. Challenge imports only Mathlib modules. Solution imports UniformReturn and never imports Challenge.
 
-The boundary family realizes every allowed finite depth, including the endpoint, as well as infinity. The target `depthBoundaryProfile` gives its profiles at all admissible orders. For p = 3 and the branch 4 + X^7, the actual list has two entries equal to four. The ordinary first step would give three. At precision four the true kernel size is 3^(27f), strictly below the predicted 3^(28f). The two symbol targets and `depthSymbolRoot` exhibit polynomial returns realizing the branches.
+## Local checks
 
-## Local verification
-
-Challenge imports only Mathlib modules. Solution imports CyclotomicDepth. The solution identifies the geometric sum with the chosen cyclotomic factor and proves that the explicit divisibility tests agree with the internal valuation. Strict checks the exact declaration types. Raw also compares shared definitions in the claims namespace. Compare checks normalized types and definition bodies. Audit lists the axioms of each solution target. The receipt records the source and object hashes, direct imports, commands and log hashes. Official Palomar preflight is separate.
+Strict compares declaration types with their universe parameters. Raw also compares shared definitions in the wrapper namespace. Compare permits normalized universe parameter names. Audit prints axiom dependencies for the solution targets. Local checks do not include an official preflight.

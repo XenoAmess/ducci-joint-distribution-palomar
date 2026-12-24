@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the characteristic-zero depth in Theorem 3.2 and the boundary examples.
+    shifts to local symbols. This comparison covers the uniform bound and successive exceptional polynomials in Section 5.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers the characteristic-zero depth in Theorem 3.2 and the boundary examples.
+    This comparison covers the uniform bound and successive exceptional polynomials in Section 5.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,87 +50,143 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Existence and uniqueness for all divisibility tests"
-      lean: DucciClaims.depthUnique
+    - source: "Theorem 5.3, Prime-power annihilation in each tower ring"
+      lean: DucciClaims.urScalarNil
       module: Solution
       status: proved
-    - source: "A characteristic zero domain with a primitive root"
-      lean: DucciClaims.depthCyclotomic
+    - source: "Theorem 5.3, The prime vanishes in the residue field"
+      lean: DucciClaims.urResidueZero
       module: Solution
       status: proved
-    - source: "Power basis and p-adic completeness"
-      lean: DucciClaims.depthBasis
+    - source: "Theorem 5.3, Kernel of reduction"
+      lean: DucciClaims.urKernel
       module: Solution
       status: proved
-    - source: "Primitive evaluation by partial sums"
-      lean: DucciClaims.depthPrimitiveEvaluation
+    - source: "Theorem 5.3, Separation of the inverse limit"
+      lean: DucciClaims.urSeparated
       module: Solution
       status: proved
-    - source: "Independence of the chosen primitive root"
-      lean: DucciClaims.depthPrimitiveOrder
+    - source: "Theorem 5.3, Cardinality of the residue field"
+      lean: DucciClaims.urResidueSize
       module: Solution
       status: proved
-    - source: "Every maximizing twist in the normalized matrix theorem"
-      lean: DucciClaims.depthTangentMatrix
+    - source: "Theorem 5.3, Characteristic zero of the integral limit"
+      lean: DucciClaims.urLimitChar
       module: Solution
       status: proved
-    - source: "Balanced critical list and the strict inequality case"
-      lean: DucciClaims.depthCriticalProfile
+    - source: "Theorem 5.3, Lifting roots of order prime to p"
+      lean: DucciClaims.urRootLift
       module: Solution
       status: proved
-    - source: "All finite boundary depths and infinity"
-      lean: DucciClaims.depthBoundaryExample
+    - source: "Theorem 5.3, Preservation of the zero residue under the shift"
+      lean: DucciClaims.urNextDigit
       module: Solution
       status: proved
-    - source: "The order-seven contact at three"
-      lean: DucciClaims.depthTernaryExample
+    - source: "Theorem 5.3, One further divisibility test"
+      lean: DucciClaims.urStepTest
       module: Solution
       status: proved
-    - source: "Comparison with the ordinary recurrence"
-      lean: DucciClaims.depthTernaryOrdinary
+    - source: "Theorem 5.3, Agreement of every divisibility test across towers"
+      lean: DucciClaims.urCompare
       module: Solution
       status: proved
-    - source: "Polynomial symbols for the boundary family"
-      lean: DucciClaims.depthBoundarySymbol
+    - source: "Theorem 5.3, Approximation by a subring surjective modulo p"
+      lean: DucciClaims.urApproximate
       module: Solution
       status: proved
-    - source: "Polynomial symbol for the ternary example"
-      lean: DucciClaims.depthTernarySymbol
+    - source: "Theorem 5.3, Extension to compatible inverse limits"
+      lean: DucciClaims.urExtendMap
       module: Solution
       status: proved
-    - source: "Normalization of the scalar return"
-      lean: DucciClaims.depthSymbolRoot
+    - source: "Theorem 5.3, The residue multiplicative order is positive and prime to p"
+      lean: DucciClaims.urOrder
       module: Solution
       status: proved
-    - source: "Normalization and infinite order"
-      lean: DucciClaims.depthNormalization
+    - source: "Theorem 5.3, Existence of a Teichm\u00fcller section"
+      lean: DucciClaims.urSection
       module: Solution
       status: proved
-    - source: "Product and sum rules"
-      lean: DucciClaims.depthArithmetic
+    - source: "Theorem 5.3, Uniqueness of torsion lifts"
+      lean: DucciClaims.urUnique
       module: Solution
       status: proved
-    - source: "Finite tests for the critical order"
-      lean: DucciClaims.depthFiniteTests
+    - source: "Theorem 5.3, Compatibility of the section with p-th powers"
+      lean: DucciClaims.urPower
       module: Solution
       status: proved
-    - source: "Balanced exponents for a cyclotomic quotient"
-      lean: DucciClaims.depthBalanced
+    - source: "Theorem 5.3, A homomorphism is determined by the section"
+      lean: DucciClaims.urDetermine
       module: Solution
       status: proved
-    - source: "Twists at congruent indices"
-      lean: DucciClaims.depthTwistChoice
+    - source: "Theorem 5.3, Lifting any residue embedding"
+      lean: DucciClaims.urMap
       module: Solution
       status: proved
-    - source: "Ordinary order at the origin"
-      lean: DucciClaims.depthOriginTest
+    - source: "Theorem 5.3, Frobenius automorphism on the tower limit"
+      lean: DucciClaims.urFrobenius
       module: Solution
       status: proved
-    - source: "Boundary profiles at every admissible order"
-      lean: DucciClaims.depthBoundaryProfile
+    - source: "Theorem 5.3, Frobenius-compatible extension between towers"
+      lean: DucciClaims.urExtension
       module: Solution
       status: proved
-    - source: "Failure of the ordinary prediction at precision four"
-      lean: DucciClaims.depthTernaryDiscrepancy
+    - source: "Theorem 5.3, A tower splitting the correction polynomial"
+      lean: DucciClaims.urSplit
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, Upper bound on the two middle rows"
+      lean: DucciClaims.urRowBound
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, Only finite base entries can reach the threshold"
+      lean: DucciClaims.urFiniteEntries
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, Reduction of a Teichm\u00fcller root at each precision"
+      lean: DucciClaims.urProject
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, Contact depth agrees with divisibility of the lifted difference"
+      lean: DucciClaims.urDelta
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, Large finite depth as membership in the level set"
+      lean: DucciClaims.urDepthLevel
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, Large entries equal the number of qualifying grid points"
+      lean: DucciClaims.urGridHits
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, Counting from an arbitrary valid kernel profile"
+      lean: DucciClaims.urProfileCount
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, An actual Smith form for every positive length and time"
+      lean: DucciClaims.urTable
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, Independence of the large finite count from the chosen list"
+      lean: DucciClaims.urChoice
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, Reflection of coefficient divisibility"
+      lean: DucciClaims.urReflect
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, Compatibility of scalar maps and reduction"
+      lean: DucciClaims.urReduction
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, Integral numerator and the next polynomial for every monic lift"
+      lean: DucciClaims.urNextIntegral
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, Existence of a monic lift of the same degree"
+      lean: DucciClaims.urMonicInput
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, Actual return table, recurrence, extrema and least coordinate periods"
+      lean: DucciClaims.urUniformReturn
       module: Solution
       status: proved

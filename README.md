@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers the characteristic-zero depth in Theorem 3.2 and the boundary examples.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/8f574b0330c84d9adfa24c062678a47d99245211)
+This comparison covers the uniform bound and successive exceptional polynomials in Section 5.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/115baed278f5fae851197072545b8db39474a08e)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

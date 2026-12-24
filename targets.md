@@ -1,63 +1,95 @@
-# Comparison scope
+# Lemma 2.1 and the initial values at two
 
-| Paper | Comparator target | Proof dependencies used by the wrapper |
+| Scope | Comparator target | Main proof dependencies |
 | --- | --- | --- |
-| Section 2.3, sum over the finite exponents | DucciClaims.torsionFiniteSum | Ducci.Grid.Torsion.finite_sum |
-| Section 2.3, torsion length of a concatenation | DucciClaims.torsionLengthAppend | Ducci.Grid.Torsion.length_append |
-| Section 2.3, free rank of a concatenation | DucciClaims.torsionRankAppend | Ducci.Grid.Torsion.rank_append |
-| Section 2.3, torsion length of a repeated exponent | DucciClaims.torsionLengthReplicate | Ducci.Grid.Torsion.length_replicate |
-| Section 2.3, free rank of a repeated finite exponent | DucciClaims.torsionRankReplicate | Ducci.Grid.Torsion.rank_replicate |
-| Section 2.3, invariance of both quantities under permutation | DucciClaims.torsionPermInvariant | Ducci.Grid.Torsion.perm_invariant |
-| Section 2.3, linear growth of the truncated sum at high precision | DucciClaims.torsionMassLinear | Ducci.Grid.Torsion.mass_linear |
-| Section 2.3, recovery of both quantities from the truncated sums | DucciClaims.torsionMassInvariant | Ducci.Grid.Torsion.mass_invariant |
-| Section 2.3, preservation of free rank under translation | DucciClaims.torsionRankShift | Ducci.Grid.Torsion.rank_shift |
-| Section 2.3, correction for infinite exponents under translation | DucciClaims.torsionLengthShift | Ducci.Grid.Torsion.length_shift |
-| Section 2.3, translation of the finite exponents alone | DucciClaims.torsionLengthShiftFinite | Ducci.Grid.Torsion.length_shift_finite |
-| Section 2.3, exact division in the geometric term | DucciClaims.torsionGeometricExact | Ducci.Grid.Torsion.geometric_exact |
-| Section 2.3, the geometric series identity | DucciClaims.torsionGeometricSum | Ducci.Grid.Torsion.geometric_sum |
-| Section 2.3, successive differences of the geometric term | DucciClaims.torsionGeometricStep | Ducci.Grid.Torsion.geometric_step |
-| Section 2.3, number of entries at equal levels | DucciClaims.torsionTowerWidth | Ducci.Grid.Torsion.tower_width |
-| Section 2.3, free rank at equal levels | DucciClaims.torsionTowerRank | Ducci.Grid.Torsion.tower_rank |
-| Section 2.3, equal levels with the terminal entry | DucciClaims.torsionTowerLength | Ducci.Grid.Torsion.tower_length |
-| Section 2.3, level sum in terms of the minimum and the gap | DucciClaims.torsionGapBalance | Ducci.Grid.Torsion.gap_balance |
-| Section 2.3, one free summand exactly at infinite depth | DucciClaims.torsionLocalRank | Ducci.Grid.Torsion.local_rank |
-| Section 2.3, unsigned identity with free rank correction | DucciClaims.torsionLocalBalance | Ducci.Grid.Torsion.local_balance |
-| Section 2.3, finite depth and zero free rank | DucciClaims.torsionLocalFinite | Ducci.Grid.Torsion.local_finite |
-| Section 2.3, infinite depth and one free summand | DucciClaims.torsionLocalInfinite | Ducci.Grid.Torsion.local_infinite |
-| Section 2.3, the signed length formula at a single residue zero | DucciClaims.torsionLocalFormula | Ducci.Grid.Torsion.local_formula |
-| Section 2.3, either level zero including the origin | DucciClaims.torsionAxes | Ducci.Grid.Torsion.axes |
-| Section 2.3, positivity and translation of each intermediate exponent | DucciClaims.torsionRowShift | Ducci.Grid.Torsion.row_shift |
-| Section 2.3, absence of free summands among intermediate rows | DucciClaims.torsionMiddleRank | Ducci.Grid.Torsion.middle_rank |
-| Section 2.3, weighted sum over intermediate rows | DucciClaims.torsionMiddleSum | Ducci.Grid.Torsion.middle_sum |
-| Section 2.3, permutation into intermediate rows and a terminal entry | DucciClaims.torsionLocalRows | Ducci.Grid.Torsion.local_rows |
-| Section 2.3, the exact contribution of the terminal depth | DucciClaims.torsionLocalDecomposition | Ducci.Grid.Torsion.local_decomposition |
-| Section 2.3, equal levels before subtraction | DucciClaims.torsionMiddleEqual | Ducci.Grid.Torsion.middle_equal |
-| Section 2.3, length of the intermediate rows at equal levels | DucciClaims.torsionMiddleEqualSub | Ducci.Grid.Torsion.middle_equal_sub |
-| Section 2.3, correction at unequal levels | DucciClaims.torsionMiddleUnequal | Ducci.Grid.Torsion.middle_unequal |
-| Section 2.3, both quantities summed over residue zeros | DucciClaims.torsionEntriesInvariants | Ducci.Grid.Torsion.entries_invariants |
-| Section 2.3, cardinality of the subset of infinite depths | DucciClaims.torsionEntriesRank | Ducci.Grid.Torsion.entries_rank |
-| Section 2.3, full table including units and free entries | DucciClaims.torsionEntriesBalance | Ducci.Grid.Torsion.entries_balance |
-| Section 2.3, explicit length of the full table | DucciClaims.torsionEntriesLengthFormula | Ducci.Grid.Torsion.entries_length_formula |
-| Section 2.3, number of coordinates contributing to the free part | DucciClaims.torsionZeroSlots | Ducci.Grid.Torsion.zero_slots |
-| Section 2.3, sum indexed by the cyclic quotient factors | DucciClaims.torsionFiniteSlots | Ducci.Grid.Torsion.finite_slots |
-| Section 2.3, annihilation of the finite part by the indicated power | DucciClaims.torsionFiniteAnnihilator | Ducci.Grid.Torsion.finite_annihilator |
-| Section 2.3, cokernel splitting from linear Smith coordinates | DucciClaims.torsionDiagonalCokernel | Ducci.Grid.Torsion.diagonal_cokernel |
-| Section 2.3, product of the Smith entries | DucciClaims.torsionDiagonalProduct | Ducci.Grid.Torsion.diagonal_product |
-| Section 2.3, determinant in diagonal coordinates | DucciClaims.torsionDiagonalDet | Ducci.Grid.Torsion.diagonal_det |
-| Section 2.3, nonvanishing of powers in the inverse limit | DucciClaims.torsionIntegralPowerNe | Ducci.Grid.Torsion.integral_power_ne |
-| Section 2.3, vanishing of the Smith determinant and positive free rank | DucciClaims.torsionDiagonalDetZero | Ducci.Grid.Torsion.diagonal_det_zero |
-| Section 2.3, integral grid theorem with both invariants and the cokernel | DucciClaims.integralGridTorsion | Ducci.Grid.Torsion.integral_torsion |
+| Lemma 2.1 from the original compatible series | DucciClaims.diagonalStep | Ducci.DiagonalStep.lemma_2_1 |
+| Decomposition U=1+XC+pβ and slope | DucciClaims.diagonalPrepare | Ducci.DiagonalStep.prepare |
+| Identification with the original multiplication kernel | DucciClaims.diagonalCountsEq | Ducci.DiagonalStep.counts_eq |
+| Recovery of every exponent up to permutation | DucciClaims.diagonalDetermine | Ducci.DiagonalStep.determine |
+| Independence of the order of a list | DucciClaims.diagonalPermutation | Ducci.DiagonalStep.permutation |
+| Existence and uniqueness at every index | DucciClaims.diagonalList | Ducci.DiagonalStep.diagonal_list |
+| Initial one-dimensional profile | DucciClaims.diagonalInitial | Ducci.DiagonalStep.initial |
+| The divided recursion respects arbitrary changes of coefficients | DucciClaims.diagonalProjectDivided | Ducci.DiagonalStep.project_divided |
+| The intermediate relation commutes with reduction | DucciClaims.diagonalProjectH | Ducci.DiagonalStep.project_H |
+| The cycle relation commutes with reduction | DucciClaims.diagonalProjectF | Ducci.DiagonalStep.project_F |
+| Order of H at every finite precision | DucciClaims.diagonalHOrder | Ducci.DiagonalStep.H_order |
+| The upper relation before division by p | DucciClaims.diagonalUpperRelation | Ducci.DiagonalStep.upper_relation |
+| Unit factors in the two quotients | DucciClaims.diagonalAssociates | Ducci.DiagonalStep.associates |
+| The first exchange and the unit change | DucciClaims.diagonalLowerExchange | Ducci.DiagonalStep.lower_exchange |
+| The first shift of kernel counts | DucciClaims.diagonalFirstShift | Ducci.DiagonalStep.first_shift |
+| The last shift of kernel counts | DucciClaims.diagonalFinalShift | Ducci.DiagonalStep.final_shift |
+| Addition of two including infinite entries | DucciClaims.diagonalTwoRaises | Ducci.DiagonalStep.two_raises |
+| Restoring the unit entries before the last shift | DucciClaims.diagonalAddUnits | Ducci.DiagonalStep.add_units |
+| The complete chain of intermediate profiles | DucciClaims.diagonalDoubleExchange | Ducci.DiagonalStep.double_exchange |
+| Order of a unit times a power of p | DucciClaims.diagonalExactDepth | Ducci.DiagonalStep.exact_depth |
+| The first dyadic intermediate relation | DucciClaims.diagonalFirstH | Ducci.DiagonalStep.first_H |
+| Its constant coefficient is four | DucciClaims.diagonalHConstant | Ducci.DiagonalStep.H_constant |
+| The two multipliers are not associates modulo four and X | DucciClaims.diagonalDyadicModFour | Ducci.DiagonalStep.dyadic_mod_four |
+| The multiplication rule in the first dyadic quotient | DucciClaims.diagonalPairProduct | Ducci.DiagonalStep.pair_product |
+| The triangular two by two action and determinant | DucciClaims.diagonalDyadicMatrix | Ducci.DiagonalStep.dyadic_matrix |
+| Admissibility of the constant slope example | DucciClaims.diagonalThreeTower | Ducci.DiagonalStep.three_tower |
+| The branch 3+cX in tangent coordinates | DucciClaims.diagonalThreeRepr | Ducci.DiagonalStep.three_repr |
+| Exact lists at zero and one and failure of the ordinary prediction | DucciClaims.diagonalThreeException | Ducci.DiagonalStep.three_exception |
+| Existence of a tower and slope realizing both exceptional lists | DucciClaims.diagonalThreeExists | Ducci.DiagonalStep.three_exists |
+| Projection after discarding low coefficients | DucciClaims.diagonalHighMap | Ducci.DiagonalStep.high_map |
+| Additivity of the correction operator | DucciClaims.diagonalCorrectionAdd | Ducci.DiagonalStep.correction_add |
+| Each iterate gains a factor of p | DucciClaims.diagonalCorrectionSmall | Ducci.DiagonalStep.correction_small |
+| Telescoping identity for finite inverses | DucciClaims.diagonalFiniteSumInverse | Ducci.DiagonalStep.finite_sum_inverse |
+| The division equation as a unit times a correction | DucciClaims.diagonalHighFactor | Ducci.DiagonalStep.high_factor |
+| The explicit finite geometric inverse | DucciClaims.diagonalFiniteInverse | Ducci.DiagonalStep.finite_inverse |
+| Unique division in the characteristic-zero ring | DucciClaims.diagonalIntegralDivision | Ducci.DiagonalStep.integral_division |
+| Unique quotient and short remainder | DucciClaims.diagonalIntegralRemainder | Ducci.DiagonalStep.integral_remainder |
+| The short basis of a finite residual order quotient | DucciClaims.diagonalShortBasis | Ducci.DiagonalStep.short_basis |
+| Geometric sum for J | DucciClaims.diagonalGeometricJ | Ducci.DiagonalStep.geometric_J |
+| The pth power difference without cancellation of p | DucciClaims.diagonalPthDifference | Ducci.DiagonalStep.pth_difference |
+| The lifting identity for a multiple of p | DucciClaims.diagonalLiftFormula | Ducci.DiagonalStep.lift_formula |
+| The constant term of the divided series | DucciClaims.diagonalMiddleConstant | Ducci.DiagonalStep.middle_constant |
+| The finite residual order criterion | DucciClaims.diagonalOrderIff | Ducci.DiagonalStep.order_iff |
+| Integral order of the cycle relation | DucciClaims.diagonalIntegralF | Ducci.DiagonalStep.integral_F |
+| All lower coefficients and the first possible coefficient of H | DucciClaims.diagonalLeadingSymbol | Ducci.DiagonalStep.leading_symbol |
+| The order criterion in terms of the residue slope | DucciClaims.diagonalIntegralH | Ducci.DiagonalStep.integral_H |
+| The two free quotients of the same rank | DucciClaims.diagonalIntegralBases | Ducci.DiagonalStep.integral_bases |
+| Divisibility at the origin after the first step | DucciClaims.diagonalDyadicEven | Ducci.DiagonalStep.dyadic_even |
+| The implicit factor has unit complementary factor at one | DucciClaims.diagonalUnitFactor | Ducci.DiagonalStep.unit_factor |
+| Existence of the branch and diagonal profiles of the original matrix | DucciClaims.diagonalMatrixProfile | Ducci.DiagonalStep.matrix_profile |
+| Full lists for unequal orders and both axes | DucciClaims.diagonalRectangular | Ducci.DiagonalStep.rectangular |
+| Signed product depth in the exceptional example | DucciClaims.diagonalThreeProduct | Ducci.DiagonalStep.three_product, Ducci.DiagonalStep.three_tower |
+| The sign evaluation agrees with the slope at precision one | DucciClaims.diagonalFirstDigit | Ducci.DiagonalStep.first_digit |
+| Explicit and distinct residues of the four signed halves | DucciClaims.diagonalFourDigits | Ducci.DiagonalStep.four_digits |
+| Every finite precision of a signed order | DucciClaims.diagonalSignOrder | Ducci.DiagonalStep.signDepth_test |
+| Divisibility of all four signed evaluations of the determinant | DucciClaims.diagonalSignedTest | Ducci.DiagonalStep.signed_test |
+| A nonzero first digit forces depth one | DucciClaims.diagonalSingleLayer | Ducci.DiagonalStep.single_layer |
+| Maximal signed depth and the sum at all positive caps | DucciClaims.diagonalSignedSum | Ducci.DiagonalStep.signed_sum |
 
-## Scope and assumptions
+## Scope
 
-This batch covers the torsion length paragraph of Section 2.3 in *Local Smith forms for two cyclic shifts and modular Ducci systems*. Each target corresponds to a public theorem in Torsion.lean. The comparison includes the application of Theorem 1.1 to the actual integral matrix action.
+The target diagonalStep takes a coherent family U of power series with constant
+term one modulo p and first residue coefficient outside the prime field. For
+each index, the length and the kernel sizes at all precisions determine a list
+up to permutation. The target supplies common intermediate series and lists for
+every admissible step. The lower index is i, with i positive at two. The upper
+list consists of (p-1)p^i copies of one and the lower list shifted up by two.
+The convention for an infinite exponent is none.
 
-- **The invariants.** An entry `some e` denotes the exponent of a power of the prime, with `some 0` denoting a unit. The entry `none` represents zero on the diagonal and hence one free coordinate of the cokernel. The torsion length sums all finite exponents. At precision at least this length, the truncated sum is the torsion length plus the precision times the free rank.
-- **One residue zero.** For levels `s,r`, write `k = min s r`, `g = max s r - k` and `G = (p+1)(p^k-1)/(p-1)`. The arithmetic identities apply for every integer `p ≥ 2`. The equal-level intermediate rows contribute `G - 2k`. Moving to the two given levels adds `g` to each of their `p^k-1` positive exponents. At finite depth `c` the terminal exponent is `c+s+r`. The length is then `G + g p^k + c`, with free rank zero. At infinite depth the length is `G + g p^k - (s+r)`, with free rank one. `torsionLocalFormula` states both cases in the integers. The list permutation, the individual row shifts and the identities before subtraction cover either orientation, either zero level and the origin.
-- **The full table.** The length sums over the residue zeros, and the free rank counts exactly the zeros of infinite depth. These identities work for an arbitrary finite zero set, including the empty set. The intermediate rows and terminal coordinates are computed from the actual table used in the integral theorem.
-- **Cokernel and determinant.** `torsionDiagonalCokernel` splits the cokernel of a map in linear Smith coordinates over a commutative ring. Its factors are a free module and one cyclic quotient per finite exponent. The indicated power annihilates their finite-exponent part. Over the ring of compatible residues, the determinant of the diagonal matrix vanishes exactly when the free rank is positive.
-- **Integral specialization.** `integralGridTorsion` starts with a prime, two positive orders coprime to it and an integral matrix polynomial of positive size satisfying the logarithmic derivative test. It supplies a common tower, the root systems and their lifts, the depths detected by signed evaluations, the kernel profile, the linear Smith coordinates and the cokernel decomposition. The same witnesses determine the length and rank at all nonnegative levels. Neither the Smith table nor its existence is assumed.
+The matrix target starts from the vanishing of the normalized determinant at
+the residue origin, the simple time derivative and the nonrational slope test.
+It constructs a characteristic-zero branch, factors the determinant and
+identifies the kernel size of every positive-precision shift block. The
+intermediate targets give division, free bases, the divided-power calculation
+and both exchanges. The dyadic example includes actual existence, both lists
+and the failure of association in the quotient modulo four.
+
+The rectangular target includes unequal orders and both coordinate axes.
+The terminal list records unit entries as well as positive and infinite ones.
+The signed targets allow any representatives for the evaluation at X=-2
+satisfying the displayed congruences. The proof identifies these with the
+unique evaluations in each finite quotient. Every nonempty subset of the
+four sign pairs has the asserted sum at each positive cap.
 
 ## Local verification
 
-Challenge.lean imports Mathlib and contains one placeholder for each comparison target. Solution.lean imports Torsion and applies the original theorem named in the table for each target. The local checks compare declaration types and reachable definitions, verify wrapper names and audit the axioms of the solution targets. Official Palomar preflight and registration are separate steps.
+Challenge imports only Mathlib modules. Solution imports DiagonalStep.
+The receipt lists the direct imports and hashes. Strict and Raw compare the
+reachable shared declarations of the two modules, and Compare also checks
+normalized types and definitions. Audit prints all target axioms. This is a
+local candidate. Official Palomar preflight remains separate.

@@ -9,117 +9,29 @@ public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
 
 /-!
-# Local Smith forms for two cyclic shifts and modular Ducci systems
+# Diagonal lifting for a nonrational tangent
 
-This batch covers the sum of the finite exponents in the grid theorem,
-the free summands and the cokernel of the integral matrix action.
-The value `none` denotes infinity. The exponent `some 0` denotes a unit.
+The coefficient rings form a compatible tower of finite free extensions
+of Z/p^a with a field at precision one. Use none for an infinite exponent.
+A profile fixes the rank and prescribes the size of the original kernel
+at every precision. At a regular branch U the first coefficient of its
+residue is not fixed by Frobenius. For i and i+1 the diagonal step
+appends (p-1)p^i copies of one and adds two to every finite old exponent.
+At p=2 the step starts with i=1. The family U=3+cX exhibits the failure
+at i=0. Additional goals concern the intermediate quotients, division,
+the normalized matrix, unequal indices, and signed depths.
 -/
 @[expose] public section
-
 namespace Ducci
-open Function
-
+open Function PowerSeries
 /-- Sum of exponents cut off at a, with none representing infinity. -/
 def truncMass (a : ℕ) (es : List (Option ℕ)) := (es.map fun e => min a (e.getD a)).sum
 /-- Reduction by one digit in the scalar ring. -/
 noncomputable def primeDrop (p a : ℕ) : ZMod (p^(a+1)) →+* ZMod (p^a) :=
   ZMod.castHom (show p^a ∣ p^(a+1) from pow_dvd_pow p (Nat.le_succ a)) _
-
-/-- Equal-level rows followed by their terminal entry. -/
-def towerList (p k : ℕ) (e : Option ℕ) : List (Option ℕ) :=
-  (List.range k).flatMap (fun j =>
-    List.replicate ((p-1)*p^(k-(j+1))) (some (2*j+1))) ++ [e.map (fun v => v+2*k)]
-
-/-- Add to the finite exponents, preserving all infinite entries. -/
-def shiftEntries (n : ℕ) (xs : List (Option ℕ)) := xs.map (Option.map fun v => v+n)
-
-/-- One local table including the initial units. -/
-def localEntries (p s r : ℕ) (z : Option ℕ) :=
-  List.replicate (p^s - p^min s r) (some 0) ++
-    shiftEntries (max s r-min s r) (towerList p (min s r) z)
-
-namespace Grid
-noncomputable section
-/-- A complete set of b-th roots of unity separated by unit differences. -/
-structure Roots (R : Type*) [CommRing R] (b : ℕ) where
-  val : Fin b → R
-  pow_eq_one : ∀ i, val i ^ b = 1
-  separated : ∀ i j, i ≠ j → IsUnit (val i - val j)
-/-- Two cyclic coordinates, time followed by space. -/
-abbrev Array2.{u_2} (R : Type u_2) (n d : ℕ) := ZMod d → ZMod n → R
-/-- Inner polynomial in space, outer polynomial in time. -/
-abbrev Symbol2.{u_2} (R : Type u_2) [CommRing R] := Polynomial (Polynomial R)
-/-- Pairs of indices of the two root systems. -/
-abbrev Charts (b t : ℕ) := Fin b × Fin t
-variable {R : Type*} [CommRing R] {b t : ℕ}
-/-- Forward translation by the two exponents of each monomial. -/
-def act {n d : ℕ} (P : Symbol2 R) (x : Array2 R n d) : Array2 R n d :=
-  P.sum fun j f => f.sum fun i c => fun t a => c * x (t+j) (a+i)
-/-- Apply a coefficient homomorphism in both polynomial variables. -/
-def mapSymbol {S : Type*} [CommRing S] (φ : R →+* S) : Symbol2 R →+* Symbol2 S :=
-  Polynomial.mapRingHom (Polynomial.mapRingHom φ)
-variable {I : Type*} [Fintype I]
-/-- Matrix polynomial acting on an array for each component. -/
-def matrixAct {n d : ℕ} (A : Matrix I I (Symbol2 R)) (x : I → Array2 R n d) :
-    I → Array2 R n d := fun i => ∑ j, act (A i j) (x j)
-/-- Number of arrays killed by the original matrix action. -/
-def globalCount (n d : ℕ) (A : Matrix I I (Symbol2 R)) :=
-  Nat.card {x : I → Array2 R n d // matrixAct A x = 0}
-/-- Evaluate at the spatial root ζ and time root η. -/
-def value (P : Symbol2 R) (ζ η : R) := (P.eval (Polynomial.C η)).eval ζ
-/-- Test the admissible sign pairs at precision a, allowing a minus sign
-only at two and only along an axis with positive valuation. -/
-def signedValueZero (p s r : ℕ) (P : Symbol2 R) (ζ η : R) : Prop :=
-  (value P ζ η = 0) ∨ (p = 2 ∧ 0 < r ∧ value P ζ (-η) = 0) ∨
-    (p = 2 ∧ 0 < s ∧ value P (-ζ) η = 0) ∨ (p = 2 ∧ 0 < s ∧ 0 < r ∧ value P (-ζ) (-η) = 0)
-/-- Residue zeros on the rectangular root grid. -/
-def zeroGrid.{u_4} {S : Type u_4} [CommRing S] (P : Symbol2 S) (z : Roots S b) (w : Roots S t) :
-    Finset (Charts b t) := by
-  classical
-  exact Finset.univ.filter (fun u => value P (z.val u.1) (w.val u.2) = 0)
-/-- The finite intermediate exponents with their multiplicities. -/
-def middleRow (p s r count k : ℕ) :=
-  (List.range k).flatMap (fun i =>
-    List.replicate (count * ((p-1)*p^i)) (some (s+r+1-2*(i+1))))
-/-- Full proposed list, with units, intermediate entries and one terminal entry per zero. -/
-def entries (p s r m : ℕ) (Z : Finset (Charts b t)) (depth : Charts b t → Option ℕ) :=
-  List.replicate (m*(b*p^s)*(t*p^r) - Z.card*p^min s r) (some 0) ++
-  middleRow p s r Z.card (min s r) ++ Z.toList.map (fun u => (depth u).map (fun c => c+(s+r)))
-end
-end Grid
-
 /-- Rank and kernel sizes prescribed by an exponent list at every precision. -/
 def KernelProfile (p d w : ℕ) (N : ℕ → ℕ) (xs : List (Option ℕ)) : Prop :=
   xs.length = w ∧ ∀ a, N a = p^(d*truncMass a xs)
-
-section
-open PowerSeries
-variable {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
-variable {p a d q w : ℕ} {π : R →+* S} {σ : S →+* T}
-
-/-- A surjection from precision a+1 to a. The target may be the zero ring. -/
-def DigitDrop (p a d : ℕ) (π : R →+* S) : Prop :=
-  Function.Surjective π ∧ (∀ z, (p:R)*z = 0 ↔ π z = 0) ∧
-  (p:R)^(a+1) = 0 ∧ Nat.card R = (p^(a+1))^d ∧ Nat.card S = (p^a)^d
-
-theorem DigitDrop.nil (r : DigitDrop p a d π) : (p:S)^a = 0 := by
-  rw [← map_natCast π,← map_pow,← r.2.1,← pow_succ']
-  exact r.2.2.1
-end
-
-theorem primeDrop_surj (p a : ℕ) : Function.Surjective (primeDrop p a) :=
-  ZMod.castHom_surjective _
-
-theorem primeDrop_ann {p : ℕ} (hp : 0 < p) (a : ℕ) (x : ZMod (p^(a+1))) :
-    (p:ZMod (p^(a+1)))*x = 0 ↔ primeDrop p a x = 0 := by
-  have : NeZero p := ⟨hp.ne'⟩
-  have key (i : ℕ) : (p:ZMod (p^(a+1)))*i = 0 ↔
-      primeDrop p a (i:ZMod (p^(a+1))) = 0 := by
-    rw [map_natCast,← Nat.cast_mul,ZMod.natCast_eq_zero_iff,ZMod.natCast_eq_zero_iff]
-    rw [pow_succ']
-    exact ⟨Nat.dvd_of_mul_dvd_mul_left hp, Nat.mul_dvd_mul_left _⟩
-  simpa only [ZMod.natCast_zmod_val] using key x.val
 section
 open PowerSeries
 variable {R : ℕ → Type*} [∀ a, CommRing (R a)] {p d : ℕ}
@@ -128,35 +40,6 @@ variable {π : ∀ a, R (a+1) →+* R a}
 def DigitCoordinates (p d : ℕ) (π : ∀ a, R (a+1) →+* R a)
     (e : ∀ a, R a ≃+ (Fin d → ZMod (p^a))) : Prop :=
   ∀ a x j, e a (π a x) j = primeDrop p a (e (a+1) x j)
-
-theorem digit_card (hp : 0 < p) (e : ∀ a, R a ≃+ (Fin d → ZMod (p^a))) (a : ℕ) :
-    Nat.card (R a) = (p^a)^d := by
-  have : NeZero p := ⟨hp.ne'⟩
-  rw [Nat.card_congr (e a).toEquiv,Nat.card_fun,Nat.card_fin,Nat.card_eq_fintype_card,ZMod.card]
-
-theorem DigitCoordinates.drop {e : ∀ a, R a ≃+ (Fin d → ZMod (p^a))}
-    (co : DigitCoordinates p d π e) (hp : 0 < p) (a : ℕ) :
-    DigitDrop p a d (π a) := by
-  refine ⟨?_,?_,?_,digit_card hp e _,digit_card hp e _⟩
-  · intro x
-    choose y hy using fun j => primeDrop_surj p a (e a x j)
-    refine ⟨(e (a+1)).symm y,?_⟩
-    apply (e a).injective
-    funext j
-    rw [co a _ j,AddEquiv.apply_symm_apply,hy]
-  · intro x
-    rw [← (e (a+1)).injective.eq_iff (a := _*x),map_zero,
-      ← (e a).injective.eq_iff (a := π a x),map_zero,funext_iff,funext_iff]
-    apply forall_congr'
-    intro j
-    rw [← nsmul_eq_mul,map_nsmul,Pi.smul_apply,nsmul_eq_mul,co,Pi.zero_apply,Pi.zero_apply]
-    exact primeDrop_ann hp _ _
-  · have z : (↑(p^(a+1)) : ZMod (p^(a+1))) = 0 := ZMod.natCast_self _
-    apply (e (a+1)).injective
-    rw [← Nat.cast_pow,← mul_one (↑(p^(a+1)) : R (a+1)),← nsmul_eq_mul,map_nsmul,map_zero]
-    funext j
-    rw [Pi.smul_apply,nsmul_eq_mul,z,zero_mul]
-    rfl
 end
 
 namespace Grid
@@ -172,409 +55,597 @@ structure Tower (p : ℕ) where
   co : DigitCoordinates p f π e
   field : IsField (R 1)
 attribute [instance] Tower.ring
-/-- The inverse limit of the prime power residue rings. -/
-def integralSubring (p : ℕ) : Subring (∀ a, ZMod (p^a)) where
-  carrier := {x | ∀ a, primeDrop p a (x (a+1)) = x a}
+namespace Tower
+variable {p : ℕ} (T : Tower p)
+
+/-- The ring of compatible elements of the finite free coefficient tower. -/
+def limitSubring : Subring (∀ a, T.R a) where
+  carrier := {x | ∀ a, T.π a (x (a+1)) = x a}
   zero_mem' _ := map_zero _
   one_mem' _ := map_one _
   add_mem' {x y} hx hy a := by
-    change primeDrop p a (x (a+1) + y (a+1)) = x a + y a
+    change T.π a (x (a+1) + y (a+1)) = x a + y a
     rw [map_add,hx a,hy a]
   neg_mem' {x} hx a := by
-    change primeDrop p a (-x (a+1)) = -x a
+    change T.π a (-x (a+1)) = -x a
     rw [map_neg,hx a]
   mul_mem' {x y} hx hy a := by
-    change primeDrop p a (x (a+1) * y (a+1)) = x a * y a
+    change T.π a (x (a+1) * y (a+1)) = x a * y a
     rw [map_mul,hx a,hy a]
-/-- Ring of p-adic integers represented by compatible residues. -/
-abbrev Integral (p : ℕ) := ↥(integralSubring p)
-/-- Projection to precision a. -/
-def projection (p a : ℕ) : Integral p →+* ZMod (p^a) where
+
+abbrev Limit := ↥T.limitSubring
+def proj (a : ℕ) : T.Limit →+* T.R a where
   toFun x := x.1 a
   map_add' _ _ := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
   map_one' := rfl
-/-- Reduce the entries of an integral matrix polynomial at each precision. -/
-def levels {p : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
-    (A : Matrix I I (Symbol2 (Integral p))) (a : ℕ) := (mapSymbol (projection p a)).mapMatrix A
 
-namespace Tower
-variable {p : ℕ} (T : Tower p)
-theorem residue_p_zero (hp : p.Prime) : (p:T.R 1) = 0 := by
-  simpa only [pow_one] using (T.co.drop hp.pos 1).nil
-
-def residueScalar (hp : p.Prime) : ZMod p →+* T.R 1 :=
-  ZMod.castHom (ringChar.dvd (T.residue_p_zero hp)) _
-
-/-- Independence over the prime field stated directly with two scalar coefficients. -/
-def independent (hp : p.Prime) (u v : T.R 1) : Prop :=
-  ∀ a b : ZMod p,
-    T.residueScalar hp a * u + T.residueScalar hp b * v = 0 → a = 0 ∧ b = 0
-
-def logarithmicTest (hp : p.Prime) (b t : ℕ) (G : Symbol2 (T.R 1)) : Prop :=
-  ∀ x y : T.R 1, x^b = 1 → y^t = 1 → value G x y = 0 →
-    T.independent hp (x * (G.eval (Polynomial.C y)).derivative.eval x)
-      (y * value G.derivative x y)
+abbrev red : T.Limit →+* T.R 1 := T.proj 1
 end Tower
+end
+end Grid
 
 section
 variable {R : Type*} [CommRing R]
-def scalarIn {p a : ℕ} (nil : (p:R)^a = 0) : ZMod (p^a) →+* R :=
-  ZMod.castHom (ringChar.dvd (by rw [Nat.cast_pow,nil] : ((p^a:ℕ):R) = 0)) R
+/-- Quotient by the principal ideal generated by h. -/
+abbrev SeriesBlock (h : PowerSeries R) := PowerSeries R ⧸ Ideal.span {h}
+/-- Canonical projection to the power series quotient. -/
+noncomputable def blockMap (h : PowerSeries R) : PowerSeries R →+* SeriesBlock h :=
+  Ideal.Quotient.mk (Ideal.span {h})
+/-- Image of coefficients as constant series modulo h. -/
+noncomputable def constantIn (h : PowerSeries R) : R →+* SeriesBlock h :=
+  (blockMap h).comp PowerSeries.C
+end
+/-- Order q relation in the local coordinate X. -/
+noncomputable def cycleRel.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) : PowerSeries R := (1+X)^q-1
+/-- The cyclic shift represented by 1+X in the quotient. -/
+noncomputable def cycleRoot.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) :=
+  blockMap (cycleRel R q) (1+X)
+/-- The coefficient ring with one local shift adjoined. -/
+abbrev CyclicBlock.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) := SeriesBlock (cycleRel R q)
+/-- First impose the spatial relation on coefficients of the time polynomial. -/
+noncomputable def spatialEval.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) :
+    Polynomial (PowerSeries R) →+* Polynomial (CyclicBlock R q) :=
+  Polynomial.mapRingHom (blockMap (cycleRel R q))
+/-- Evaluate the time polynomial at the second shift. -/
+noncomputable def timeEval.{u_2} (R : Type u_2) [CommRing R] (q : ℕ) :
+    Polynomial R →+* SeriesBlock (cycleRel R q) :=
+  Polynomial.eval₂RingHom (constantIn (cycleRel R q)) (cycleRoot R q)
+/-- Kernel size for the two local shifts of orders n and d. -/
+noncomputable def shiftBlockCount {R : Type*} [CommRing R] {I : Type*} [Fintype I] [DecidableEq I]
+    (n d : ℕ) (A : Matrix I I (Polynomial (PowerSeries R))) :=
+  Nat.card {x // ((timeEval (CyclicBlock R n) d).mapMatrix
+    ((spatialEval R n).mapMatrix A)).mulVec x = 0}
+/-- Kernel size of multiplication by z modulo h. -/
+noncomputable def blockCount {R : Type*} [CommRing R] (h z : PowerSeries R) :=
+  Nat.card {x : SeriesBlock h // blockMap h z*x = 0}
+/-- Add one to each finite exponent and retain infinite exponents. -/
+def raiseEntries (xs : List (Option ℕ)) := xs.map (Option.map Nat.succ)
+/-- Lift 1+z to its p^i power and subtract one. -/
+noncomputable def iterLift {R : Type*} [CommRing R] (p : ℕ) (z : R) (i : ℕ) := (1+z)^(p^i)-1
+/-- Add n to finite exponents and preserve infinity. -/
+def shiftEntries (n : ℕ) (xs : List (Option ℕ)) := xs.map (Option.map fun v => v+n)
+/-- The first precision detecting a nonzero value, counted from zero. -/
+noncomputable def scalarDepth {R : ℕ → Type*} [∀ i, CommRing (R i)] (x : ∀ a, R a) : Option ℕ := by
+  classical
+  exact if h : ∃ n, x (n+1) ≠ 0 then some (Nat.find h) else none
+
+section
+open Finset
+variable {S : Type*} [CommRing S]
+noncomputable def binTail (p : ℕ) (x : S) : S :=
+  ∑ i ∈ range (p-2), x^i * ↑(p.choose (i+2) / p)
+noncomputable def dividedA (p : ℕ) (g D : S) :=
+  1 + g * binTail p g + D*g^(p-2)
+
+noncomputable def dividedJ (p : ℕ) (g t : S) :=
+  g^(p-2) + t * ∑ i ∈ range (p-2), g^i * t^(p-2-1-i)
+
+noncomputable def dividedU (p : ℕ) (f g k D : S) :=
+  k * dividedA p g D - k^p * (1 + f * binTail p f) + D*k*dividedJ p g (k*f)
+
+noncomputable def dividedH (p : ℕ) (f g k D : S) :=
+  f * dividedU p f g k D + (p:S)*D*dividedA p g D
 end
 
 section
-open PowerSeries
-variable {R : Type*} [CommRing R] {b q : ℕ}
+variable {R : Type*} [CommRing R]
+/-- The reduction has order w over a local ring with maximal ideal (c). -/
+def InitialOrder (c : R) (w : ℕ) (h : PowerSeries R) : Prop :=
+  IsUnit (coeff w h) ∧ ∀ j < w, c ∣ coeff j h
 
-/-- Substitute X = ζ(1+x) and Y = ηT, keeping T as a polynomial variable. -/
-def normalize (ζ η : R) : Symbol2 R →+* Polynomial (PowerSeries R) :=
-  Polynomial.eval₂RingHom
-    (Polynomial.C.comp (Polynomial.eval₂RingHom PowerSeries.C (PowerSeries.C ζ * (1+X))))
-    (Polynomial.C (PowerSeries.C η) * Polynomial.X)
+noncomputable def highPart (w : ℕ) (z : PowerSeries R) : PowerSeries R :=
+  PowerSeries.mk fun i => coeff (i+w) z
+noncomputable def shortSeries (w : ℕ) : (Fin w → R) →ₗ[R] PowerSeries R where
+  toFun x := PowerSeries.mk fun j => if hj : j < w then x ⟨j,hj⟩ else 0
+  map_add' x y := by
+    apply PowerSeries.ext
+    intro i
+    rw [map_add,coeff_mk,coeff_mk,coeff_mk]
+    split <;> simp
+  map_smul' r x := by
+    apply PowerSeries.ext
+    intro i
+    simp only [RingHom.id_apply,coeff_smul,coeff_mk]
+    split <;> simp
+noncomputable def shortMap (w : ℕ) (h : PowerSeries R) :
+    (Fin w → R) →ₗ[R] SeriesBlock h :=
+  (Ideal.Quotient.mkₐ R (Ideal.span {h})).toLinearMap.comp (shortSeries w)
+noncomputable def dividedAt (p : ℕ) (f g c b : R) : ℕ → R
+  | 0 => b
+  | i+1 => dividedH p (iterLift p f i) (iterLift p g i) (c^(p^i)) (dividedAt p f g c b i)
+noncomputable def tangentSeed (p : ℕ) (c : PowerSeries R) (b : R) :=
+  c * X + (p:PowerSeries R) * PowerSeries.C b
+
+noncomputable def middleAt (p : ℕ) (c : PowerSeries R) (b : R) (i : ℕ) :=
+  dividedAt p X (tangentSeed p c b) c (PowerSeries.C b) i
+noncomputable def tangentCount (p i : ℕ) (c : PowerSeries R) (b : R) :=
+  blockCount (iterLift p X i) (iterLift p (tangentSeed p c b) i)
+noncomputable def binaryA (b : R) := 2*b*(1+b)
+noncomputable def binaryE (b t : R) := t*(1+2*b-t)
+end
+
+abbrev ModScalar.{u_2} (R : Type u_2) [CommRing R] (p : ℕ) := R ⧸ Ideal.span {(p:R)}
 section
-variable {t : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
-def chartMatrix (z : Roots R b) (w : Roots R t) (A : Matrix I I (Symbol2 R)) (u : Charts b t) :=
-  (normalize (z.val u.1) (w.val u.2)).mapMatrix A
+variable {R S : Type*} [CommRing R] [CommRing S]
+noncomputable def atOrigin (p : ℕ) : PowerSeries R →+* ModScalar R p :=
+  (Ideal.Quotient.mk (Ideal.span {(p:R)})).comp constantCoeff
+def DigitDrop (p a d : ℕ) (π : R →+* S) : Prop :=
+  Function.Surjective π ∧ (∀ z, (p:R)*z = 0 ↔ π z = 0) ∧
+  (p:R)^(a+1) = 0 ∧ Nat.card R = (p^(a+1))^d ∧ Nat.card S = (p^a)^d
 end
 
-section Profile
-variable {R : ℕ → Type*} [∀ a, CommRing (R a)] {p f t : ℕ}
-  {π : ∀ a, R (a+1) →+* R a} {e : ∀ a, R a ≃+ (Fin f → ZMod (p^a))}
-  {I : Type*} [Fintype I] [DecidableEq I]
+section
+variable {R : ℕ → Type*} [∀ a, CommRing (R a)]
+def TangentTower (p d : ℕ) (π : ∀ a, R (a+1) →+* R a)
+    (c : ∀ a, PowerSeries (R a)) (b : ∀ a, R a) : Prop :=
+  ∀ a, DigitDrop p a d (π a) ∧
+    PowerSeries.map (π a) (c (a+1)) = c a ∧ π a (b (a+1)) = b a ∧
+    IsUnit (atOrigin p (c (a+1)) - (atOrigin p (c (a+1)))^p)
 
-def baseChart {S : Type*} [CommRing S] {a : ℕ} (nil : (p:S)^a = 0)
-    (z : Roots S b) (w : Roots S t) (A : Matrix I I (Symbol2 (ZMod (p^a))))
-    (u : Charts b t) :=
-  chartMatrix z w ((mapSymbol (scalarIn nil)).mapMatrix A) u
-variable (co : DigitCoordinates p f π e) (hp : p.Prime)
-  (z : ∀ a, Roots (R a) b) (w : ∀ a, Roots (R a) t)
-  (A : ∀ a, Matrix I I (Symbol2 (ZMod (p^a))))
-
-def charts (a : ℕ) (u : Charts b t) :=
-  baseChart (co.drop hp.pos a).nil (z a) (w a) (A a) u
-end Profile
-
-section Theorem
-variable {R : ℕ → Type*} [∀ a, CommRing (R a)] {p f t : ℕ}
-  {π : ∀ a, R (a+1) →+* R a} {e : ∀ a, R a ≃+ (Fin f → ZMod (p^a))}
-  {I : Type*} [Fintype I] [DecidableEq I]
-  (co : DigitCoordinates p f π e) (hp : p.Prime)
-  (A : ∀ a, Matrix I I (Symbol2 (ZMod (p^a))))
-
-def detAt (a : ℕ) := mapSymbol (scalarIn (co.drop hp.pos a).nil) (A a).det
-end Theorem
+noncomputable def towerCounts (p i : ℕ) (c : ∀ a, PowerSeries (R a)) (b : ∀ a, R a) (a : ℕ) :=
+  tangentCount p i (c a) (b a)
+noncomputable def originDepth (p : ℕ) (b : ∀ a, R a) :=
+  scalarDepth (fun a => (p:R a)*b a)
+def depthMax (x y : Option ℕ) :=
+  x.bind (fun i => y.map (max i))
+noncomputable def signedMaximum (b t : ∀ a, R a) :=
+  depthMax (depthMax (scalarDepth (fun a => 1+2*b a-1))
+    (scalarDepth (fun a => 1+2*b a+1)))
+    (depthMax (scalarDepth (fun a => 1+2*b a-2*t a-1))
+    (scalarDepth (fun a => 1+2*b a-2*t a+1)))
+noncomputable def pairDepth (b y : ∀ a, R a) :=
+  depthMax (originDepth 2 b) (originDepth 2 y)
+noncomputable def rightDepth (b : ∀ a, R a) := pairDepth b (fun i => 1+b i)
 end
 
-/-- A zero entry is encoded by `none`, including over the inverse limit. -/
-def limitEntry.{u_3} (R : Type u_3) [CommRing R] (p : ℕ) (e : Option ℕ) : R :=
-  match e with
-  | none => 0
-  | some k => p^k
-end
-end Grid
+def towerList (p k : ℕ) (e : Option ℕ) : List (Option ℕ) :=
+  (List.range k).flatMap (fun j =>
+    List.replicate ((p-1)*p^(k-(j+1))) (some (2*j+1))) ++ [e.map (fun v => v+2*k)]
 end Ducci
 
-namespace Ducci.Grid.Torsion
 
-open Finset
+namespace Ducci.DiagonalStep
+noncomputable section
+open PowerSeries Grid Function
+variable {p : ℕ} (T : Tower p) (hp : p.Prime)
 
-/-- The sum of the finite Smith exponents, with units contributing zero. -/
-def torsionLength (xs : List (Option ℕ)) : ℕ := (xs.map (·.getD 0)).sum
+abbrev F (i a : ℕ) := iterLift p (X (R := T.R a)) i
 
-/-- The number of zero diagonal entries. -/
-def freeRank (xs : List (Option ℕ)) : ℕ := xs.count none
+abbrev G (U : ∀ a, PowerSeries (T.R a)) (i a : ℕ) := (U a)^(p^i)-1
 
-/-- The quotient in the torsion formula. -/
-def geometric (p k : ℕ) : ℕ := (p+1)*(p^k-1)/(p-1)
+def profile (w : ℕ) (h g : ∀ a, PowerSeries (T.R a)) (xs : List (Option ℕ)) :=
+  KernelProfile p T.f w (fun a => blockCount (h a) (g a)) xs
 
-/-- The absolute difference between the two levels. -/
-def gap (s r : ℕ) := max s r - min s r
+abbrev D (U : ∀ a, PowerSeries (T.R a)) (i : ℕ) :=
+  profile T (p^i) (F T i) (G T U i)
 
-abbrev ZeroSlot (xs : List (Option ℕ)) := {i : Fin xs.length // xs.get i = none}
-abbrev FiniteSlot (xs : List (Option ℕ)) := {i : Fin xs.length // xs.get i ≠ none}
+def Regular (U : ∀ a, PowerSeries (T.R a)) :=
+  (∀ a, PowerSeries.map (T.π a) (U (a+1)) = U a) ∧
+  constantCoeff (U 1) = 1 ∧ coeff 1 (U 1) ≠ coeff 1 (U 1)^p
 
-variable (R : Type*) [CommRing R]
+def represents (U c : ∀ a, PowerSeries (T.R a)) (b : ∀ a, T.R a) :=
+  ∀ a, U a = 1+tangentSeed p (c a) (b a)
+abbrev H (c : ∀ a, PowerSeries (T.R a)) (b : ∀ a, T.R a) (i a : ℕ) :=
+  middleAt p (c a) (b a) (i+1)
+abbrev increment (p i : ℕ) (xs : List (Option ℕ)) :=
+  List.replicate ((p-1)*p^i) (some 1) ++ shiftEntries 2 xs
+def Intermediate (U c : ∀ a, PowerSeries (T.R a)) (b : ∀ a, T.R a)
+    (i : ℕ) (xs : List (Option ℕ)) :=
+  profile T (p^i) (F T i) (H T c b i) xs ∧
+  profile T (p^i) (H T c b i) (F T i) xs ∧
+  profile T (p^i) (H T c b i) (F T (i+1)) (raiseEntries xs) ∧
+  profile T (p^(i+1)) (F T (i+1)) (H T c b i)
+    (List.replicate (p^(i+1)-p^i) (some 0) ++ raiseEntries xs) ∧
+  D T U (i+1) (increment p i xs)
+section
+variable {A : Type*} [CommRing A]
+def pairValue (a b : A) : SeriesBlock (iterLift 2 (X (R := A)) 1) :=
+  blockMap (iterLift 2 X 1) (PowerSeries.C a + PowerSeries.C b * X)
+end
+section
+variable (S : Tower 2)
 
-/-- The finite-exponent factors. A unit contributes the zero quotient. -/
-abbrev FinitePart (p : ℕ) (xs : List (Option ℕ)) :=
-  (i : FiniteSlot xs) → R ⧸ Ideal.span { (p:R) ^ (xs.get i.val).getD 0 }
-
-end Ducci.Grid.Torsion
+abbrev slopeSeries (c : S.Limit) (a : ℕ) := PowerSeries.C (S.proj a c)
+abbrev three (c : S.Limit) (a : ℕ) := 3+slopeSeries S c a*X
+end
+section
+variable {A B : Type*} [CommRing A] [CommRing B] {w a : ℕ}
+def correction (p w : ℕ) (u : (PowerSeries A)ˣ) (v x : PowerSeries A) :=
+  -(p:PowerSeries A) * ((↑(u⁻¹):PowerSeries A)*highPart w (v*x))
+end
+end
+end Ducci.DiagonalStep
 
 namespace DucciClaims
-open Ducci Ducci.Grid Ducci.Grid.Torsion Finset
+noncomputable section
+open Ducci Ducci.Grid Ducci.DiagonalStep PowerSeries Function
+variable {p : ℕ} (T : Tower p) (hp : p.Prime)
 
-/-- Section 2.3, sum over the finite exponents. -/
-theorem torsionFiniteSum (xs : List (Option ℕ)) :
-    torsionLength xs = (xs.filterMap id).sum := by sorry
+section
+variable {U c : ∀ a, PowerSeries (T.R a)} {b : ∀ a, T.R a}
 
-/-- Section 2.3, torsion length of a concatenation. -/
-theorem torsionLengthAppend (xs ys : List (Option ℕ)) :
-    torsionLength (xs ++ ys) = torsionLength xs + torsionLength ys := by sorry
+include hp in
+theorem diagonalStep (r : Regular T U) :
+    (∀ i, ∃ xs, D T U i xs ∧ ∀ ys, D T U i ys ↔ ys.Perm xs) ∧
+    D T U 0 [scalarDepth (fun a => constantCoeff (U a)-1)] ∧
+    ∃ (v : ∀ a, PowerSeries (T.R a)) (z : ∀ a, T.R a),
+      represents T U v z ∧ (∀ a, coeff 1 (U a) = constantCoeff (v a)) ∧
+      ∀ i, (p = 2 → 0 < i) → ∀ xs, D T U i xs →
+        Intermediate T U v z i xs ∧
+        ∀ ys, D T U (i+1) ys ↔ ys.Perm (increment p i xs) := by sorry
 
-/-- Section 2.3, free rank of a concatenation. -/
-theorem torsionRankAppend (xs ys : List (Option ℕ)) :
-    freeRank (xs ++ ys) = freeRank xs + freeRank ys := by sorry
+include hp in
+theorem diagonalPrepare (r : Regular T U) :
+    ∃ (v : ∀ a, PowerSeries (T.R a)) (z : ∀ a, T.R a),
+      TangentTower p T.f T.π v z ∧ represents T U v z ∧
+      (∀ a, coeff 1 (U a) = constantCoeff (v a)) := by sorry
 
-/-- Section 2.3, torsion length of a repeated exponent. -/
-theorem torsionLengthReplicate (n c : ℕ) :
-    torsionLength (List.replicate n (some c)) = n*c := by sorry
+theorem diagonalCountsEq (u : represents T U c b) (i : ℕ) :
+    (fun a => blockCount (F T i a) (G T U i a)) = towerCounts p i c b := by sorry
 
-/-- Section 2.3, free rank of a repeated finite exponent. -/
-theorem torsionRankReplicate (n c : ℕ) :
-    freeRank (List.replicate n (some c)) = 0 := by sorry
+include hp in
+theorem diagonalDetermine {i : ℕ} {xs ys : List (Option ℕ)} (x : D T U i xs) (y : D T U i ys) :
+    xs.Perm ys := by sorry
 
-/-- Section 2.3, invariance of both quantities under permutation. -/
-theorem torsionPermInvariant {xs ys : List (Option ℕ)} (e : xs.Perm ys) :
-    torsionLength xs = torsionLength ys ∧ freeRank xs = freeRank ys := by sorry
+theorem diagonalPermutation {i : ℕ} {xs ys : List (Option ℕ)} (x : D T U i xs)
+    (eq : xs.Perm ys) : D T U i ys := by sorry
 
-/-- Section 2.3, linear growth of the truncated sum at high precision. -/
-theorem torsionMassLinear (xs : List (Option ℕ)) {a : ℕ} (ha : torsionLength xs ≤ a) :
-    truncMass a xs = torsionLength xs + a * freeRank xs := by sorry
+include hp in
+theorem diagonalList (r : Regular T U) (i : ℕ) :
+    ∃ xs, D T U i xs ∧ ∀ ys, D T U i ys ↔ ys.Perm xs := by sorry
 
-/-- Section 2.3, recovery of both quantities from the truncated sums. -/
-theorem torsionMassInvariant {xs ys : List (Option ℕ)}
-    (eq : ∀ a, truncMass a xs = truncMass a ys) :
-    torsionLength xs = torsionLength ys ∧ freeRank xs = freeRank ys := by sorry
+include hp in
+theorem diagonalInitial (r : Regular T U) :
+    D T U 0 [scalarDepth (fun a => constantCoeff (U a)-1)] := by sorry
 
-/-- Section 2.3, preservation of free rank under translation. -/
-theorem torsionRankShift (g : ℕ) (xs : List (Option ℕ)) :
-    freeRank (shiftEntries g xs) = freeRank xs := by sorry
+end
 
-/-- Section 2.3, correction for infinite exponents under translation. -/
-theorem torsionLengthShift (g : ℕ) (xs : List (Option ℕ)) :
-    torsionLength (shiftEntries g xs) + g * freeRank xs =
-      torsionLength xs + g * xs.length := by sorry
+theorem diagonalProjectDivided {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B)
+    (p : ℕ) (x y c b : A) (i : ℕ) :
+    f (dividedAt p x y c b i) = dividedAt p (f x) (f y) (f c) (f b) i := by sorry
 
-/-- Section 2.3, translation of the finite exponents alone. -/
-theorem torsionLengthShiftFinite (g : ℕ) (xs : List (Option ℕ)) :
-    torsionLength (shiftEntries g xs) =
-      torsionLength xs + g * (xs.length - freeRank xs) := by sorry
+section
+variable {U c : ∀ a, PowerSeries (T.R a)} {b : ∀ a, T.R a}
+    (t : TangentTower p T.f T.π c b)
 
-variable {p : ℕ}
+include t in
+theorem diagonalProjectH (i a : ℕ) :
+    PowerSeries.map (T.π a) (H T c b i (a+1)) = H T c b i a := by sorry
 
-/-- Section 2.3, exact division in the geometric term. -/
-theorem torsionGeometricExact (hp : 2 ≤ p) (k : ℕ) :
-    (p-1) * ((p+1) * ∑ j ∈ range k, p^j) = (p+1)*(p^k-1) := by sorry
+theorem diagonalProjectF (i a : ℕ) : PowerSeries.map (T.π a) (F T i (a+1)) = F T i a := by sorry
 
-/-- Section 2.3, the geometric series identity. -/
-theorem torsionGeometricSum (hp : 2 ≤ p) (k : ℕ) :
-    geometric p k = (p+1) * ∑ j ∈ range k, p^j := by sorry
+include t hp in
+theorem diagonalHOrder (i a : ℕ) : InitialOrder (p:T.R a) (p^i) (H T c b i a) := by sorry
 
-/-- Section 2.3, successive differences of the geometric term. -/
-theorem torsionGeometricStep (hp : 2 ≤ p) (k : ℕ) :
-    geometric p (k+1) = geometric p k + (p+1)*p^k := by sorry
+include hp in
+theorem diagonalUpperRelation (u : represents T U c b) (i a : ℕ) :
+    G T U (i+1) a = (c a)^(p^(i+1)) * F T (i+1) a + (p:PowerSeries (T.R a))*H T c b i a := by sorry
 
-/-- Section 2.3, number of entries at equal levels. -/
-theorem torsionTowerWidth (hp : 2 ≤ p) (k : ℕ) (c : Option ℕ) :
-    (towerList p k c).length = p^k := by sorry
+include t hp in
+theorem diagonalAssociates (u : represents T U c b) (i : ℕ) (hi : p = 2 → 0 < i) (a : ℕ) :
+    (∃ v : (PowerSeries (T.R (a+1)))ˣ,
+      F T i (a+1) ∣ H T c b i (a+1) - (v:PowerSeries (T.R (a+1))) * G T U i (a+1)) ∧
+    (∃ l : (PowerSeries (T.R (a+1)))ˣ,
+      H T c b i (a+1) ∣ F T (i+1) (a+1) -
+        (l:PowerSeries (T.R (a+1)))*((p:PowerSeries (T.R (a+1)))*F T i (a+1))) := by sorry
 
-/-- Section 2.3, free rank at equal levels. -/
-theorem torsionTowerRank (p k : ℕ) (c : Option ℕ) :
-    freeRank (towerList p k c) = if c = none then 1 else 0 := by sorry
+include t hp in
+theorem diagonalLowerExchange (u : represents T U c b) (i : ℕ) (hi : p = 2 → 0 < i) (a : ℕ) :
+    blockCount (H T c b i a) (F T i a) = blockCount (F T i a) (H T c b i a) ∧
+      blockCount (F T i a) (H T c b i a) = blockCount (F T i a) (G T U i a) := by sorry
 
-/-- Section 2.3, equal levels with the terminal entry. -/
-theorem torsionTowerLength (hp : 2 ≤ p) (k : ℕ) (c : Option ℕ) :
-    torsionLength (towerList p k c) + 2*k * freeRank (towerList p k c) =
-      geometric p k + c.getD 0 := by sorry
+include t hp in
+theorem diagonalFirstShift (u : represents T U c b) (i : ℕ) (hi : p = 2 → 0 < i) (a : ℕ) :
+    blockCount (H T c b i (a+1)) (F T (i+1) (a+1)) =
+      p^(T.f*p^i)*blockCount (H T c b i a) (F T i a) := by sorry
 
-/-- Section 2.3, level sum in terms of the minimum and the gap. -/
-theorem torsionGapBalance (s r : ℕ) : 2*min s r + gap s r = s+r := by sorry
+include t hp in
+theorem diagonalFinalShift (u : represents T U c b) (i a : ℕ) :
+    blockCount (F T (i+1) (a+1)) (G T U (i+1) (a+1)) =
+      p^(T.f*p^(i+1))*blockCount (F T (i+1) a) (H T c b i a) := by sorry
 
-/-- Section 2.3, one free summand exactly at infinite depth. -/
-theorem torsionLocalRank (p s r : ℕ) (c : Option ℕ) :
-    freeRank (localEntries p s r c) = if c = none then 1 else 0 := by sorry
+end
 
-/-- Section 2.3, unsigned identity with free rank correction. -/
-theorem torsionLocalBalance (hp : 2 ≤ p) (s r : ℕ) (c : Option ℕ) :
-    torsionLength (localEntries p s r c) + (s+r)*freeRank (localEntries p s r c) =
-      geometric p (min s r) + gap s r * p^min s r + c.getD 0 := by sorry
+theorem diagonalTwoRaises (xs : List (Option ℕ)) :
+    raiseEntries (raiseEntries xs) = shiftEntries 2 xs := by sorry
 
-/-- Section 2.3, finite depth and zero free rank. -/
-theorem torsionLocalFinite (hp : 2 ≤ p) (s r c : ℕ) :
-    torsionLength (localEntries p s r (some c)) =
-      geometric p (min s r) + gap s r * p^min s r + c ∧
-    freeRank (localEntries p s r (some c)) = 0 := by sorry
+theorem diagonalAddUnits (p i : ℕ) (xs : List (Option ℕ)) :
+    raiseEntries (List.replicate (p^(i+1)-p^i) (some 0) ++ raiseEntries xs) =
+      increment p i xs := by sorry
 
-/-- Section 2.3, infinite depth and one free summand. -/
-theorem torsionLocalInfinite (hp : 2 ≤ p) (s r : ℕ) :
-    torsionLength (localEntries p s r none) + (s+r) =
-      geometric p (min s r) + gap s r * p^min s r ∧
-    freeRank (localEntries p s r none) = 1 := by sorry
+section
+variable {U c : ∀ a, PowerSeries (T.R a)} {b : ∀ a, T.R a}
 
-/-- Section 2.3, the signed length formula at a single residue zero. -/
-theorem torsionLocalFormula (hp : 2 ≤ p) (s r : ℕ) (c : Option ℕ) :
-    (torsionLength (localEntries p s r c) : ℤ) =
-      ↑((p+1)*(p^min s r-1)/(p-1)) + ↑((max s r - min s r) * p^min s r) +
-      (match c with
-       | some n => (n : ℤ)
-       | none => -(↑(s+r) : ℤ)) := by sorry
+include hp in
+theorem diagonalDoubleExchange (t : TangentTower p T.f T.π c b) (u : represents T U c b)
+    (i : ℕ) (hi : p = 2 → 0 < i) {xs : List (Option ℕ)}
+    (x : D T U i xs) : Intermediate T U c b i xs := by sorry
 
-/-- Section 2.3, either level zero including the origin. -/
-theorem torsionAxes (hp : 2 ≤ p) {s r : ℕ} (h : s = 0 ∨ r = 0) (c : Option ℕ) :
-    torsionLength (localEntries p s r c) = (c.map (· + (s+r))).getD 0 ∧
-    freeRank (localEntries p s r c) = if c = none then 1 else 0 := by sorry
+end
 
-/-- Section 2.3, positivity and translation of each intermediate exponent. -/
-theorem torsionRowShift {s r i : ℕ} (hi : i < min s r) :
-    0 < min s r + min s r + 1 - 2*(i+1) ∧
-    s+r+1-2*(i+1) = min s r + min s r + 1 - 2*(i+1) + gap s r := by sorry
+include hp in
+theorem diagonalExactDepth {k : ℕ} {u : T.Limit} (hu : IsUnit u) :
+    scalarDepth (fun a => T.proj a ((p:T.Limit)^k*u)) = some k := by sorry
 
-/-- Section 2.3, absence of free summands among intermediate rows. -/
-theorem torsionMiddleRank (p s r count k : ℕ) :
-    freeRank (middleRow p s r count k) = 0 := by sorry
+section
+variable {A : Type*} [CommRing A]
 
-/-- Section 2.3, weighted sum over intermediate rows. -/
-theorem torsionMiddleSum (p s r count k : ℕ) :
-    torsionLength (middleRow p s r count k) =
-      count * ∑ i ∈ range k, (p-1)*p^i*(s+r+1-2*(i+1)) := by sorry
+theorem diagonalFirstH (k : PowerSeries A) :
+    middleAt 2 k 1 1 = dividedH 2 X (tangentSeed 2 k 1) k (PowerSeries.C 1) := by sorry
 
-/-- Section 2.3, permutation into intermediate rows and a terminal entry. -/
-theorem torsionLocalRows (hp : 2 ≤ p) (s r : ℕ) (c : Option ℕ) :
-    (shiftEntries (gap s r) (towerList p (min s r) c)).Perm
-      (middleRow p s r 1 (min s r) ++ [c.map (· + (s+r))]) := by sorry
+theorem diagonalHConstant (k : PowerSeries A) :
+    constantCoeff (middleAt 2 k 1 1) = 4 := by sorry
 
-/-- Section 2.3, the exact contribution of the terminal depth. -/
-theorem torsionLocalDecomposition (hp : 2 ≤ p) (s r : ℕ) (c : Option ℕ) :
-    torsionLength (localEntries p s r c) =
-      torsionLength (middleRow p s r 1 (min s r)) + (c.map (· + (s+r))).getD 0 := by sorry
+theorem diagonalDyadicModFour (h₂ : (2:A) ≠ 0) (h₄ : (4:A) = 0) (k : PowerSeries A) :
+    blockMap X (middleAt 2 k 1 1) = 0 ∧
+      blockMap X (tangentSeed 2 k 1) ≠ 0 ∧
+      ¬ ∃ v : (SeriesBlock (X (R := A)))ˣ,
+        blockMap X (middleAt 2 k 1 1) =
+          (v:SeriesBlock X) * blockMap X (tangentSeed 2 k 1) := by sorry
 
-/-- Section 2.3, equal levels before subtraction. -/
-theorem torsionMiddleEqual (hp : 2 ≤ p) (k : ℕ) :
-    torsionLength (middleRow p k k 1 k) + 2*k = geometric p k := by sorry
+theorem diagonalPairProduct (u v x y : A) :
+    pairValue u v * pairValue x y = pairValue (u*x) (v*x + (u-2*v)*y) := by sorry
 
-/-- Section 2.3, length of the intermediate rows at equal levels. -/
-theorem torsionMiddleEqualSub (hp : 2 ≤ p) (k : ℕ) :
-    torsionLength (middleRow p k k 1 k) = (p+1)*(p^k-1)/(p-1) - 2*k := by sorry
+theorem diagonalDyadicMatrix (c : PowerSeries A) (b t : A) (ht : X+2 ∣ c-PowerSeries.C t) :
+    (∀ x y : A, blockMap (iterLift 2 X 1) (iterLift 2 (tangentSeed 2 c b) 1) * pairValue x y =
+      2 * pairValue (binaryA b*x) (binaryE b t*x + (binaryA b-2*binaryE b t)*y)) ∧
+    binaryA b * (binaryA b - 2*binaryE b t) = 4*b*(1+b)*(b-t)*(1+b-t) := by sorry
 
-/-- Section 2.3, correction at unequal levels. -/
-theorem torsionMiddleUnequal (hp : 2 ≤ p) (s r : ℕ) :
-    torsionLength (middleRow p s r 1 (min s r)) =
-      torsionLength (middleRow p (min s r) (min s r) 1 (min s r)) +
-      gap s r * (p^min s r - 1) := by sorry
+end
 
-section Global
+section
+variable (S : Tower 2)
 
-variable {b t : ℕ}
+theorem diagonalThreeTower {c : S.Limit} (h : S.red c ≠ (S.red c)^2) :
+    TangentTower 2 S.f S.π (slopeSeries S c) (fun _ => 1) := by sorry
 
-/-- Section 2.3, both quantities summed over residue zeros. -/
-theorem torsionEntriesInvariants (p s r m : ℕ) (Z : Finset (Charts b t))
-    (depth : Charts b t → Option ℕ) :
-    torsionLength (entries p s r m Z depth) =
-      ∑ u ∈ Z, torsionLength (localEntries p s r (depth u)) ∧
-    freeRank (entries p s r m Z depth) =
-      ∑ u ∈ Z, freeRank (localEntries p s r (depth u)) := by sorry
+theorem diagonalThreeRepr (c : S.Limit) : represents S (three S c) (slopeSeries S c) (fun _ => 1) := by sorry
 
-/-- Section 2.3, cardinality of the subset of infinite depths. -/
-theorem torsionEntriesRank (p s r m : ℕ) (Z : Finset (Charts b t))
-    (depth : Charts b t → Option ℕ) :
-    freeRank (entries p s r m Z depth) = (Z.filter fun u => depth u = none).card := by sorry
+theorem diagonalThreeException {c : S.Limit} (h : S.red c ≠ (S.red c)^2) :
+    D S (three S c) 0 [some 1] ∧ D S (three S c) 1 [some 1,some 4] ∧
+      ¬D S (three S c) 1 (increment 2 0 [some 1]) ∧
+      blockMap X (middleAt 2 (slopeSeries S c 2) 1 1) = 0 ∧
+      blockMap X (tangentSeed 2 (slopeSeries S c 2) 1) ≠ 0 := by sorry
 
-/-- Section 2.3, full table including units and free entries. -/
-theorem torsionEntriesBalance (hp : 2 ≤ p) (s r m : ℕ) (Z : Finset (Charts b t))
-    (depth : Charts b t → Option ℕ) :
-    torsionLength (entries p s r m Z depth) + (s+r)*freeRank (entries p s r m Z depth) =
-      Z.card * (geometric p (min s r) + gap s r * p^min s r) +
-      ∑ u ∈ Z, (depth u).getD 0 := by sorry
+end
 
-/-- Section 2.3, explicit length of the full table. -/
-theorem torsionEntriesLengthFormula (hp : 2 ≤ p) (s r m : ℕ) (Z : Finset (Charts b t))
-    (depth : Charts b t → Option ℕ) :
-    torsionLength (entries p s r m Z depth) =
-      Z.card * (geometric p (min s r) + gap s r * p^min s r) +
-      (∑ u ∈ Z, (depth u).getD 0) - (s+r)*(Z.filter fun u => depth u = none).card := by sorry
+theorem diagonalThreeExists :
+    ∃ (S : Tower 2) (c : S.Limit), S.red c ≠ (S.red c)^2 ∧
+      D S (three S c) 0 [some 1] ∧ D S (three S c) 1 [some 1,some 4] ∧
+      ¬D S (three S c) 1 (increment 2 0 [some 1]) := by sorry
 
-end Global
+section
+variable {A B : Type*} [CommRing A] [CommRing B] {w a : ℕ}
 
-section Cokernel
+theorem diagonalHighMap (f : A →+* B) (z : PowerSeries A) :
+    PowerSeries.map f (highPart w z) = highPart w (PowerSeries.map f z) := by sorry
 
-/-- Section 2.3, number of coordinates contributing to the free part. -/
-theorem torsionZeroSlots (xs : List (Option ℕ)) :
-    Fintype.card (ZeroSlot xs) = freeRank xs := by sorry
+theorem diagonalCorrectionAdd (p w : ℕ) (u : (PowerSeries A)ˣ) (v x y : PowerSeries A) :
+    correction p w u v (x+y) = correction p w u v x + correction p w u v y := by sorry
 
-/-- Section 2.3, sum indexed by the cyclic quotient factors. -/
-theorem torsionFiniteSlots (xs : List (Option ℕ)) :
-    (∑ i : FiniteSlot xs, (xs.get i.val).getD 0) = torsionLength xs := by sorry
+theorem diagonalCorrectionSmall (p w : ℕ) (u : (PowerSeries A)ˣ) (v x : PowerSeries A) (n : ℕ) :
+    (p:PowerSeries A)^n ∣ (correction p w u v)^[n] x := by sorry
 
-variable (R : Type*) [CommRing R]
+theorem diagonalFiniteSumInverse (p w : ℕ) (u : (PowerSeries A)ˣ) (v y : PowerSeries A) (n : ℕ) :
+    let C := correction p w u v
+    let z := ∑ j ∈ Finset.range n, C^[j] y
+    z - C z = y-C^[n] y := by sorry
 
-/-- Section 2.3, annihilation of the finite part by the indicated power. -/
-theorem torsionFiniteAnnihilator (p : ℕ) (xs : List (Option ℕ)) (z : FinitePart R p xs) :
-    (p:R)^torsionLength xs • z = 0 := by sorry
+theorem diagonalHighFactor {h : PowerSeries A} (u : (PowerSeries A)ˣ) (v : PowerSeries A)
+    (eq : h = X^w * (u:PowerSeries A) + PowerSeries.C (p:A)*v) (z : PowerSeries A) :
+    highPart w (h*z) = (u:PowerSeries A)*(z-correction p w u v z) := by sorry
 
-variable {R} {V : Type*} [AddCommGroup V] [Module R V]
+theorem diagonalFiniteInverse (nil : (p:A)^a = 0) {h : PowerSeries A}
+    (u : (PowerSeries A)ˣ) (v : PowerSeries A)
+    (eq : h = X^w * (u:PowerSeries A) + PowerSeries.C (p:A)*v) (x : PowerSeries A) :
+    highPart w (h * ∑ j ∈ Finset.range a,
+      (correction p w u v)^[j] ((↑(u⁻¹):PowerSeries A)*x)) = x := by sorry
 
-/-- Section 2.3, cokernel splitting from linear Smith coordinates. -/
-theorem torsionDiagonalCokernel {xs : List (Option ℕ)} (p : ℕ) (T : V → V)
-    (u v : V ≃ₗ[R] (Fin xs.length → R))
-    (diag : ∀ x i, v (T x) i = limitEntry R p (xs.get i) * u x i) :
-    ∃ f : V →ₗ[R] V, (∀ x, f x = T x) ∧
-      Nonempty ((V ⧸ f.range) ≃ₗ[R] ((Fin (freeRank xs) → R) × FinitePart R p xs)) := by sorry
+end
 
-end Cokernel
+section
+variable {w : ℕ} {h : PowerSeries T.Limit}
 
-section Determinant
+include hp in
+theorem diagonalIntegralDivision (ord : InitialOrder (p:T.Limit) w h) :
+    Bijective (fun z => highPart w (h*z)) := by sorry
 
-/-- Section 2.3, product of the Smith entries. -/
-theorem torsionDiagonalProduct (R : Type*) [CommRing R] (p : ℕ) (xs : List (Option ℕ)) :
-    (xs.map (limitEntry R p)).prod =
-      if freeRank xs = 0 then (p:R)^torsionLength xs else 0 := by sorry
+include hp in
+theorem diagonalIntegralRemainder (ord : InitialOrder (p:T.Limit) w h) (z : PowerSeries T.Limit) :
+    ∃! pair : PowerSeries T.Limit × (Fin w → T.Limit),
+      z = h*pair.1 + shortSeries w pair.2 := by sorry
 
-/-- Section 2.3, determinant in diagonal coordinates. -/
-theorem torsionDiagonalDet (R : Type*) [CommRing R] (p : ℕ) (xs : List (Option ℕ)) :
-    (Matrix.diagonal (fun i => limitEntry R p (xs.get i))).det =
-      if freeRank xs = 0 then (p:R)^torsionLength xs else 0 := by sorry
+include hp in
+theorem diagonalShortBasis (ord : InitialOrder (p:T.Limit) w h) :
+    Bijective (shortMap w h) := by sorry
 
-/-- Section 2.3, nonvanishing of powers in the inverse limit. -/
-theorem torsionIntegralPowerNe (hp : 2 ≤ p) (n : ℕ) : (p : Integral p)^n ≠ 0 := by sorry
+end
 
-/-- Section 2.3, vanishing of the Smith determinant and positive free rank. -/
-theorem torsionDiagonalDetZero (hp : 2 ≤ p) (xs : List (Option ℕ)) :
-    (Matrix.diagonal (fun i => limitEntry (Integral p) p (xs.get i))).det = 0 ↔
-      0 < freeRank xs := by sorry
+section
+variable {A : Type*} [CommRing A]
 
-end Determinant
+theorem diagonalGeometricJ (p : ℕ) (g t : A) :
+    dividedJ p g t = ∑ j ∈ Finset.range (p-2+1), g^j*t^(p-2-j) := by sorry
 
-/-- Section 2.3, integral grid theorem with both invariants and the cokernel. -/
-theorem integralGridTorsion {p b t : ℕ} (hp : p.Prime) [NeZero b] [NeZero t]
-    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p) :
-    ∃ (S : Tower p) (z : Roots (S.R 1) b) (w : Roots (S.R 1) t),
-      (∀ x : S.R 1, x^b = 1 ↔ ∃ i, z.val i = x) ∧
-      (∀ y : S.R 1, y^t = 1 ↔ ∃ j, w.val j = y) ∧
-      ∀ {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
-        (A : Matrix I I (Symbol2 (Integral p))),
-        S.logarithmicTest hp b t (detAt S.co hp (levels A) 1) →
-        ∃ (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t),
-          Z 1 = z ∧ W 1 = w ∧
-          (∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i) ∧
-          (∀ a i, S.π a ((W (a+1)).val i) = (W a).val i) ∧
-          ∀ s r, ∃ depth : Charts b t → Option ℕ,
-            let G := detAt S.co hp (levels A)
-            let zeros := zeroGrid (G 1) z w
-            let xs := entries p s r (Fintype.card I) zeros depth
-            (∀ u ∈ zeros, ∀ a : ℕ,
-              signedValueZero p s r (G (a+1)) ((Z (a+1)).val u.1) ((W (a+1)).val u.2)
-                ↔ a+1 ≤ (depth u).getD (a+1)) ∧
-            KernelProfile p 1 (Fintype.card I * (b*p^s) * (t*p^r))
-              (fun a => globalCount (b*p^s) (t*p^r) (levels A a)) xs ∧
-            (∀ u ∈ zeros, depth u = none ↔ ∀ a : ℕ,
-              signedValueZero p s r (G (a+1)) ((Z (a+1)).val u.1) ((W (a+1)).val u.2)) ∧
-            freeRank xs = (zeros.filter fun u => depth u = none).card ∧
-            torsionLength xs = (∑ u ∈ zeros, torsionLength (localEntries p s r (depth u))) ∧
-            torsionLength xs + (s+r)*freeRank xs =
-              zeros.card * (geometric p (min s r) + gap s r * p^min s r) +
-              (∑ u ∈ zeros, (depth u).getD 0) ∧
-            (∀ a ≥ torsionLength xs, globalCount (b*p^s) (t*p^r) (levels A a) =
-              p^(torsionLength xs + a*freeRank xs)) ∧
-            let V := I → Array2 (Integral p) (b*p^s) (t*p^r)
-            ((Matrix.diagonal (fun i => limitEntry (Integral p) p (xs.get i))).det = 0 ↔
-              0 < freeRank xs) ∧
-            (∃ u v : V ≃ₗ[Integral p] (Fin xs.length → Integral p),
-              ∀ x i, v (matrixAct A x) i = limitEntry (Integral p) p (xs.get i) * u x i) ∧
-            ∃ f : V →ₗ[Integral p] V, (∀ x, f x = matrixAct A x) ∧
-              Nonempty ((V ⧸ f.range) ≃ₗ[Integral p]
-                ((Fin (freeRank xs) → Integral p) × FinitePart (Integral p) p xs)) := by sorry
+include hp in
+theorem diagonalPthDifference (g k f z : A) (eq : g = k*f + p*z) :
+    g^p - (k*f)^p = p*z*(g^(p-1)+k*f*dividedJ p g (k*f)) := by sorry
 
+include hp in
+theorem diagonalLiftFormula (v z : A) (e : z = p*v) :
+    (1+z)^p - 1 = (p:A)*z*(1+z*binTail p z+v*z^(p-2)) := by sorry
+
+include hp in
+theorem diagonalMiddleConstant (c : PowerSeries A) (b : A) (i : ℕ) :
+    (p:A)*constantCoeff (middleAt p c b i) = (1+p*b)^(p^i)-1 := by sorry
+
+end
+
+section
+variable (c : PowerSeries T.Limit) (b : T.Limit)
+
+include hp in
+theorem diagonalOrderIff (h : PowerSeries T.Limit) (w : ℕ) :
+    InitialOrder (p:T.Limit) w h ↔
+      coeff w (PowerSeries.map T.red h) ≠ 0 ∧
+        ∀ j < w, coeff j (PowerSeries.map T.red h) = 0 := by sorry
+
+include hp in
+theorem diagonalIntegralF (i : ℕ) :
+    InitialOrder (p:T.Limit) (p^i) (iterLift p X i) := by sorry
+
+include hp in
+theorem diagonalLeadingSymbol (i : ℕ) :
+    let γ := T.red (constantCoeff c)
+    let Hbar := PowerSeries.map T.red (middleAt p c b (i+1))
+    (∀ j < p^i, coeff j Hbar = 0) ∧
+    coeff (p^i) Hbar = (γ-γ^p)^(p^i) := by sorry
+
+include hp in
+theorem diagonalIntegralH (i : ℕ) :
+    InitialOrder (p:T.Limit) (p^i) (middleAt p c b (i+1)) ↔
+      T.red (constantCoeff c) ≠ T.red (constantCoeff c)^p := by sorry
+
+include hp in
+theorem diagonalIntegralBases (slope : T.red (constantCoeff c) ≠ T.red (constantCoeff c)^p)
+    (i : ℕ) :
+    Bijective (shortMap (p^i) (iterLift p (X (R := T.Limit)) i)) ∧
+    Bijective (shortMap (p^i) (middleAt p c b (i+1))) := by sorry
+
+include hp in
+theorem diagonalDyadicEven (i : ℕ) (hi : 0 < i) :
+    (p:T.Limit) ∣ constantCoeff (middleAt p c b i) := by sorry
+
+end
+
+section
+variable {I : Type*} [Fintype I] [DecidableEq I]
+
+/-- Entrywise reduction of the coefficients. -/
+def diagonalMatrix {R S : Type} [CommRing R] [CommRing S] (f : R →+* S)
+    (A : Matrix I I (Polynomial (PowerSeries R))) : Matrix I I (Polynomial (PowerSeries S)) :=
+  (Polynomial.mapRingHom (PowerSeries.map f)).mapMatrix A
+
+include hp in
+theorem diagonalUnitFactor (P : Polynomial (PowerSeries T.Limit)) (u : PowerSeries T.Limit)
+    (hu : P.IsRoot u) (near : T.red (constantCoeff u) = 1)
+    (simple : T.red (constantCoeff (P.derivative.eval 1)) ≠ 0) :
+    ∃ Q, P = (Polynomial.X - Polynomial.C u)*Q ∧ IsUnit (Q.eval 1) := by sorry
+
+include hp in
+theorem diagonalMatrixProfile (A : Matrix I I (Polynomial (PowerSeries T.Limit)))
+    (zero : constantCoeff ((diagonalMatrix (T.proj 1) A).det.eval 1) = 0)
+    (simple : constantCoeff ((diagonalMatrix (T.proj 1) A).det.derivative.eval 1) ≠ 0)
+    (outside : ∀ z : T.R 1, z = z^p →
+      coeff 1 ((diagonalMatrix (T.proj 1) A).det.eval 1) +
+        z*constantCoeff ((diagonalMatrix (T.proj 1) A).det.derivative.eval 1) ≠ 0) :
+    ∃ U : PowerSeries T.Limit,
+      A.det.IsRoot U ∧
+      (∃ Q, A.det = (Polynomial.X - Polynomial.C U)*Q ∧ IsUnit (Q.eval 1)) ∧
+      Regular T (fun a => PowerSeries.map (T.proj a) U) ∧
+      (∀ s j a, shiftBlockCount (p^s) (p^j) (diagonalMatrix (T.proj (a+1)) A) =
+        blockCount (F T s (a+1)) ((PowerSeries.map (T.proj (a+1)) U)^(p^j)-1)) ∧
+      (∀ i, ∃ xs, D T (fun a => PowerSeries.map (T.proj a) U) i xs ∧
+        ∀ ys, D T (fun a => PowerSeries.map (T.proj a) U) i ys ↔ ys.Perm xs) ∧
+      (∀ i, (p = 2 → 0 < i) → ∀ xs, D T (fun a => PowerSeries.map (T.proj a) U) i xs →
+        ∀ ys, D T (fun a => PowerSeries.map (T.proj a) U) (i+1) ys ↔
+          ys.Perm (increment p i xs)) := by sorry
+
+end
+
+/-- Explicit terminal list for two possibly unequal indices.
+The evaluation v is used at two, with X=-2. -/
+def diagonalListAt (b v : ∀ i, T.R i) (s j : ℕ) :=
+  let k := min s j
+  let dep := if p = 2 ∧ 0 < k then signedMaximum b v else originDepth p b
+  let mixed := List.replicate (p^s-p^k) (some 0) ++
+    shiftEntries (max s j-k) (towerList p k dep)
+  if p = 2 then
+    match s,j with
+    | 0,l+1 => shiftEntries (l+1) [rightDepth b]
+    | l+1,0 => List.replicate (2^(l+1)-1) (some 0) ++
+        shiftEntries (l+1) [pairDepth b (fun a => b a-v a)]
+    | _,_ => mixed
+  else mixed
+
+include hp in
+theorem diagonalRectangular {U : ∀ a, PowerSeries (T.R a)} (r : Regular T U) :
+    ∃ (c : ∀ a, PowerSeries (T.R a)) (b v : ∀ a, T.R a),
+      represents T U c b ∧ TangentTower p T.f T.π c b ∧
+      (p = 2 → ∀ a, X+2 ∣ c a-PowerSeries.C (v a)) ∧
+      ∀ s j, profile T (p^s) (F T s) (G T U j) (diagonalListAt T b v s j) := by sorry
+
+section
+variable (S : Tower 2)
+
+def diagonalHalf (b v : ∀ a, S.R a) (s : Bool × Bool) (a : ℕ) : S.R a :=
+  b a + ((if s.1 then -v a else 0) + (if s.2 then 1 else 0))
+
+def diagonalSignedOrder (b v : ∀ a, S.R a) (s : Bool × Bool) : Option ℕ :=
+  scalarDepth (fun i => (↑(2 : ℕ) : S.R i)*diagonalHalf S b v s i)
+
+theorem diagonalThreeProduct {c : S.Limit} (h : S.red c ≠ (S.red c)^2) :
+    scalarDepth (fun i => 4*(1-S.proj i c)*(2-S.proj i c)) = some 2 := by sorry
+
+variable {c : ∀ a, PowerSeries (S.R a)} {b : ∀ a, S.R a}
+    (t : TangentTower 2 S.f S.π c b) (v : ∀ a, S.R a)
+    (ev : ∀ a, X+2 ∣ c a-PowerSeries.C (v a))
+
+include t ev in
+theorem diagonalFirstDigit : v 1 = constantCoeff (c 1) := by sorry
+
+include t ev in
+theorem diagonalFourDigits :
+    Injective (fun s => diagonalHalf S b v s 1) ∧
+      ∀ s, diagonalHalf S b v s 1 = b 1 + ((if s.1 then constantCoeff (c 1) else 0) +
+        (if s.2 then 1 else 0)) := by sorry
+
+include t ev in
+theorem diagonalSignOrder (s : Bool × Bool) (a : ℕ) :
+    a ≤ (diagonalSignedOrder S b v s).getD a ↔ 2*diagonalHalf S b v s a = 0 := by sorry
+
+include t ev in
+theorem diagonalSignedTest (G : ∀ i, Polynomial (PowerSeries (S.R i)))
+    (root : ∀ i, (G i).IsRoot (1+tangentSeed 2 (c i) (b i)))
+    (simple : ∀ i, IsUnit (constantCoeff ((G (i+1)).derivative.eval 1)))
+    (s : Bool × Bool) (a : ℕ) :
+    (if s.1 then X+2 else X) ∣ (G (a+1)).eval (if s.2 then -1 else 1) ↔
+      a+1 ≤ (diagonalSignedOrder S b v s).getD (a+1) := by sorry
+
+include t ev in
+theorem diagonalSingleLayer {s : Bool × Bool} (h : diagonalHalf S b v s 1 ≠ 0) : diagonalSignedOrder S b v s = some 1 := by sorry
+
+include t ev in
+theorem diagonalSignedSum (L : Finset (Bool × Bool)) (h : L.Nonempty) :
+    ∃ s ∈ L, (∀ r ∈ L, r ≠ s → diagonalSignedOrder S b v r = some 1) ∧
+      (∀ a, a ≤ (diagonalSignedOrder S b v s).getD a ↔ ∃ r ∈ L, a ≤ (diagonalSignedOrder S b v r).getD a) ∧
+      ∀ a : ℕ, 0 < a →
+        (∑ r ∈ L, min a ((diagonalSignedOrder S b v r).getD a)) =
+          L.card-1 + min a ((diagonalSignedOrder S b v s).getD a) := by sorry
+
+end
+
+end
 end DucciClaims

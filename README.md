@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers torsion length, free rank and the integral cokernel in Section 2.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/49cf414324dc5e14b9123f6575543f9dab7a6068)
+This comparison covers the repeated diagonal step and the dyadic examples in Section 2.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/0c96b6c5d9604d6a4be82fd673fb3e42d5ce9620)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

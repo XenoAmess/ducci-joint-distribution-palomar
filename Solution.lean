@@ -1,326 +1,480 @@
 module
-
-public import Torsion
-
+public import DiagonalStep
 @[expose] public section
 
 namespace DucciClaims
-open Ducci Ducci.Grid Ducci.Grid.Torsion Finset
+noncomputable section
+open Ducci Ducci.Grid Ducci.DiagonalStep PowerSeries Function
+variable {p : ℕ} (T : Tower p) (hp : p.Prime)
 
-/-- Section 2.3, sum over the finite exponents. -/
-theorem torsionFiniteSum (xs : List (Option ℕ)) :
-    torsionLength xs = (xs.filterMap id).sum :=
-  Ducci.Grid.Torsion.finite_sum xs
+section
+variable {U c : ∀ a, PowerSeries (T.R a)} {b : ∀ a, T.R a}
 
-/-- Section 2.3, torsion length of a concatenation. -/
-theorem torsionLengthAppend (xs ys : List (Option ℕ)) :
-    torsionLength (xs ++ ys) = torsionLength xs + torsionLength ys :=
-  Ducci.Grid.Torsion.length_append xs ys
+include hp in
+theorem diagonalStep (r : Regular T U) :
+    (∀ i, ∃ xs, D T U i xs ∧ ∀ ys, D T U i ys ↔ ys.Perm xs) ∧
+    D T U 0 [scalarDepth (fun a => constantCoeff (U a)-1)] ∧
+    ∃ (v : ∀ a, PowerSeries (T.R a)) (z : ∀ a, T.R a),
+      represents T U v z ∧ (∀ a, coeff 1 (U a) = constantCoeff (v a)) ∧
+      ∀ i, (p = 2 → 0 < i) → ∀ xs, D T U i xs →
+        Intermediate T U v z i xs ∧
+        ∀ ys, D T U (i+1) ys ↔ ys.Perm (increment p i xs) := by
+  exact Ducci.DiagonalStep.lemma_2_1 T hp r
 
-/-- Section 2.3, free rank of a concatenation. -/
-theorem torsionRankAppend (xs ys : List (Option ℕ)) :
-    freeRank (xs ++ ys) = freeRank xs + freeRank ys :=
-  Ducci.Grid.Torsion.rank_append xs ys
+include hp in
+theorem diagonalPrepare (r : Regular T U) :
+    ∃ (v : ∀ a, PowerSeries (T.R a)) (z : ∀ a, T.R a),
+      TangentTower p T.f T.π v z ∧ represents T U v z ∧
+      (∀ a, coeff 1 (U a) = constantCoeff (v a)) := by
+  exact Ducci.DiagonalStep.prepare T hp r
 
-/-- Section 2.3, torsion length of a repeated exponent. -/
-theorem torsionLengthReplicate (n c : ℕ) :
-    torsionLength (List.replicate n (some c)) = n*c :=
-  Ducci.Grid.Torsion.length_replicate n c
+theorem diagonalCountsEq (u : represents T U c b) (i : ℕ) :
+    (fun a => blockCount (F T i a) (G T U i a)) = towerCounts p i c b := by
+  exact Ducci.DiagonalStep.counts_eq T u i
 
-/-- Section 2.3, free rank of a repeated finite exponent. -/
-theorem torsionRankReplicate (n c : ℕ) :
-    freeRank (List.replicate n (some c)) = 0 :=
-  Ducci.Grid.Torsion.rank_replicate n c
+include hp in
+theorem diagonalDetermine {i : ℕ} {xs ys : List (Option ℕ)} (x : D T U i xs) (y : D T U i ys) :
+    xs.Perm ys := by
+  exact Ducci.DiagonalStep.determine T hp x y
 
-/-- Section 2.3, invariance of both quantities under permutation. -/
-theorem torsionPermInvariant {xs ys : List (Option ℕ)} (e : xs.Perm ys) :
-    torsionLength xs = torsionLength ys ∧ freeRank xs = freeRank ys :=
-  Ducci.Grid.Torsion.perm_invariant e
+theorem diagonalPermutation {i : ℕ} {xs ys : List (Option ℕ)} (x : D T U i xs)
+    (eq : xs.Perm ys) : D T U i ys := by
+  exact Ducci.DiagonalStep.permutation T x eq
 
-/-- Section 2.3, linear growth of the truncated sum at high precision. -/
-theorem torsionMassLinear (xs : List (Option ℕ)) {a : ℕ} (ha : torsionLength xs ≤ a) :
-    truncMass a xs = torsionLength xs + a * freeRank xs :=
-  Ducci.Grid.Torsion.mass_linear xs ha
+include hp in
+theorem diagonalList (r : Regular T U) (i : ℕ) :
+    ∃ xs, D T U i xs ∧ ∀ ys, D T U i ys ↔ ys.Perm xs := by
+  exact Ducci.DiagonalStep.diagonal_list T hp r i
 
-/-- Section 2.3, recovery of both quantities from the truncated sums. -/
-theorem torsionMassInvariant {xs ys : List (Option ℕ)}
-    (eq : ∀ a, truncMass a xs = truncMass a ys) :
-    torsionLength xs = torsionLength ys ∧ freeRank xs = freeRank ys :=
-  Ducci.Grid.Torsion.mass_invariant eq
+include hp in
+theorem diagonalInitial (r : Regular T U) :
+    D T U 0 [scalarDepth (fun a => constantCoeff (U a)-1)] := by
+  exact Ducci.DiagonalStep.initial T hp r
 
-/-- Section 2.3, preservation of free rank under translation. -/
-theorem torsionRankShift (g : ℕ) (xs : List (Option ℕ)) :
-    freeRank (shiftEntries g xs) = freeRank xs :=
-  Ducci.Grid.Torsion.rank_shift g xs
+end
 
-/-- Section 2.3, correction for infinite exponents under translation. -/
-theorem torsionLengthShift (g : ℕ) (xs : List (Option ℕ)) :
-    torsionLength (shiftEntries g xs) + g * freeRank xs =
-      torsionLength xs + g * xs.length :=
-  Ducci.Grid.Torsion.length_shift g xs
+theorem diagonalProjectDivided {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B)
+    (p : ℕ) (x y c b : A) (i : ℕ) :
+    f (dividedAt p x y c b i) = dividedAt p (f x) (f y) (f c) (f b) i := by
+  exact Ducci.DiagonalStep.project_divided f p x y c b i
 
-/-- Section 2.3, translation of the finite exponents alone. -/
-theorem torsionLengthShiftFinite (g : ℕ) (xs : List (Option ℕ)) :
-    torsionLength (shiftEntries g xs) =
-      torsionLength xs + g * (xs.length - freeRank xs) :=
-  Ducci.Grid.Torsion.length_shift_finite g xs
+section
+variable {U c : ∀ a, PowerSeries (T.R a)} {b : ∀ a, T.R a}
+    (t : TangentTower p T.f T.π c b)
 
-variable {p : ℕ}
+include t in
+theorem diagonalProjectH (i a : ℕ) :
+    PowerSeries.map (T.π a) (H T c b i (a+1)) = H T c b i a := by
+  exact Ducci.DiagonalStep.project_H T t i a
 
-/-- Section 2.3, exact division in the geometric term. -/
-theorem torsionGeometricExact (hp : 2 ≤ p) (k : ℕ) :
-    (p-1) * ((p+1) * ∑ j ∈ range k, p^j) = (p+1)*(p^k-1) :=
-  Ducci.Grid.Torsion.geometric_exact hp k
+theorem diagonalProjectF (i a : ℕ) : PowerSeries.map (T.π a) (F T i (a+1)) = F T i a := by
+  exact Ducci.DiagonalStep.project_F T i a
 
-/-- Section 2.3, the geometric series identity. -/
-theorem torsionGeometricSum (hp : 2 ≤ p) (k : ℕ) :
-    geometric p k = (p+1) * ∑ j ∈ range k, p^j :=
-  Ducci.Grid.Torsion.geometric_sum hp k
+include t hp in
+theorem diagonalHOrder (i a : ℕ) : InitialOrder (p:T.R a) (p^i) (H T c b i a) := by
+  exact Ducci.DiagonalStep.H_order T hp t i a
 
-/-- Section 2.3, successive differences of the geometric term. -/
-theorem torsionGeometricStep (hp : 2 ≤ p) (k : ℕ) :
-    geometric p (k+1) = geometric p k + (p+1)*p^k :=
-  Ducci.Grid.Torsion.geometric_step hp k
+include hp in
+theorem diagonalUpperRelation (u : represents T U c b) (i a : ℕ) :
+    G T U (i+1) a = (c a)^(p^(i+1)) * F T (i+1) a + (p:PowerSeries (T.R a))*H T c b i a := by
+  exact Ducci.DiagonalStep.upper_relation T hp u i a
 
-/-- Section 2.3, number of entries at equal levels. -/
-theorem torsionTowerWidth (hp : 2 ≤ p) (k : ℕ) (c : Option ℕ) :
-    (towerList p k c).length = p^k :=
-  Ducci.Grid.Torsion.tower_width hp k c
+include t hp in
+theorem diagonalAssociates (u : represents T U c b) (i : ℕ) (hi : p = 2 → 0 < i) (a : ℕ) :
+    (∃ v : (PowerSeries (T.R (a+1)))ˣ,
+      F T i (a+1) ∣ H T c b i (a+1) - (v:PowerSeries (T.R (a+1))) * G T U i (a+1)) ∧
+    (∃ l : (PowerSeries (T.R (a+1)))ˣ,
+      H T c b i (a+1) ∣ F T (i+1) (a+1) -
+        (l:PowerSeries (T.R (a+1)))*((p:PowerSeries (T.R (a+1)))*F T i (a+1))) := by
+  exact Ducci.DiagonalStep.associates T hp t u i hi a
 
-/-- Section 2.3, free rank at equal levels. -/
-theorem torsionTowerRank (p k : ℕ) (c : Option ℕ) :
-    freeRank (towerList p k c) = if c = none then 1 else 0 :=
-  Ducci.Grid.Torsion.tower_rank p k c
+include t hp in
+theorem diagonalLowerExchange (u : represents T U c b) (i : ℕ) (hi : p = 2 → 0 < i) (a : ℕ) :
+    blockCount (H T c b i a) (F T i a) = blockCount (F T i a) (H T c b i a) ∧
+      blockCount (F T i a) (H T c b i a) = blockCount (F T i a) (G T U i a) := by
+  exact Ducci.DiagonalStep.lower_exchange T hp t u i hi a
 
-/-- Section 2.3, equal levels with the terminal entry. -/
-theorem torsionTowerLength (hp : 2 ≤ p) (k : ℕ) (c : Option ℕ) :
-    torsionLength (towerList p k c) + 2*k * freeRank (towerList p k c) =
-      geometric p k + c.getD 0 :=
-  Ducci.Grid.Torsion.tower_length hp k c
+include t hp in
+theorem diagonalFirstShift (u : represents T U c b) (i : ℕ) (hi : p = 2 → 0 < i) (a : ℕ) :
+    blockCount (H T c b i (a+1)) (F T (i+1) (a+1)) =
+      p^(T.f*p^i)*blockCount (H T c b i a) (F T i a) := by
+  exact Ducci.DiagonalStep.first_shift T hp t u i hi a
 
-/-- Section 2.3, level sum in terms of the minimum and the gap. -/
-theorem torsionGapBalance (s r : ℕ) : 2*min s r + gap s r = s+r :=
-  Ducci.Grid.Torsion.gap_balance s r
+include t hp in
+theorem diagonalFinalShift (u : represents T U c b) (i a : ℕ) :
+    blockCount (F T (i+1) (a+1)) (G T U (i+1) (a+1)) =
+      p^(T.f*p^(i+1))*blockCount (F T (i+1) a) (H T c b i a) := by
+  exact Ducci.DiagonalStep.final_shift T hp t u i a
 
-/-- Section 2.3, one free summand exactly at infinite depth. -/
-theorem torsionLocalRank (p s r : ℕ) (c : Option ℕ) :
-    freeRank (localEntries p s r c) = if c = none then 1 else 0 :=
-  Ducci.Grid.Torsion.local_rank p s r c
+end
 
-/-- Section 2.3, unsigned identity with free rank correction. -/
-theorem torsionLocalBalance (hp : 2 ≤ p) (s r : ℕ) (c : Option ℕ) :
-    torsionLength (localEntries p s r c) + (s+r)*freeRank (localEntries p s r c) =
-      geometric p (min s r) + gap s r * p^min s r + c.getD 0 :=
-  Ducci.Grid.Torsion.local_balance hp s r c
+theorem diagonalTwoRaises (xs : List (Option ℕ)) :
+    raiseEntries (raiseEntries xs) = shiftEntries 2 xs := by
+  exact Ducci.DiagonalStep.two_raises xs
 
-/-- Section 2.3, finite depth and zero free rank. -/
-theorem torsionLocalFinite (hp : 2 ≤ p) (s r c : ℕ) :
-    torsionLength (localEntries p s r (some c)) =
-      geometric p (min s r) + gap s r * p^min s r + c ∧
-    freeRank (localEntries p s r (some c)) = 0 :=
-  Ducci.Grid.Torsion.local_finite hp s r c
+theorem diagonalAddUnits (p i : ℕ) (xs : List (Option ℕ)) :
+    raiseEntries (List.replicate (p^(i+1)-p^i) (some 0) ++ raiseEntries xs) =
+      increment p i xs := by
+  exact Ducci.DiagonalStep.add_units p i xs
 
-/-- Section 2.3, infinite depth and one free summand. -/
-theorem torsionLocalInfinite (hp : 2 ≤ p) (s r : ℕ) :
-    torsionLength (localEntries p s r none) + (s+r) =
-      geometric p (min s r) + gap s r * p^min s r ∧
-    freeRank (localEntries p s r none) = 1 :=
-  Ducci.Grid.Torsion.local_infinite hp s r
+section
+variable {U c : ∀ a, PowerSeries (T.R a)} {b : ∀ a, T.R a}
 
-/-- Section 2.3, the signed length formula at a single residue zero. -/
-theorem torsionLocalFormula (hp : 2 ≤ p) (s r : ℕ) (c : Option ℕ) :
-    (torsionLength (localEntries p s r c) : ℤ) =
-      ↑((p+1)*(p^min s r-1)/(p-1)) + ↑((max s r - min s r) * p^min s r) +
-      (match c with
-       | some n => (n : ℤ)
-       | none => -(↑(s+r) : ℤ)) :=
-  Ducci.Grid.Torsion.local_formula hp s r c
+include hp in
+theorem diagonalDoubleExchange (t : TangentTower p T.f T.π c b) (u : represents T U c b)
+    (i : ℕ) (hi : p = 2 → 0 < i) {xs : List (Option ℕ)}
+    (x : D T U i xs) : Intermediate T U c b i xs := by
+  exact Ducci.DiagonalStep.double_exchange T hp t u i hi x
 
-/-- Section 2.3, either level zero including the origin. -/
-theorem torsionAxes (hp : 2 ≤ p) {s r : ℕ} (h : s = 0 ∨ r = 0) (c : Option ℕ) :
-    torsionLength (localEntries p s r c) = (c.map (· + (s+r))).getD 0 ∧
-    freeRank (localEntries p s r c) = if c = none then 1 else 0 :=
-  Ducci.Grid.Torsion.axes hp h c
+end
 
-/-- Section 2.3, positivity and translation of each intermediate exponent. -/
-theorem torsionRowShift {s r i : ℕ} (hi : i < min s r) :
-    0 < min s r + min s r + 1 - 2*(i+1) ∧
-    s+r+1-2*(i+1) = min s r + min s r + 1 - 2*(i+1) + gap s r :=
-  Ducci.Grid.Torsion.row_shift hi
+include hp in
+theorem diagonalExactDepth {k : ℕ} {u : T.Limit} (hu : IsUnit u) :
+    scalarDepth (fun a => T.proj a ((p:T.Limit)^k*u)) = some k := by
+  exact Ducci.DiagonalStep.exact_depth T hp (k := k) hu
 
-/-- Section 2.3, absence of free summands among intermediate rows. -/
-theorem torsionMiddleRank (p s r count k : ℕ) :
-    freeRank (middleRow p s r count k) = 0 :=
-  Ducci.Grid.Torsion.middle_rank p s r count k
+section
+variable {A : Type*} [CommRing A]
 
-/-- Section 2.3, weighted sum over intermediate rows. -/
-theorem torsionMiddleSum (p s r count k : ℕ) :
-    torsionLength (middleRow p s r count k) =
-      count * ∑ i ∈ range k, (p-1)*p^i*(s+r+1-2*(i+1)) :=
-  Ducci.Grid.Torsion.middle_sum p s r count k
+theorem diagonalFirstH (k : PowerSeries A) :
+    middleAt 2 k 1 1 = dividedH 2 X (tangentSeed 2 k 1) k (PowerSeries.C 1) := by
+  exact Ducci.DiagonalStep.first_H k
 
-/-- Section 2.3, permutation into intermediate rows and a terminal entry. -/
-theorem torsionLocalRows (hp : 2 ≤ p) (s r : ℕ) (c : Option ℕ) :
-    (shiftEntries (gap s r) (towerList p (min s r) c)).Perm
-      (middleRow p s r 1 (min s r) ++ [c.map (· + (s+r))]) :=
-  Ducci.Grid.Torsion.local_rows hp s r c
+theorem diagonalHConstant (k : PowerSeries A) :
+    constantCoeff (middleAt 2 k 1 1) = 4 := by
+  exact Ducci.DiagonalStep.H_constant k
 
-/-- Section 2.3, the exact contribution of the terminal depth. -/
-theorem torsionLocalDecomposition (hp : 2 ≤ p) (s r : ℕ) (c : Option ℕ) :
-    torsionLength (localEntries p s r c) =
-      torsionLength (middleRow p s r 1 (min s r)) + (c.map (· + (s+r))).getD 0 :=
-  Ducci.Grid.Torsion.local_decomposition hp s r c
+theorem diagonalDyadicModFour (h₂ : (2:A) ≠ 0) (h₄ : (4:A) = 0) (k : PowerSeries A) :
+    blockMap X (middleAt 2 k 1 1) = 0 ∧
+      blockMap X (tangentSeed 2 k 1) ≠ 0 ∧
+      ¬ ∃ v : (SeriesBlock (X (R := A)))ˣ,
+        blockMap X (middleAt 2 k 1 1) =
+          (v:SeriesBlock X) * blockMap X (tangentSeed 2 k 1) := by
+  exact Ducci.DiagonalStep.dyadic_mod_four h₂ h₄ k
 
-/-- Section 2.3, equal levels before subtraction. -/
-theorem torsionMiddleEqual (hp : 2 ≤ p) (k : ℕ) :
-    torsionLength (middleRow p k k 1 k) + 2*k = geometric p k :=
-  Ducci.Grid.Torsion.middle_equal hp k
+theorem diagonalPairProduct (u v x y : A) :
+    pairValue u v * pairValue x y = pairValue (u*x) (v*x + (u-2*v)*y) := by
+  exact Ducci.DiagonalStep.pair_product u v x y
 
-/-- Section 2.3, length of the intermediate rows at equal levels. -/
-theorem torsionMiddleEqualSub (hp : 2 ≤ p) (k : ℕ) :
-    torsionLength (middleRow p k k 1 k) = (p+1)*(p^k-1)/(p-1) - 2*k :=
-  Ducci.Grid.Torsion.middle_equal_sub hp k
+theorem diagonalDyadicMatrix (c : PowerSeries A) (b t : A) (ht : X+2 ∣ c-PowerSeries.C t) :
+    (∀ x y : A, blockMap (iterLift 2 X 1) (iterLift 2 (tangentSeed 2 c b) 1) * pairValue x y =
+      2 * pairValue (binaryA b*x) (binaryE b t*x + (binaryA b-2*binaryE b t)*y)) ∧
+    binaryA b * (binaryA b - 2*binaryE b t) = 4*b*(1+b)*(b-t)*(1+b-t) := by
+  exact Ducci.DiagonalStep.dyadic_matrix c b t ht
 
-/-- Section 2.3, correction at unequal levels. -/
-theorem torsionMiddleUnequal (hp : 2 ≤ p) (s r : ℕ) :
-    torsionLength (middleRow p s r 1 (min s r)) =
-      torsionLength (middleRow p (min s r) (min s r) 1 (min s r)) +
-      gap s r * (p^min s r - 1) :=
-  Ducci.Grid.Torsion.middle_unequal hp s r
+end
 
-section Global
+section
+variable (S : Tower 2)
 
-variable {b t : ℕ}
+theorem diagonalThreeTower {c : S.Limit} (h : S.red c ≠ (S.red c)^2) :
+    TangentTower 2 S.f S.π (slopeSeries S c) (fun _ => 1) := by
+  exact Ducci.DiagonalStep.three_tower S h
 
-/-- Section 2.3, both quantities summed over residue zeros. -/
-theorem torsionEntriesInvariants (p s r m : ℕ) (Z : Finset (Charts b t))
-    (depth : Charts b t → Option ℕ) :
-    torsionLength (entries p s r m Z depth) =
-      ∑ u ∈ Z, torsionLength (localEntries p s r (depth u)) ∧
-    freeRank (entries p s r m Z depth) =
-      ∑ u ∈ Z, freeRank (localEntries p s r (depth u)) :=
-  Ducci.Grid.Torsion.entries_invariants p s r m Z depth
+theorem diagonalThreeRepr (c : S.Limit) : represents S (three S c) (slopeSeries S c) (fun _ => 1) := by
+  exact Ducci.DiagonalStep.three_repr S c
 
-/-- Section 2.3, cardinality of the subset of infinite depths. -/
-theorem torsionEntriesRank (p s r m : ℕ) (Z : Finset (Charts b t))
-    (depth : Charts b t → Option ℕ) :
-    freeRank (entries p s r m Z depth) = (Z.filter fun u => depth u = none).card :=
-  Ducci.Grid.Torsion.entries_rank p s r m Z depth
+theorem diagonalThreeException {c : S.Limit} (h : S.red c ≠ (S.red c)^2) :
+    D S (three S c) 0 [some 1] ∧ D S (three S c) 1 [some 1,some 4] ∧
+      ¬D S (three S c) 1 (increment 2 0 [some 1]) ∧
+      blockMap X (middleAt 2 (slopeSeries S c 2) 1 1) = 0 ∧
+      blockMap X (tangentSeed 2 (slopeSeries S c 2) 1) ≠ 0 := by
+  exact Ducci.DiagonalStep.three_exception S h
 
-/-- Section 2.3, full table including units and free entries. -/
-theorem torsionEntriesBalance (hp : 2 ≤ p) (s r m : ℕ) (Z : Finset (Charts b t))
-    (depth : Charts b t → Option ℕ) :
-    torsionLength (entries p s r m Z depth) + (s+r)*freeRank (entries p s r m Z depth) =
-      Z.card * (geometric p (min s r) + gap s r * p^min s r) +
-      ∑ u ∈ Z, (depth u).getD 0 :=
-  Ducci.Grid.Torsion.entries_balance hp s r m Z depth
+end
 
-/-- Section 2.3, explicit length of the full table. -/
-theorem torsionEntriesLengthFormula (hp : 2 ≤ p) (s r m : ℕ) (Z : Finset (Charts b t))
-    (depth : Charts b t → Option ℕ) :
-    torsionLength (entries p s r m Z depth) =
-      Z.card * (geometric p (min s r) + gap s r * p^min s r) +
-      (∑ u ∈ Z, (depth u).getD 0) - (s+r)*(Z.filter fun u => depth u = none).card :=
-  Ducci.Grid.Torsion.entries_length_formula hp s r m Z depth
+theorem diagonalThreeExists :
+    ∃ (S : Tower 2) (c : S.Limit), S.red c ≠ (S.red c)^2 ∧
+      D S (three S c) 0 [some 1] ∧ D S (three S c) 1 [some 1,some 4] ∧
+      ¬D S (three S c) 1 (increment 2 0 [some 1]) := by
+  exact Ducci.DiagonalStep.three_exists
 
-end Global
+section
+variable {A B : Type*} [CommRing A] [CommRing B] {w a : ℕ}
 
-section Cokernel
+theorem diagonalHighMap (f : A →+* B) (z : PowerSeries A) :
+    PowerSeries.map f (highPart w z) = highPart w (PowerSeries.map f z) := by
+  exact Ducci.DiagonalStep.high_map (w := w) f z
 
-/-- Section 2.3, number of coordinates contributing to the free part. -/
-theorem torsionZeroSlots (xs : List (Option ℕ)) :
-    Fintype.card (ZeroSlot xs) = freeRank xs :=
-  Ducci.Grid.Torsion.zero_slots xs
+theorem diagonalCorrectionAdd (p w : ℕ) (u : (PowerSeries A)ˣ) (v x y : PowerSeries A) :
+    correction p w u v (x+y) = correction p w u v x + correction p w u v y := by
+  exact Ducci.DiagonalStep.correction_add p w u v x y
 
-/-- Section 2.3, sum indexed by the cyclic quotient factors. -/
-theorem torsionFiniteSlots (xs : List (Option ℕ)) :
-    (∑ i : FiniteSlot xs, (xs.get i.val).getD 0) = torsionLength xs :=
-  Ducci.Grid.Torsion.finite_slots xs
+theorem diagonalCorrectionSmall (p w : ℕ) (u : (PowerSeries A)ˣ) (v x : PowerSeries A) (n : ℕ) :
+    (p:PowerSeries A)^n ∣ (correction p w u v)^[n] x := by
+  exact Ducci.DiagonalStep.correction_small p w u v x n
 
-variable (R : Type*) [CommRing R]
+theorem diagonalFiniteSumInverse (p w : ℕ) (u : (PowerSeries A)ˣ) (v y : PowerSeries A) (n : ℕ) :
+    let C := correction p w u v
+    let z := ∑ j ∈ Finset.range n, C^[j] y
+    z - C z = y-C^[n] y := by
+  exact Ducci.DiagonalStep.finite_sum_inverse p w u v y n
 
-/-- Section 2.3, annihilation of the finite part by the indicated power. -/
-theorem torsionFiniteAnnihilator (p : ℕ) (xs : List (Option ℕ)) (z : FinitePart R p xs) :
-    (p:R)^torsionLength xs • z = 0 :=
-  Ducci.Grid.Torsion.finite_annihilator R p xs z
+theorem diagonalHighFactor {h : PowerSeries A} (u : (PowerSeries A)ˣ) (v : PowerSeries A)
+    (eq : h = X^w * (u:PowerSeries A) + PowerSeries.C (p:A)*v) (z : PowerSeries A) :
+    highPart w (h*z) = (u:PowerSeries A)*(z-correction p w u v z) := by
+  exact Ducci.DiagonalStep.high_factor u v eq z
 
-variable {R} {V : Type*} [AddCommGroup V] [Module R V]
+theorem diagonalFiniteInverse (nil : (p:A)^a = 0) {h : PowerSeries A}
+    (u : (PowerSeries A)ˣ) (v : PowerSeries A)
+    (eq : h = X^w * (u:PowerSeries A) + PowerSeries.C (p:A)*v) (x : PowerSeries A) :
+    highPart w (h * ∑ j ∈ Finset.range a,
+      (correction p w u v)^[j] ((↑(u⁻¹):PowerSeries A)*x)) = x := by
+  exact Ducci.DiagonalStep.finite_inverse nil u v eq x
 
-/-- Section 2.3, cokernel splitting from linear Smith coordinates. -/
-theorem torsionDiagonalCokernel {xs : List (Option ℕ)} (p : ℕ) (T : V → V)
-    (u v : V ≃ₗ[R] (Fin xs.length → R))
-    (diag : ∀ x i, v (T x) i = limitEntry R p (xs.get i) * u x i) :
-    ∃ f : V →ₗ[R] V, (∀ x, f x = T x) ∧
-      Nonempty ((V ⧸ f.range) ≃ₗ[R] ((Fin (freeRank xs) → R) × FinitePart R p xs)) :=
-  Ducci.Grid.Torsion.diagonal_cokernel p T u v diag
+end
 
-end Cokernel
+section
+variable {w : ℕ} {h : PowerSeries T.Limit}
 
-section Determinant
+include hp in
+theorem diagonalIntegralDivision (ord : InitialOrder (p:T.Limit) w h) :
+    Bijective (fun z => highPart w (h*z)) := by
+  exact Ducci.DiagonalStep.integral_division T hp ord
 
-/-- Section 2.3, product of the Smith entries. -/
-theorem torsionDiagonalProduct (R : Type*) [CommRing R] (p : ℕ) (xs : List (Option ℕ)) :
-    (xs.map (limitEntry R p)).prod =
-      if freeRank xs = 0 then (p:R)^torsionLength xs else 0 :=
-  Ducci.Grid.Torsion.diagonal_product R p xs
+include hp in
+theorem diagonalIntegralRemainder (ord : InitialOrder (p:T.Limit) w h) (z : PowerSeries T.Limit) :
+    ∃! pair : PowerSeries T.Limit × (Fin w → T.Limit),
+      z = h*pair.1 + shortSeries w pair.2 := by
+  exact Ducci.DiagonalStep.integral_remainder T hp ord z
 
-/-- Section 2.3, determinant in diagonal coordinates. -/
-theorem torsionDiagonalDet (R : Type*) [CommRing R] (p : ℕ) (xs : List (Option ℕ)) :
-    (Matrix.diagonal (fun i => limitEntry R p (xs.get i))).det =
-      if freeRank xs = 0 then (p:R)^torsionLength xs else 0 :=
-  Ducci.Grid.Torsion.diagonal_det R p xs
+include hp in
+theorem diagonalShortBasis (ord : InitialOrder (p:T.Limit) w h) :
+    Bijective (shortMap w h) := by
+  exact Ducci.DiagonalStep.short_basis T hp ord
 
-/-- Section 2.3, nonvanishing of powers in the inverse limit. -/
-theorem torsionIntegralPowerNe (hp : 2 ≤ p) (n : ℕ) : (p : Integral p)^n ≠ 0 :=
-  Ducci.Grid.Torsion.integral_power_ne hp n
+end
 
-/-- Section 2.3, vanishing of the Smith determinant and positive free rank. -/
-theorem torsionDiagonalDetZero (hp : 2 ≤ p) (xs : List (Option ℕ)) :
-    (Matrix.diagonal (fun i => limitEntry (Integral p) p (xs.get i))).det = 0 ↔
-      0 < freeRank xs :=
-  Ducci.Grid.Torsion.diagonal_det_zero hp xs
+section
+variable {A : Type*} [CommRing A]
 
-end Determinant
+theorem diagonalGeometricJ (p : ℕ) (g t : A) :
+    dividedJ p g t = ∑ j ∈ Finset.range (p-2+1), g^j*t^(p-2-j) := by
+  exact Ducci.DiagonalStep.geometric_J p g t
 
-/-- Section 2.3, integral grid theorem with both invariants and the cokernel. -/
-theorem integralGridTorsion {p b t : ℕ} (hp : p.Prime) [NeZero b] [NeZero t]
-    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p) :
-    ∃ (S : Tower p) (z : Roots (S.R 1) b) (w : Roots (S.R 1) t),
-      (∀ x : S.R 1, x^b = 1 ↔ ∃ i, z.val i = x) ∧
-      (∀ y : S.R 1, y^t = 1 ↔ ∃ j, w.val j = y) ∧
-      ∀ {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
-        (A : Matrix I I (Symbol2 (Integral p))),
-        S.logarithmicTest hp b t (detAt S.co hp (levels A) 1) →
-        ∃ (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t),
-          Z 1 = z ∧ W 1 = w ∧
-          (∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i) ∧
-          (∀ a i, S.π a ((W (a+1)).val i) = (W a).val i) ∧
-          ∀ s r, ∃ depth : Charts b t → Option ℕ,
-            let G := detAt S.co hp (levels A)
-            let zeros := zeroGrid (G 1) z w
-            let xs := entries p s r (Fintype.card I) zeros depth
-            (∀ u ∈ zeros, ∀ a : ℕ,
-              signedValueZero p s r (G (a+1)) ((Z (a+1)).val u.1) ((W (a+1)).val u.2)
-                ↔ a+1 ≤ (depth u).getD (a+1)) ∧
-            KernelProfile p 1 (Fintype.card I * (b*p^s) * (t*p^r))
-              (fun a => globalCount (b*p^s) (t*p^r) (levels A a)) xs ∧
-            (∀ u ∈ zeros, depth u = none ↔ ∀ a : ℕ,
-              signedValueZero p s r (G (a+1)) ((Z (a+1)).val u.1) ((W (a+1)).val u.2)) ∧
-            freeRank xs = (zeros.filter fun u => depth u = none).card ∧
-            torsionLength xs = (∑ u ∈ zeros, torsionLength (localEntries p s r (depth u))) ∧
-            torsionLength xs + (s+r)*freeRank xs =
-              zeros.card * (geometric p (min s r) + gap s r * p^min s r) +
-              (∑ u ∈ zeros, (depth u).getD 0) ∧
-            (∀ a ≥ torsionLength xs, globalCount (b*p^s) (t*p^r) (levels A a) =
-              p^(torsionLength xs + a*freeRank xs)) ∧
-            let V := I → Array2 (Integral p) (b*p^s) (t*p^r)
-            ((Matrix.diagonal (fun i => limitEntry (Integral p) p (xs.get i))).det = 0 ↔
-              0 < freeRank xs) ∧
-            (∃ u v : V ≃ₗ[Integral p] (Fin xs.length → Integral p),
-              ∀ x i, v (matrixAct A x) i = limitEntry (Integral p) p (xs.get i) * u x i) ∧
-            ∃ f : V →ₗ[Integral p] V, (∀ x, f x = matrixAct A x) ∧
-              Nonempty ((V ⧸ f.range) ≃ₗ[Integral p]
-                ((Fin (freeRank xs) → Integral p) × FinitePart (Integral p) p xs)) :=
-  Ducci.Grid.Torsion.integral_torsion hp hb ht
+include hp in
+theorem diagonalPthDifference (g k f z : A) (eq : g = k*f + p*z) :
+    g^p - (k*f)^p = p*z*(g^(p-1)+k*f*dividedJ p g (k*f)) := by
+  exact Ducci.DiagonalStep.pth_difference hp g k f z eq
 
+include hp in
+theorem diagonalLiftFormula (v z : A) (e : z = p*v) :
+    (1+z)^p - 1 = (p:A)*z*(1+z*binTail p z+v*z^(p-2)) := by
+  exact Ducci.DiagonalStep.lift_formula hp v z e
+
+include hp in
+theorem diagonalMiddleConstant (c : PowerSeries A) (b : A) (i : ℕ) :
+    (p:A)*constantCoeff (middleAt p c b i) = (1+p*b)^(p^i)-1 := by
+  exact Ducci.DiagonalStep.middle_constant hp c b i
+
+end
+
+section
+variable (c : PowerSeries T.Limit) (b : T.Limit)
+
+include hp in
+theorem diagonalOrderIff (h : PowerSeries T.Limit) (w : ℕ) :
+    InitialOrder (p:T.Limit) w h ↔
+      coeff w (PowerSeries.map T.red h) ≠ 0 ∧
+        ∀ j < w, coeff j (PowerSeries.map T.red h) = 0 := by
+  exact Ducci.DiagonalStep.order_iff T hp h w
+
+include hp in
+theorem diagonalIntegralF (i : ℕ) :
+    InitialOrder (p:T.Limit) (p^i) (iterLift p X i) := by
+  exact Ducci.DiagonalStep.integral_F T hp i
+
+include hp in
+theorem diagonalLeadingSymbol (i : ℕ) :
+    let γ := T.red (constantCoeff c)
+    let Hbar := PowerSeries.map T.red (middleAt p c b (i+1))
+    (∀ j < p^i, coeff j Hbar = 0) ∧
+    coeff (p^i) Hbar = (γ-γ^p)^(p^i) := by
+  exact Ducci.DiagonalStep.leading_symbol T hp c b i
+
+include hp in
+theorem diagonalIntegralH (i : ℕ) :
+    InitialOrder (p:T.Limit) (p^i) (middleAt p c b (i+1)) ↔
+      T.red (constantCoeff c) ≠ T.red (constantCoeff c)^p := by
+  exact Ducci.DiagonalStep.integral_H T hp c b i
+
+include hp in
+theorem diagonalIntegralBases (slope : T.red (constantCoeff c) ≠ T.red (constantCoeff c)^p)
+    (i : ℕ) :
+    Bijective (shortMap (p^i) (iterLift p (X (R := T.Limit)) i)) ∧
+    Bijective (shortMap (p^i) (middleAt p c b (i+1))) := by
+  exact Ducci.DiagonalStep.integral_bases T hp c b slope i
+
+include hp in
+theorem diagonalDyadicEven (i : ℕ) (hi : 0 < i) :
+    (p:T.Limit) ∣ constantCoeff (middleAt p c b i) := by
+  exact Ducci.DiagonalStep.dyadic_even T hp c b i hi
+
+end
+
+section
+variable {I : Type*} [Fintype I] [DecidableEq I]
+
+/-- Entrywise reduction of the coefficients. -/
+def diagonalMatrix {R S : Type} [CommRing R] [CommRing S] (f : R →+* S)
+    (A : Matrix I I (Polynomial (PowerSeries R))) : Matrix I I (Polynomial (PowerSeries S)) :=
+  (Polynomial.mapRingHom (PowerSeries.map f)).mapMatrix A
+
+include hp in
+theorem diagonalUnitFactor (P : Polynomial (PowerSeries T.Limit)) (u : PowerSeries T.Limit)
+    (hu : P.IsRoot u) (near : T.red (constantCoeff u) = 1)
+    (simple : T.red (constantCoeff (P.derivative.eval 1)) ≠ 0) :
+    ∃ Q, P = (Polynomial.X - Polynomial.C u)*Q ∧ IsUnit (Q.eval 1) := by
+  exact Ducci.DiagonalStep.unit_factor T hp P u hu near simple
+
+include hp in
+theorem diagonalMatrixProfile (A : Matrix I I (Polynomial (PowerSeries T.Limit)))
+    (zero : constantCoeff ((diagonalMatrix (T.proj 1) A).det.eval 1) = 0)
+    (simple : constantCoeff ((diagonalMatrix (T.proj 1) A).det.derivative.eval 1) ≠ 0)
+    (outside : ∀ z : T.R 1, z = z^p →
+      coeff 1 ((diagonalMatrix (T.proj 1) A).det.eval 1) +
+        z*constantCoeff ((diagonalMatrix (T.proj 1) A).det.derivative.eval 1) ≠ 0) :
+    ∃ U : PowerSeries T.Limit,
+      A.det.IsRoot U ∧
+      (∃ Q, A.det = (Polynomial.X - Polynomial.C U)*Q ∧ IsUnit (Q.eval 1)) ∧
+      Regular T (fun a => PowerSeries.map (T.proj a) U) ∧
+      (∀ s j a, shiftBlockCount (p^s) (p^j) (diagonalMatrix (T.proj (a+1)) A) =
+        blockCount (F T s (a+1)) ((PowerSeries.map (T.proj (a+1)) U)^(p^j)-1)) ∧
+      (∀ i, ∃ xs, D T (fun a => PowerSeries.map (T.proj a) U) i xs ∧
+        ∀ ys, D T (fun a => PowerSeries.map (T.proj a) U) i ys ↔ ys.Perm xs) ∧
+      (∀ i, (p = 2 → 0 < i) → ∀ xs, D T (fun a => PowerSeries.map (T.proj a) U) i xs →
+        ∀ ys, D T (fun a => PowerSeries.map (T.proj a) U) (i+1) ys ↔
+          ys.Perm (increment p i xs)) := by
+  exact Ducci.DiagonalStep.matrix_profile T hp A zero simple outside
+
+end
+
+/-- Explicit terminal list for two possibly unequal indices.
+The evaluation v is used at two, with X=-2. -/
+def diagonalListAt (b v : ∀ i, T.R i) (s j : ℕ) :=
+  let k := min s j
+  let dep := if p = 2 ∧ 0 < k then signedMaximum b v else originDepth p b
+  let mixed := List.replicate (p^s-p^k) (some 0) ++
+    shiftEntries (max s j-k) (towerList p k dep)
+  if p = 2 then
+    match s,j with
+    | 0,l+1 => shiftEntries (l+1) [rightDepth b]
+    | l+1,0 => List.replicate (2^(l+1)-1) (some 0) ++
+        shiftEntries (l+1) [pairDepth b (fun a => b a-v a)]
+    | _,_ => mixed
+  else mixed
+
+include hp in
+theorem diagonalRectangular {U : ∀ a, PowerSeries (T.R a)} (r : Regular T U) :
+    ∃ (c : ∀ a, PowerSeries (T.R a)) (b v : ∀ a, T.R a),
+      represents T U c b ∧ TangentTower p T.f T.π c b ∧
+      (p = 2 → ∀ a, X+2 ∣ c a-PowerSeries.C (v a)) ∧
+      ∀ s j, profile T (p^s) (F T s) (G T U j) (diagonalListAt T b v s j) := by
+  obtain ⟨c,b,t,eq,all⟩ := Ducci.DiagonalStep.rectangular T hp r
+  by_cases h : p = 2
+  · subst p
+    refine ⟨c,b,t.sample,eq,t,fun _ => t.sample_spec,?_⟩
+    intro s j
+    have y := all s j
+    have de (k : ℕ) : t.localDepth k =
+        if 2 = 2 ∧ 0 < k then signedMaximum b t.sample else originDepth 2 b := by
+      rw [TangentTower.localDepth]
+      split <;> rfl
+    cases s <;> cases j <;>
+      simp only [diagonalListAt,TangentTower.fullList,TangentTower.mixedList,
+        dite_eq_left rfl,TangentTower.leftDepth,de] at y ⊢ <;> exact y
+  · refine ⟨c,b,fun _ => 0,eq,t,fun e => (h e).elim,?_⟩
+    intro s j
+    have y := all s j
+    have hn : ¬(p = 2 ∧ 0 < min s j) := fun e => h e.1
+    simp only [diagonalListAt,TangentTower.fullList,TangentTower.mixedList,
+      TangentTower.localDepth,dite_eq_right h,ite_eq_right h,dite_eq_right hn,
+      ite_eq_right hn] at y ⊢
+    exact y
+
+section
+variable (S : Tower 2)
+
+def diagonalHalf (b v : ∀ a, S.R a) (s : Bool × Bool) (a : ℕ) : S.R a :=
+  b a + ((if s.1 then -v a else 0) + (if s.2 then 1 else 0))
+
+def diagonalSignedOrder (b v : ∀ a, S.R a) (s : Bool × Bool) : Option ℕ :=
+  scalarDepth (fun i => (↑(2 : ℕ) : S.R i)*diagonalHalf S b v s i)
+
+theorem diagonalThreeProduct {c : S.Limit} (h : S.red c ≠ (S.red c)^2) :
+    scalarDepth (fun i => 4*(1-S.proj i c)*(2-S.proj i c)) = some 2 := by
+  let t := three_tower S h
+  have e (i : ℕ) : t.sample i = S.proj i c :=
+    (sample_unique (t i).1.nil (slopeSeries S c i)).unique (t.sample_spec i)
+      (by rw [slopeSeries,sub_self]; exact dvd_zero _)
+  rw [← Ducci.DiagonalStep.three_product S h]
+  unfold originDepth
+  congr 1
+  funext i
+  rw [TangentTower.signProduct,e]
+  ring
+
+variable {c : ∀ a, PowerSeries (S.R a)} {b : ∀ a, S.R a}
+    (t : TangentTower 2 S.f S.π c b) (v : ∀ a, S.R a)
+    (ev : ∀ a, X+2 ∣ c a-PowerSeries.C (v a))
+
+include t ev in
+theorem diagonalFirstDigit : v 1 = constantCoeff (c 1) := by
+  have eq : v = t.sample := funext fun i =>
+    (sample_unique (t i).1.nil (c i)).unique (ev i) (t.sample_spec i)
+  subst v
+  exact Ducci.DiagonalStep.first_digit S t
+
+include t ev in
+theorem diagonalFourDigits :
+    Injective (fun s => diagonalHalf S b v s 1) ∧
+      ∀ s, diagonalHalf S b v s 1 = b 1 + ((if s.1 then constantCoeff (c 1) else 0) +
+        (if s.2 then 1 else 0)) := by
+  have eq : v = t.sample := funext fun i =>
+    (sample_unique (t i).1.nil (c i)).unique (ev i) (t.sample_spec i)
+  subst v
+  exact Ducci.DiagonalStep.four_digits S t
+
+include t ev in
+theorem diagonalSignOrder (s : Bool × Bool) (a : ℕ) :
+    a ≤ (diagonalSignedOrder S b v s).getD a ↔ 2*diagonalHalf S b v s a = 0 := by
+  have eq : v = t.sample := funext fun i =>
+    (sample_unique (t i).1.nil (c i)).unique (ev i) (t.sample_spec i)
+  subst v
+  exact Ducci.DiagonalStep.signDepth_test S t s a
+
+include t ev in
+theorem diagonalSignedTest (G : ∀ i, Polynomial (PowerSeries (S.R i)))
+    (root : ∀ i, (G i).IsRoot (1+tangentSeed 2 (c i) (b i)))
+    (simple : ∀ i, IsUnit (constantCoeff ((G (i+1)).derivative.eval 1)))
+    (s : Bool × Bool) (a : ℕ) :
+    (if s.1 then X+2 else X) ∣ (G (a+1)).eval (if s.2 then -1 else 1) ↔
+      a+1 ≤ (diagonalSignedOrder S b v s).getD (a+1) := by
+  have eq : v = t.sample := funext fun i =>
+    (sample_unique (t i).1.nil (c i)).unique (ev i) (t.sample_spec i)
+  subst v
+  exact Ducci.DiagonalStep.signed_test S t G root simple s a
+
+include t ev in
+theorem diagonalSingleLayer {s : Bool × Bool} (h : diagonalHalf S b v s 1 ≠ 0) : diagonalSignedOrder S b v s = some 1 := by
+  have eq : v = t.sample := funext fun i =>
+    (sample_unique (t i).1.nil (c i)).unique (ev i) (t.sample_spec i)
+  subst v
+  exact Ducci.DiagonalStep.single_layer S t h
+
+include t ev in
+theorem diagonalSignedSum (L : Finset (Bool × Bool)) (h : L.Nonempty) :
+    ∃ s ∈ L, (∀ r ∈ L, r ≠ s → diagonalSignedOrder S b v r = some 1) ∧
+      (∀ a, a ≤ (diagonalSignedOrder S b v s).getD a ↔ ∃ r ∈ L, a ≤ (diagonalSignedOrder S b v r).getD a) ∧
+      ∀ a : ℕ, 0 < a →
+        (∑ r ∈ L, min a ((diagonalSignedOrder S b v r).getD a)) =
+          L.card-1 + min a ((diagonalSignedOrder S b v s).getD a) := by
+  have eq : v = t.sample := funext fun i =>
+    (sample_unique (t i).1.nil (c i)).unique (ev i) (t.sample_spec i)
+  subst v
+  exact Ducci.DiagonalStep.signed_sum S t L h
+
+end
+
+end
 end DucciClaims

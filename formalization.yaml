@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers torsion length, free rank and the integral cokernel in Section 2.
+    shifts to local symbols. This comparison covers the repeated diagonal step and the dyadic examples in Section 2.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers torsion length, free rank and the integral cokernel in Section 2.
+    This comparison covers the repeated diagonal step and the dyadic examples in Section 2.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,183 +50,235 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Section 2.3, sum over the finite exponents"
-      lean: DucciClaims.torsionFiniteSum
+    - source: "Lemma 2.1 from the original compatible series"
+      lean: DucciClaims.diagonalStep
       module: Solution
       status: proved
-    - source: "Section 2.3, torsion length of a concatenation"
-      lean: DucciClaims.torsionLengthAppend
+    - source: "Decomposition U=1+XC+p\u03b2 and slope"
+      lean: DucciClaims.diagonalPrepare
       module: Solution
       status: proved
-    - source: "Section 2.3, free rank of a concatenation"
-      lean: DucciClaims.torsionRankAppend
+    - source: "Identification with the original multiplication kernel"
+      lean: DucciClaims.diagonalCountsEq
       module: Solution
       status: proved
-    - source: "Section 2.3, torsion length of a repeated exponent"
-      lean: DucciClaims.torsionLengthReplicate
+    - source: "Recovery of every exponent up to permutation"
+      lean: DucciClaims.diagonalDetermine
       module: Solution
       status: proved
-    - source: "Section 2.3, free rank of a repeated finite exponent"
-      lean: DucciClaims.torsionRankReplicate
+    - source: "Independence of the order of a list"
+      lean: DucciClaims.diagonalPermutation
       module: Solution
       status: proved
-    - source: "Section 2.3, invariance of both quantities under permutation"
-      lean: DucciClaims.torsionPermInvariant
+    - source: "Existence and uniqueness at every index"
+      lean: DucciClaims.diagonalList
       module: Solution
       status: proved
-    - source: "Section 2.3, linear growth of the truncated sum at high precision"
-      lean: DucciClaims.torsionMassLinear
+    - source: "Initial one-dimensional profile"
+      lean: DucciClaims.diagonalInitial
       module: Solution
       status: proved
-    - source: "Section 2.3, recovery of both quantities from the truncated sums"
-      lean: DucciClaims.torsionMassInvariant
+    - source: "The divided recursion respects arbitrary changes of coefficients"
+      lean: DucciClaims.diagonalProjectDivided
       module: Solution
       status: proved
-    - source: "Section 2.3, preservation of free rank under translation"
-      lean: DucciClaims.torsionRankShift
+    - source: "The intermediate relation commutes with reduction"
+      lean: DucciClaims.diagonalProjectH
       module: Solution
       status: proved
-    - source: "Section 2.3, correction for infinite exponents under translation"
-      lean: DucciClaims.torsionLengthShift
+    - source: "The cycle relation commutes with reduction"
+      lean: DucciClaims.diagonalProjectF
       module: Solution
       status: proved
-    - source: "Section 2.3, translation of the finite exponents alone"
-      lean: DucciClaims.torsionLengthShiftFinite
+    - source: "Order of H at every finite precision"
+      lean: DucciClaims.diagonalHOrder
       module: Solution
       status: proved
-    - source: "Section 2.3, exact division in the geometric term"
-      lean: DucciClaims.torsionGeometricExact
+    - source: "The upper relation before division by p"
+      lean: DucciClaims.diagonalUpperRelation
       module: Solution
       status: proved
-    - source: "Section 2.3, the geometric series identity"
-      lean: DucciClaims.torsionGeometricSum
+    - source: "Unit factors in the two quotients"
+      lean: DucciClaims.diagonalAssociates
       module: Solution
       status: proved
-    - source: "Section 2.3, successive differences of the geometric term"
-      lean: DucciClaims.torsionGeometricStep
+    - source: "The first exchange and the unit change"
+      lean: DucciClaims.diagonalLowerExchange
       module: Solution
       status: proved
-    - source: "Section 2.3, number of entries at equal levels"
-      lean: DucciClaims.torsionTowerWidth
+    - source: "The first shift of kernel counts"
+      lean: DucciClaims.diagonalFirstShift
       module: Solution
       status: proved
-    - source: "Section 2.3, free rank at equal levels"
-      lean: DucciClaims.torsionTowerRank
+    - source: "The last shift of kernel counts"
+      lean: DucciClaims.diagonalFinalShift
       module: Solution
       status: proved
-    - source: "Section 2.3, equal levels with the terminal entry"
-      lean: DucciClaims.torsionTowerLength
+    - source: "Addition of two including infinite entries"
+      lean: DucciClaims.diagonalTwoRaises
       module: Solution
       status: proved
-    - source: "Section 2.3, level sum in terms of the minimum and the gap"
-      lean: DucciClaims.torsionGapBalance
+    - source: "Restoring the unit entries before the last shift"
+      lean: DucciClaims.diagonalAddUnits
       module: Solution
       status: proved
-    - source: "Section 2.3, one free summand exactly at infinite depth"
-      lean: DucciClaims.torsionLocalRank
+    - source: "The complete chain of intermediate profiles"
+      lean: DucciClaims.diagonalDoubleExchange
       module: Solution
       status: proved
-    - source: "Section 2.3, unsigned identity with free rank correction"
-      lean: DucciClaims.torsionLocalBalance
+    - source: "Order of a unit times a power of p"
+      lean: DucciClaims.diagonalExactDepth
       module: Solution
       status: proved
-    - source: "Section 2.3, finite depth and zero free rank"
-      lean: DucciClaims.torsionLocalFinite
+    - source: "The first dyadic intermediate relation"
+      lean: DucciClaims.diagonalFirstH
       module: Solution
       status: proved
-    - source: "Section 2.3, infinite depth and one free summand"
-      lean: DucciClaims.torsionLocalInfinite
+    - source: "Its constant coefficient is four"
+      lean: DucciClaims.diagonalHConstant
       module: Solution
       status: proved
-    - source: "Section 2.3, the signed length formula at a single residue zero"
-      lean: DucciClaims.torsionLocalFormula
+    - source: "The two multipliers are not associates modulo four and X"
+      lean: DucciClaims.diagonalDyadicModFour
       module: Solution
       status: proved
-    - source: "Section 2.3, either level zero including the origin"
-      lean: DucciClaims.torsionAxes
+    - source: "The multiplication rule in the first dyadic quotient"
+      lean: DucciClaims.diagonalPairProduct
       module: Solution
       status: proved
-    - source: "Section 2.3, positivity and translation of each intermediate exponent"
-      lean: DucciClaims.torsionRowShift
+    - source: "The triangular two by two action and determinant"
+      lean: DucciClaims.diagonalDyadicMatrix
       module: Solution
       status: proved
-    - source: "Section 2.3, absence of free summands among intermediate rows"
-      lean: DucciClaims.torsionMiddleRank
+    - source: "Admissibility of the constant slope example"
+      lean: DucciClaims.diagonalThreeTower
       module: Solution
       status: proved
-    - source: "Section 2.3, weighted sum over intermediate rows"
-      lean: DucciClaims.torsionMiddleSum
+    - source: "The branch 3+cX in tangent coordinates"
+      lean: DucciClaims.diagonalThreeRepr
       module: Solution
       status: proved
-    - source: "Section 2.3, permutation into intermediate rows and a terminal entry"
-      lean: DucciClaims.torsionLocalRows
+    - source: "Exact lists at zero and one and failure of the ordinary prediction"
+      lean: DucciClaims.diagonalThreeException
       module: Solution
       status: proved
-    - source: "Section 2.3, the exact contribution of the terminal depth"
-      lean: DucciClaims.torsionLocalDecomposition
+    - source: "Existence of a tower and slope realizing both exceptional lists"
+      lean: DucciClaims.diagonalThreeExists
       module: Solution
       status: proved
-    - source: "Section 2.3, equal levels before subtraction"
-      lean: DucciClaims.torsionMiddleEqual
+    - source: "Projection after discarding low coefficients"
+      lean: DucciClaims.diagonalHighMap
       module: Solution
       status: proved
-    - source: "Section 2.3, length of the intermediate rows at equal levels"
-      lean: DucciClaims.torsionMiddleEqualSub
+    - source: "Additivity of the correction operator"
+      lean: DucciClaims.diagonalCorrectionAdd
       module: Solution
       status: proved
-    - source: "Section 2.3, correction at unequal levels"
-      lean: DucciClaims.torsionMiddleUnequal
+    - source: "Each iterate gains a factor of p"
+      lean: DucciClaims.diagonalCorrectionSmall
       module: Solution
       status: proved
-    - source: "Section 2.3, both quantities summed over residue zeros"
-      lean: DucciClaims.torsionEntriesInvariants
+    - source: "Telescoping identity for finite inverses"
+      lean: DucciClaims.diagonalFiniteSumInverse
       module: Solution
       status: proved
-    - source: "Section 2.3, cardinality of the subset of infinite depths"
-      lean: DucciClaims.torsionEntriesRank
+    - source: "The division equation as a unit times a correction"
+      lean: DucciClaims.diagonalHighFactor
       module: Solution
       status: proved
-    - source: "Section 2.3, full table including units and free entries"
-      lean: DucciClaims.torsionEntriesBalance
+    - source: "The explicit finite geometric inverse"
+      lean: DucciClaims.diagonalFiniteInverse
       module: Solution
       status: proved
-    - source: "Section 2.3, explicit length of the full table"
-      lean: DucciClaims.torsionEntriesLengthFormula
+    - source: "Unique division in the characteristic-zero ring"
+      lean: DucciClaims.diagonalIntegralDivision
       module: Solution
       status: proved
-    - source: "Section 2.3, number of coordinates contributing to the free part"
-      lean: DucciClaims.torsionZeroSlots
+    - source: "Unique quotient and short remainder"
+      lean: DucciClaims.diagonalIntegralRemainder
       module: Solution
       status: proved
-    - source: "Section 2.3, sum indexed by the cyclic quotient factors"
-      lean: DucciClaims.torsionFiniteSlots
+    - source: "The short basis of a finite residual order quotient"
+      lean: DucciClaims.diagonalShortBasis
       module: Solution
       status: proved
-    - source: "Section 2.3, annihilation of the finite part by the indicated power"
-      lean: DucciClaims.torsionFiniteAnnihilator
+    - source: "Geometric sum for J"
+      lean: DucciClaims.diagonalGeometricJ
       module: Solution
       status: proved
-    - source: "Section 2.3, cokernel splitting from linear Smith coordinates"
-      lean: DucciClaims.torsionDiagonalCokernel
+    - source: "The pth power difference without cancellation of p"
+      lean: DucciClaims.diagonalPthDifference
       module: Solution
       status: proved
-    - source: "Section 2.3, product of the Smith entries"
-      lean: DucciClaims.torsionDiagonalProduct
+    - source: "The lifting identity for a multiple of p"
+      lean: DucciClaims.diagonalLiftFormula
       module: Solution
       status: proved
-    - source: "Section 2.3, determinant in diagonal coordinates"
-      lean: DucciClaims.torsionDiagonalDet
+    - source: "The constant term of the divided series"
+      lean: DucciClaims.diagonalMiddleConstant
       module: Solution
       status: proved
-    - source: "Section 2.3, nonvanishing of powers in the inverse limit"
-      lean: DucciClaims.torsionIntegralPowerNe
+    - source: "The finite residual order criterion"
+      lean: DucciClaims.diagonalOrderIff
       module: Solution
       status: proved
-    - source: "Section 2.3, vanishing of the Smith determinant and positive free rank"
-      lean: DucciClaims.torsionDiagonalDetZero
+    - source: "Integral order of the cycle relation"
+      lean: DucciClaims.diagonalIntegralF
       module: Solution
       status: proved
-    - source: "Section 2.3, integral grid theorem with both invariants and the cokernel"
-      lean: DucciClaims.integralGridTorsion
+    - source: "All lower coefficients and the first possible coefficient of H"
+      lean: DucciClaims.diagonalLeadingSymbol
+      module: Solution
+      status: proved
+    - source: "The order criterion in terms of the residue slope"
+      lean: DucciClaims.diagonalIntegralH
+      module: Solution
+      status: proved
+    - source: "The two free quotients of the same rank"
+      lean: DucciClaims.diagonalIntegralBases
+      module: Solution
+      status: proved
+    - source: "Divisibility at the origin after the first step"
+      lean: DucciClaims.diagonalDyadicEven
+      module: Solution
+      status: proved
+    - source: "The implicit factor has unit complementary factor at one"
+      lean: DucciClaims.diagonalUnitFactor
+      module: Solution
+      status: proved
+    - source: "Existence of the branch and diagonal profiles of the original matrix"
+      lean: DucciClaims.diagonalMatrixProfile
+      module: Solution
+      status: proved
+    - source: "Full lists for unequal orders and both axes"
+      lean: DucciClaims.diagonalRectangular
+      module: Solution
+      status: proved
+    - source: "Signed product depth in the exceptional example"
+      lean: DucciClaims.diagonalThreeProduct
+      module: Solution
+      status: proved
+    - source: "The sign evaluation agrees with the slope at precision one"
+      lean: DucciClaims.diagonalFirstDigit
+      module: Solution
+      status: proved
+    - source: "Explicit and distinct residues of the four signed halves"
+      lean: DucciClaims.diagonalFourDigits
+      module: Solution
+      status: proved
+    - source: "Every finite precision of a signed order"
+      lean: DucciClaims.diagonalSignOrder
+      module: Solution
+      status: proved
+    - source: "Divisibility of all four signed evaluations of the determinant"
+      lean: DucciClaims.diagonalSignedTest
+      module: Solution
+      status: proved
+    - source: "A nonzero first digit forces depth one"
+      lean: DucciClaims.diagonalSingleLayer
+      module: Solution
+      status: proved
+    - source: "Maximal signed depth and the sum at all positive caps"
+      lean: DucciClaims.diagonalSignedSum
       module: Solution
       status: proved

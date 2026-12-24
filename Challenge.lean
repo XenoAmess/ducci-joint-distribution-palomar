@@ -7,465 +7,332 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.Ideal.Quotient.Basic
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
-
 /-!
-# Exhaustive lifts and the binary matrix experiment
-
-Each free position has two matrix indices and one monomial index.
-The determinant variations at the two time roots of the same spatial
-root form a four-bit output. The joint experiment records signed
-cancellations through precision m+2 at all four choices of orders.
+# Sharp precision of simultaneous lifts
+The two lists compared here are defined by their rank and their kernel
+counts on the original matrices over every prime power. The criterion
+uses signed determinant tests only at the given input precision.
 -/
 @[expose] public section
 namespace Ducci
+open Function PowerSeries
+/-- Sum of exponents cut off at a, with none representing infinity. -/
+def truncMass (a : ℕ) (es : List (Option ℕ)) := (es.map fun e => min a (e.getD a)).sum
+/-- Reduction by one digit in the scalar ring. -/
+noncomputable def primeDrop (p a : ℕ) : ZMod (p^(a+1)) →+* ZMod (p^a) :=
+  ZMod.castHom (show p^a ∣ p^(a+1) from pow_dvd_pow p (Nat.le_succ a)) _
+namespace Grid
+noncomputable section
+/-- A complete set of b-th roots of unity separated by unit differences. -/
+structure Roots (R : Type*) [CommRing R] (b : ℕ) where
+  val : Fin b → R
+  pow_eq_one : ∀ i, val i ^ b = 1
+  separated : ∀ i j, i ≠ j → IsUnit (val i - val j)
+/-- Two cyclic coordinates, time followed by space. -/
+abbrev Array2.{u_2} (R : Type u_2) (n d : ℕ) := ZMod d → ZMod n → R
+/-- Inner polynomial in space, outer polynomial in time. -/
+abbrev Symbol2.{u_2} (R : Type u_2) [CommRing R] := Polynomial (Polynomial R)
+variable {R : Type*} [CommRing R] {b t : ℕ}
+/-- Forward translation by the two exponents of each monomial. -/
+def act {n d : ℕ} (P : Symbol2 R) (x : Array2 R n d) : Array2 R n d :=
+  P.sum fun j f => f.sum fun i c => fun t a => c * x (t+j) (a+i)
+/-- Apply a coefficient homomorphism in both polynomial variables. -/
+def mapSymbol {S : Type*} [CommRing S] (φ : R →+* S) : Symbol2 R →+* Symbol2 S :=
+  Polynomial.mapRingHom (Polynomial.mapRingHom φ)
+variable {I : Type*} [Fintype I]
+/-- Matrix polynomial acting on an array for each component. -/
+def matrixAct {n d : ℕ} (A : Matrix I I (Symbol2 R)) (x : I → Array2 R n d) :
+    I → Array2 R n d := fun i => ∑ j, act (A i j) (x j)
+/-- Number of arrays killed by the original matrix action. -/
+def globalCount (n d : ℕ) (A : Matrix I I (Symbol2 R)) :=
+  Nat.card {x : I → Array2 R n d // matrixAct A x = 0}
+/-- Evaluate at the spatial root ζ and time root η. -/
+def value (P : Symbol2 R) (ζ η : R) := (P.eval (Polynomial.C η)).eval ζ
+/-- Test the admissible sign pairs at precision a, allowing a minus sign
+only at two and only along an axis with positive valuation. -/
+def signedValueZero (p s r : ℕ) (P : Symbol2 R) (ζ η : R) : Prop :=
+  (value P ζ η = 0) ∨ (p = 2 ∧ 0 < r ∧ value P ζ (-η) = 0) ∨
+    (p = 2 ∧ 0 < s ∧ value P (-ζ) η = 0) ∨ (p = 2 ∧ 0 < s ∧ 0 < r ∧ value P (-ζ) (-η) = 0)
+/-- At each zero the logarithmic derivatives are independent over the prime field. -/
+def independentAt (p : ℕ) (P : Symbol2 R) (ζ η : R) : Prop :=
+  value P ζ η = 0 →
+    η * value P.derivative ζ η ≠ 0 ∧ ∀ c : R, c = c^p →
+      ζ * (P.eval (Polynomial.C η)).derivative.eval ζ + c * (η * value P.derivative ζ η) ≠ 0
+end
+end Grid
+
+/-- Rank and kernel sizes prescribed by an exponent list at every precision. -/
+def KernelProfile (p d w : ℕ) (N : ℕ → ℕ) (xs : List (Option ℕ)) : Prop :=
+  xs.length = w ∧ ∀ a, N a = p^(d*truncMass a xs)
+section
+open PowerSeries
+variable {R : ℕ → Type*} [∀ a, CommRing (R a)] {p d : ℕ}
+variable {π : ∀ a, R (a+1) →+* R a}
+
+def DigitCoordinates (p d : ℕ) (π : ∀ a, R (a+1) →+* R a)
+    (e : ∀ a, R a ≃+ (Fin d → ZMod (p^a))) : Prop :=
+  ∀ a x j, e a (π a x) j = primeDrop p a (e (a+1) x j)
+end
+
+namespace Grid
+noncomputable section
+/-- Finite residue extension with compatible lifts at every precision. -/
+structure Tower (p : ℕ) where
+  f : ℕ
+  hf : 0 < f
+  R : ℕ → Type
+  [ring : ∀ a, CommRing (R a)]
+  π : ∀ a, R (a+1) →+* R a
+  e : ∀ a, R a ≃+ (Fin f → ZMod (p^a))
+  co : DigitCoordinates p f π e
+  field : IsField (R 1)
+attribute [instance] Tower.ring
+/-- The inverse limit of the prime power residue rings. -/
+def integralSubring (p : ℕ) : Subring (∀ a, ZMod (p^a)) where
+  carrier := {x | ∀ a, primeDrop p a (x (a+1)) = x a}
+  zero_mem' _ := map_zero _
+  one_mem' _ := map_one _
+  add_mem' {x y} hx hy a := by
+    change primeDrop p a (x (a+1) + y (a+1)) = x a + y a
+    rw [map_add,hx a,hy a]
+  neg_mem' {x} hx a := by
+    change primeDrop p a (-x (a+1)) = -x a
+    rw [map_neg,hx a]
+  mul_mem' {x y} hx hy a := by
+    change primeDrop p a (x (a+1) * y (a+1)) = x a * y a
+    rw [map_mul,hx a,hy a]
+/-- Ring of p-adic integers represented by compatible residues. -/
+abbrev Integral (p : ℕ) := ↥(integralSubring p)
+
+namespace Tower
+variable {p : ℕ} (T : Tower p)
+
+/-- The ring of compatible elements of the finite free coefficient tower. -/
+def limitSubring : Subring (∀ a, T.R a) where
+  carrier := {x | ∀ a, T.π a (x (a+1)) = x a}
+  zero_mem' _ := map_zero _
+  one_mem' _ := map_one _
+  add_mem' {x y} hx hy a := by
+    change T.π a (x (a+1) + y (a+1)) = x a + y a
+    rw [map_add,hx a,hy a]
+  neg_mem' {x} hx a := by
+    change T.π a (-x (a+1)) = -x a
+    rw [map_neg,hx a]
+  mul_mem' {x y} hx hy a := by
+    change T.π a (x (a+1) * y (a+1)) = x a * y a
+    rw [map_mul,hx a,hy a]
+
+abbrev Limit := ↥T.limitSubring
+
+end Tower
+end
+end Grid
 namespace LiftRealization
 open Polynomial
 noncomputable section
-/-- Reduction of scalars to a field of characteristic p. -/
-def scalarMap.{u_2} (p : ℕ) (L : Type u_2) [CommRing L] [CharP L p] : ZMod p →+* L :=
-  ZMod.castHom (dvd_refl p) L
+/-- Coefficients with spatial degree below b and time degree below t. -/
+abbrev Rectangle.{u_5,u_6} (b t : ℕ) (N : Type u_5) (R : Type u_6) := Matrix N N (Fin b × Fin t → R)
 abbrev Strip.{u_5,u_6} (b : ℕ) (N : Type u_5) (R : Type u_6) := Matrix N N (Fin b → R)
+namespace Signed
 section
-variable {b t : ℕ}
-def lineEval.{u_5,u_6} {R : Type u_5} {F : Type u_6} [CommRing R] [CommRing F] (φ : R →+* F) (x : F)
-    (a : Fin b → R) : F :=
-  ∑ e, φ (a e) * x^e.val
+variable {b t : ℕ} {I L S N C : Type*} [CommRing C] [Fintype N] [DecidableEq N]
+/-- Expand the bounded array using monomials X^i Y^j with i < b and j < t. -/
+def expandBox (B : Rectangle b t N C) : Matrix N N (Polynomial (Polynomial C)) :=
+  Matrix.of fun r u => ∑ e : Fin b × Fin t,
+    monomial e.2.val (monomial e.1.val (B r u e))
+
+def expandLine (B : Strip b N C) : Matrix N N (Polynomial C) :=
+  Matrix.of fun r u => ∑ e : Fin b, monomial e.val (B r u e)
 end
-section Specialization
-variable {p b t : ℕ} {I L S N C : Type*} {K R : I → Type*}
-    [Field L] [CommRing C] [Fintype N] [DecidableEq N]
-    [∀ i, Field (K i)] [∀ i, CharP (K i) p] [∀ i, CommRing (R i)]
-def coeffReduce {T : Type*} (φ : C →+* ZMod p) :
-    Matrix N N (T → C) →+ Matrix N N (T → ZMod p) where
-  toFun M := Matrix.of fun r s u => φ (M r s u)
-  map_zero' := by ext; simp
-  map_add' := by intros; ext; simp
-end Specialization
-section Coordinates
-
-abbrev Position (N E : Type*) := N × N × E
-
-variable {N E T : Type*} [DecidableEq N] [DecidableEq E] [AddCommGroup T]
-    {p D : ℕ} [Fact p.Prime]
-
-/-- Free coordinates indexed by one monomial and two matrix indices. -/
-def place {A : Type*} [AddCommGroup A] (U : Finset (Position N E)) :
-    (U → A) →+ Matrix N N (E → A) where
-  toFun x := Matrix.of fun i j e => if h : (i,j,e) ∈ U then x ⟨(i,j,e),h⟩ else 0
-  map_zero' := by ext; simp
-  map_add' x y := by
-    ext i j e
-    by_cases h : (i,j,e) ∈ U <;> simp [h]
-
-def columns (F : Matrix N N (E → ZMod p) →+ T) (U : Finset (Position N E)) :=
-  F.comp (place U)
-end Coordinates
-namespace Family
-variable {p : ℕ} [NeZero p] {S N E I C : Type*} {K R : I → Type*}
-    [Fintype N] [DecidableEq N] [DecidableEq E] [CommRing C]
-    [∀ i, Field (K i)] [∀ i, CommRing (R i)]
-
-def freeReduce (U : Finset (Position N E)) (φ : C →+* ZMod p) :
-    (U → C) →+ (U → ZMod p) where
-  toFun x j := φ (x j)
-  map_zero' := by ext; simp
-  map_add' := by intros; ext; simp
-end Family
+end Signed
 end
 end LiftRealization
 end Ducci
 namespace Ducci
-/-- Number of consecutive zero digits starting at the leading digit. -/
-def zeroRun {K : Type*} [Field K] [DecidableEq K] : (n : ℕ) → (Fin n → K) → ℕ
-  | 0, _ => 0
-  | n+1, z => if z 0 = 0 then zeroRun n (Fin.tail z) + 1 else 0
-/-- Empty record or a sign with additional zero count k, capped at m for precision m+2. -/
-abbrev LiftChoice (S : Type*) (m : ℕ) := Option (S × Fin (m+1))
-/-- A digit string realizes the chosen record. The first digit selects a sign by cancellation. -/
-def liftEvent {K S : Type*} [Field K] [DecidableEq K] {m : ℕ}
-    (f : S → K) (r : LiftChoice S m) (z : Fin (m+1) → K) : Prop :=
-  match r with
-  | none => ¬∃ s, f s + z 0 = 0
-  | some (s,k) => f s + z 0 = 0 ∧ zeroRun m (Fin.tail z) = k.val
-/-- Single-orbit factor for field size Q and e signs. -/
-def liftMultiplicity.{u_2} {S : Type u_2} {m : ℕ} (Q e : ℕ) (r : LiftChoice S m) : ℕ :=
-  match r with
-  | none => (Q-e)*Q^m
-  | some (_,k) => if k.val = m then 1 else (Q-1)*Q^(m-k.val-1)
-namespace LiftRealization
-/-- Assemble p-adic coefficients from a finite digit string. -/
-def assemble {n : ℕ} {V W : Type*} [AddCommGroup W] (p : ℕ) (lift : V → W) (x : Fin n → V) : W :=
-  ∑ k, p^k.val • lift (x k)
-end LiftRealization
-end Ducci
 
-namespace Ducci
-open scoped Classical in
-noncomputable def LiftRealization.Family.table.{u_1,u_5,u_10} {m : ℕ} {S : Type u_1} {I : Type u_5}
-    [Fintype I] {O : Type u_10} (w : I → ℕ) (allowed : O → S → Prop)
-    (r : I → LiftChoice S m) (o : O) (n : ℕ) :=
-  ∑ i ∈ Finset.univ.filter (fun i => ∃ s k, r i = some (s,k) ∧ allowed o s ∧ n ≤ k.val), w i
-end Ducci
-
-namespace Ducci.LiftRealization
 noncomputable section
-section
 
-variable {N R F : Type*} [Fintype N] [DecidableEq N] [CommRing R] [CommRing F]
+namespace Grid
 
-/-- Trace of the product with the adjugate, with the varied entry first. -/
-def jac (A : Matrix N N R) : Matrix N N R →+ R where
-  toFun B := ∑ i, (B * A.adjugate) i i
-  map_zero' := by simp
-  map_add' B C := by simp [add_mul,Finset.sum_add_distrib]
+open Function Finset
+
+/-! Eliminate the time shift in the matrix YI-P(X). We first work
+over an arbitrary commutative ring, without a slope hypothesis. -/
+
+variable {R : Type*} [CommRing R] {n d : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
+
+def timeSymbol (P : Matrix I I (Polynomial R)) : Matrix I I (Symbol2 R) :=
+  Matrix.diagonal (fun _ => Polynomial.X) - Polynomial.C.mapMatrix P
+
+/-- P evaluated on the forward spatial shift. -/
+def spatialAct (P : Matrix I I (Polynomial R)) (x : I → ZMod n → R) : I → ZMod n → R :=
+  fun i => ∑ j, (P i j).sum fun k c => fun a => c * x j (a+k)
+
+/-- P(S_n)^d - I on the original labelled states. -/
+def returnAct (d : ℕ) (P : Matrix I I (Polynomial R)) (x : I → ZMod n → R) :
+    I → ZMod n → R :=
+  (spatialAct P)^[d] x - x
+
+def returnCount (n d : ℕ) (P : Matrix I I (Polynomial R)) :=
+  Nat.card {x : I → ZMod n → R // returnAct d P x = 0}
+end Grid
 end
-/-- Signed matrix evaluations and their allowed coefficient increments.
-Only the reduction of the trace functional is stipulated. The determinant
-variation, coherent lifting and precision are proved below. -/
-structure Family (p : ℕ) (S N V W : Type*) {I : Type*} (K R : I → Type*)
-    [Fintype N] [DecidableEq N] [AddCommGroup V] [AddCommGroup W]
-    [∀ i, Field (K i)] [∀ i, CommRing (R i)] where
-  red : ∀ i, R i →+* K i
-  kernel : ∀ i z, red i z = 0 ↔ (p : R i) ∣ z
-  reduce : W →+ V
-  onto : Function.Surjective reduce
-  A : ∀ i, S → Matrix N N (R i)
-  B : ∀ i, S → W →+ Matrix N N (R i)
-  F : V →+ (∀ i, K i)
-  linear : ∀ i s w, jac ((red i).mapMatrix (A i s)) ((red i).mapMatrix (B i s w)) = F (reduce w) i
-
-namespace Family
-variable {p m : ℕ} {S N V W I : Type*} {K R : I → Type*}
-    [Fintype N] [DecidableEq N] [AddCommGroup V] [AddCommGroup W]
-    [∀ i, Field (K i)] [∀ i, CommRing (R i)] (f : Family p S N V W K R)
-
-def value (h : ℕ) (w : W) (i : I) (s : S) :=
-  (f.A i s + (p^h : ℕ) • f.B i s w).det
-/-- Orbit events written directly in terms of divisibility of the lifted
-determinants. The cap is m+2, as in Ducci.liftEvent. -/
-def observed (w : W) (i : I) (r : LiftChoice S m) : Prop :=
-  match r with
-  | none => ¬∃ s, (p : R i)^2 ∣ f.value 1 w i s
-  | some (a,k) =>
-    (p : R i)^2 ∣ f.value 1 w i a ∧
-    ∀ n ≤ m, (p : R i)^(2+n) ∣ f.value 1 w i a ↔ n ≤ k.val
-end Family
-
-namespace Family
-variable {p m : ℕ} {S N V W I V' W' : Type*} {K R : I → Type*}
-    [Fintype N] [DecidableEq N] [AddCommGroup V] [AddCommGroup W]
-    [AddCommGroup V'] [AddCommGroup W']
-    [∀ i, Field (K i)] [∀ i, CommRing (R i)] [∀ i, IsDomain (R i)]
-    {f : Family p S N V W K R} {g : Family p S N V' W' K R}
-
-/-- A choice of representatives for coefficient digits and the signed
-first residues. No distribution property is assumed. -/
-structure Sampling (f : Family p S N V W K R) where
-  nz : ∀ i, (p : R i) ≠ 0
-  hz : ∀ v : V, p • v = 0
-  lift : V → W
-  section_lift : ∀ v, f.reduce (lift v) = v
-  d : ∀ i, S → R i
-  start : ∀ i s, (f.A i s).det = p*d i s
-  inj : ∀ i, Function.Injective (fun s => f.red i (d i s))
-
-namespace Sampling
-variable (P : Sampling f) (Q : Sampling g)
-
-def outcome (x : Fin (m+1) → V) (r : I → LiftChoice S m) :=
-  ∀ i, f.observed (assemble p P.lift x) i (r i)
-
-def frequency (E : (I → LiftChoice S m) → Prop) :=
-  Nat.card {x : Fin (m+1) → V // ∃ r, P.outcome x r ∧ E r}
-end Sampling
-end Family
-end
-end Ducci.LiftRealization
-namespace Ducci.LiftRealization.Family
-noncomputable section
-variable {p : ℕ} [NeZero p] {S N E I C : Type*} {K R : I → Type*}
-    [Fintype N] [DecidableEq N] [DecidableEq E] [CommRing C]
-    [∀ i, Field (K i)] [∀ i, CommRing (R i)]
-    (f : Family p S N (Matrix N N (E → ZMod p)) (Matrix N N (E → C)) K R)
-/-- First fix any coefficients at their specified values. Then vary only
-the chosen coordinates. There is no dependence of the Jacobian on this fixing. -/
-def restrict (φ : C →+* ZMod p) (red : f.reduce = coeffReduce φ)
-    (U : Finset (Position N E)) (fixed : Matrix N N (E → C)) :
-    Family p S N (U → ZMod p) (U → C) K R where
-  red := f.red
-  kernel := f.kernel
-  reduce := freeReduce U φ
-  onto v := ⟨fun j => ((v j).val : C), funext fun j =>
-    (map_natCast φ _).trans (ZMod.natCast_zmod_val _)⟩
-  A i s := f.A i s + p • f.B i s fixed
-  B i s := (f.B i s).comp (place U)
-  F := columns f.F U
-  linear i s w := by
-    have rm : (f.red i).mapMatrix (f.A i s + p • f.B i s fixed) =
-        (f.red i).mapMatrix (f.A i s) := by
-      ext a b
-      change f.red i (f.A i s a b + p • f.B i s fixed a b) = _
-      have z : f.red i p = 0 := (f.kernel i _).mpr dvd_rfl
-      rw [nsmul_eq_mul,map_add,map_mul,z,zero_mul,add_zero]
-      rfl
-    have e : coeffReduce φ (place U w) = place U (freeReduce U φ w) := by
-      ext a b u
-      by_cases h : (a,b,u) ∈ U <;> simp [coeffReduce,place,freeReduce,h]
-    rw [rm,AddMonoidHom.comp_apply,f.linear,red,e]
-    rfl
-end
-def selected.{u_1} {m : ℕ} {S : Type u_1} (s : S) (r : LiftChoice S m) := ∃ k, r = some (s,k)
-end Ducci.LiftRealization.Family
-namespace Ducci.LiftTable
-open LiftRealization Function
-
-abbrev Bit := ZMod 2
-abbrev Digit := Bit × Bit
-abbrev Output := Digit × Digit
-abbrev Pos := Position (Fin 2) (Fin 3)
-abbrev Input := Strip 3 (Fin 2) Bit
-
-def raw (v : Fin 3 → Bit) : Digit := (v 0 + v 2, v 1 + v 2)
-def rotated (v : Fin 3 → Bit) : Digit := (v 1 + v 2, v 0 + v 1)
-
-def digit : Input →+ Output where
-  toFun B := (rotated (B 0 0) + raw (B 1 0), rotated (B 1 1) + raw (B 1 0))
-  map_zero' := by simp [rotated,raw]
-  map_add' B C := by
-    ext <;> simp [rotated,raw] <;> ring
-
-def positions : List Pos := [(0,0,0),(0,0,1),(0,0,2),(0,1,0),(0,1,1),(0,1,2),
-  (1,0,0),(1,0,1),(1,0,2),(1,1,0),(1,1,1),(1,1,2)]
-
-def basis (x : Pos) : Input := Matrix.of fun i j e => if (i,j,e) = x then 1 else 0
-
-def col (x : Pos) := digit (basis x)
-
-def vectors : List Output :=
-  [((0,1),(0,0)),((1,1),(0,0)),((1,0),(0,0)),0,0,0,
-   ((1,0),(1,0)),((0,1),(0,1)),((1,1),(1,1)),((0,0),(0,1)),((0,0),(1,1)),((0,0),(1,0))]
-
-/-- The nonempty subset sums of a given list of binary columns. -/
-def sums : List Output → List Output
-  | [] => []
-  | x :: l => x :: (sums l ++ (sums l).map (x + ·))
-
-def good (l : List Output) := !(sums l).contains 0
-
-def get (B : Input) (p : Pos) := B p.1 p.2.1 p.2.2
-def accepted : List (List Pos) :=
-  (positions.sublistsLen 4).filter (good ∘ List.map col)
-section Residue
-variable {K : Type*} [Field K] [CharP K 2]
-
-def pointMatrix (x : K) : Matrix (Fin 2) (Fin 2) K := !![1+x,1;0,x+x^2]
-
-def block (x y : K) := y • (1 : Matrix (Fin 2) (Fin 2) K) - pointMatrix x
-def atRoot (x : K) (v : Digit) : K :=
-  scalarMap 2 K v.1 + scalarMap 2 K v.2 * x
-def variation (x y : K) (B : Input) :=
-  jac (block x y) (-(B.map (lineEval (scalarMap 2 K) x)))
-end Residue
-abbrev Sign := Bool × Bool
-abbrev Rec (m : ℕ) := LiftChoice Sign m
-
-def signs : List Sign := [(false,false),(true,false),(false,true),(true,true)]
-
-def choices (m Q : ℕ) (sg : List Sign) : List (Rec m) :=
-  (none :: ((sg ×ˢ List.finRange (m+1)).map some)).filter
-    fun r => decide (0 < liftMultiplicity Q sg.length r)
-
-def oneRow (m Q : ℕ) (sg : List Sign) := (choices m Q sg).map (fun r => [r])
-def twoRow (m Q : ℕ) :=
-  ((choices m Q signs) ×ˢ (choices m Q signs)).map fun p => [p.1,p.2]
-
-def depth {m : ℕ} (o : Sign) (r : Rec m) : ℕ :=
-  match r with
-  | none => 1
-  | some (a,j) =>
-    if (a.1 = true → o.1 = true) ∧ (a.2 = true → o.2 = true) then j.val+2 else 1
-
-/-- The varying rows in each list, sorted for each of the four observations.
-Repeated entries retain their common orbit multiplicity. -/
-def tails {m : ℕ} (w : ℕ) (rs : List (Rec m)) (o : Sign) :=
-  let ds := rs.map (depth o)
-  let sorted := match ds with
-    | [a,b] => [min a b,max a b]
-    | _ => ds
-  sorted.flatMap (List.replicate w)
-
-def frame {m : ℕ} (w : ℕ) (rs : List (Rec m)) := signs.map (tails w rs)
-
-def rowTotals {m : ℕ} (w Q e free : ℕ) (records : List (List (Rec m))) :=
-  let total := (records.map fun rs =>
-    free^(m+1) * (rs.map (liftMultiplicity Q e)).prod).sum
-  (total,records.dedup.length,(records.map (frame w)).dedup.length)
-def admitsSign (o a : Sign) : Prop := (a.1 = true → o.1 = true) ∧ (a.2 = true → o.2 = true)
-end Ducci.LiftTable
+end Ducci
 
 namespace DucciClaims
-open Ducci Ducci.LiftRealization Ducci.LiftTable Function
-theorem ltColumnsExact : positions.map col = vectors := by sorry
-theorem ltAllPositions : positions.Nodup ∧ ∀ i : Pos, i ∈ positions := by sorry
-theorem ltChecksum :
-    ((List.sublistsLen 4 vectors).filter good).length = 81 := by sorry
-theorem ltSumsIff (l : List Pos) (v : Output) :
-    v ∈ sums (l.map col) ↔
-    ∃ t : List Pos, t.Sublist l ∧ t ≠ [] ∧ digit (t.map basis).sum = v := by sorry
-theorem ltReadSum {l : List Pos} (nd : l.Nodup) (p : Pos) :
-    get (l.map basis).sum p = if p ∈ l then (1:Bit) else 0 := by sorry
-theorem ltPlaceAt {U : Finset Pos} (v : U → Bit) (p : Pos) :
-    get (place U v) p = if h : p ∈ U then v ⟨p,h⟩ else 0 := by sorry
-theorem ltFromSupport {l : List Pos} (nd : l.Nodup) (v : l.toFinset → Bit) :
-    ∃ t : List Pos, t.Sublist l ∧ (t.map basis).sum = place l.toFinset v := by sorry
-theorem ltGoodIff {l : List Pos} (nd : l.Nodup) :
-    good (l.map col) = true ↔ Injective (columns digit l.toFinset) := by sorry
-theorem ltFullIff {l : List Pos} (nd : l.Nodup) (len : l.length = 4) :
-    good (l.map col) = true ↔ Surjective (columns digit l.toFinset) := by sorry
-theorem ltMapFour (l : List Pos) (k : ℕ) :
-    (l.sublistsLen k).map (List.map col) = (l.map col).sublistsLen k := by sorry
-theorem ltRestore {l t : List Pos} (nd : l.Nodup) (sub : t.Sublist l) :
-    l.filter (fun x => decide (x ∈ t.toFinset)) = t := by sorry
-theorem ltAcceptedLength : accepted.length = 81 := by sorry
-theorem ltSetsExact :
-    Nat.card {U : Finset Pos // U.card = 4 ∧ Surjective (columns digit U)} = 81 := by sorry
-section Residue
-variable {K : Type*} [Field K] [CharP K 2]
-theorem ltDoubleZero (z : K) : z + z = 0 := by sorry
-theorem ltNegative (z : K) : -z = z := by sorry
-theorem ltCube {x : K} (eq : x^3 = 1) (ne : x ≠ 1) :
-    x^2 = 1+x ∧ x+x^2 = 1 ∧ x ≠ 0 := by sorry
-omit [CharP K 2] in
-theorem ltDeterminant (x y : K) : (block x y).det = (y-(1+x))*(y-(x+x^2)) := by sorry
-theorem ltResidueGrid (x y : K) (hx : x^3 = 1) (hy : y^3 = 1) :
-    (block x y).det = 0 ↔ x ≠ 1 ∧ (y = x^2 ∨ y = 1) := by sorry
-theorem ltSlopes {x : K} (hx : x^3 = 1) (ne : x ≠ 1) :
-    let P := (1+Polynomial.X : Polynomial K)
-    let Q := (Polynomial.X+Polynomial.X^2 : Polynomial K)
-    P.eval x = x^2 ∧ Q.eval x = 1 ∧ x^2 ≠ 1 ∧
-    x * P.derivative.eval x / P.eval x = x/(1+x) ∧
-    x * Q.derivative.eval x / Q.eval x = x ∧
-    x/(1+x) ∉ Set.range (scalarMap 2 K) ∧ x ∉ Set.range (scalarMap 2 K) := by sorry
-theorem ltAtRootAdd (x : K) (u v : Digit) : atRoot x (u+v) = atRoot x u + atRoot x v := by sorry
-theorem ltLineRaw {x : K} (h : x^2 = 1+x) (v : Fin 3 → Bit) :
-    lineEval (scalarMap 2 K) x v = atRoot x (raw v) := by sorry
-theorem ltLineRotated {x : K} (h : x^2 = 1+x) (v : Fin 3 → Bit) :
-    x * lineEval (scalarMap 2 K) x v = atRoot x (rotated v) := by sorry
-theorem ltMatrixDigit {x : K} (hx : x^3 = 1) (ne : x ≠ 1) (B : Input) :
-    (variation x (x^2) B,variation x 1 B) =
-      (atRoot x (digit B).1,atRoot x (digit B).2) := by sorry
-theorem ltRootBijective (size : Nat.card K = 4)
-    {x : K} (hx : x^3 = 1) (ne : x ≠ 1) : Bijective (atRoot x) := by sorry
-theorem ltMatrixSets (size : Nat.card K = 4)
-    {x : K} (hx : x^3 = 1) (ne : x ≠ 1) :
-    Nat.card {U : Finset Pos // U.card = 4 ∧
-      Surjective (fun v : U → Bit =>
-        (variation x (x^2) (place U v),variation x 1 (place U v)))} = 81 := by sorry
-end Residue
-theorem ltDigitOnto : Surjective digit := by sorry
-theorem ltInputSize : Nat.card Input = 4096 := by sorry
-theorem ltDigitFibres (z : Output) : Nat.card {B // digit B = z} = 256 := by sorry
-theorem ltEqualFibres {K : Type*} [Field K] [CharP K 2] (size : Nat.card K = 4)
-    {x : K} (hx : x^3 = 1) (ne : x ≠ 1) (y : K × K) :
-    Nat.card {B : Input // (variation x (x^2) B,variation x 1 B) = y} = 256 := by sorry
-theorem ltDigitEvent (U : Finset Pos) (fixed : Output) :
-    Nat.card {v // columns digit U v = fixed} * 16 = 2^U.card ↔
-      Surjective (columns digit U) := by sorry
-theorem ltSizes :
-    Nat.card (Strip 3 (Fin 1) (ZMod (2^3))) = 512 ∧
-    Nat.card (Strip 7 (Fin 1) (ZMod (2^2))) = 16384 ∧
-    Nat.card (Strip 4 (Fin 1) (ZMod (3^2))) = 6561 ∧
-    Nat.card Input = 4096 ∧ Nat.card (Pos → Option Bit) = 3^12 ∧
-    Nat.card (Finset.powersetCard 4 (Finset.univ : Finset Pos)) = 495 ∧
-    4*(512+16384+6561+4096) = 110212 ∧
-    512*2*(3+6)+16384*2*(7+14)+6561*2*(4+12)+4096*2*(6+12) = 1054752 := by sorry
-theorem ltChoicesIff (m Q : ℕ) (sg : List Sign) (r : Rec m) :
-    r ∈ choices m Q sg ↔
-      (r = none ∨ ∃ a ∈ sg, ∃ j, r = some (a,j)) ∧ 0 < liftMultiplicity Q sg.length r := by sorry
-theorem ltDistinctChoices (m Q : ℕ) (sg : List Sign) (nd : sg.Nodup) :
-    (choices m Q sg).Nodup := by sorry
-theorem ltLiftRows :
-    rowTotals 2 4 4 2 (oneRow 2 4 signs) = (512,12,12) ∧
-    rowTotals 3 8 4 2 (twoRow 1 8) = (16384,81,45) ∧
-    rowTotals 2 9 1 9 (oneRow 1 9 [(false,false)]) = (6561,3,3) ∧
-    rowTotals 2 4 4 256 (twoRow 0 4) = (4096,16,10) := by sorry
-theorem ltEqualPairs :
-    (twoRow 0 4).length = 16 ∧
-    (twoRow 0 4).all (fun rs => decide
-      (256 * (rs.map (liftMultiplicity 4 4)).prod = 256)) ∧
-    Nat.choose 10 2 = 45 := by sorry
-section MatrixLaw
-variable {K C : Type} [Field K] [CharP K 2] [CommRing C] {R : Bool → Type}
-  [∀ i, CommRing (R i)] [∀ i, IsDomain (R i)]
-  {f : Family 2 Sign (Fin 2) Input (Strip 3 (Fin 2) C) (fun _ : Bool => K) R}
-  {x : K} (size : Nat.card K = 4) (hx : x^3 = 1) (ne : x ≠ 1)
-  (eval : ∀ B, (f.F B false,f.F B true) = (variation x (x^2) B,variation x 1 B))
+open Ducci Ducci.Grid Ducci.LiftRealization Function
+open scoped Classical
+noncomputable section
+/-- Projection to precision a. -/
+def scalarProjection (p a : ℕ) : Integral p →+* ZMod (p^a) where
+  toFun x := x.1 a
+  map_add' _ _ := rfl
+  map_mul' _ _ := rfl
+  map_zero' := rfl
+  map_one' := rfl
+/-- Reduce the entries of an integral matrix polynomial at each precision. -/
+def coeffLevels {p : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
+    (A : Matrix I I (Symbol2 (Integral p))) (a : ℕ) := (mapSymbol (scalarProjection p a)).mapMatrix A
 
-include size hx ne eval
-omit [∀ i, IsDomain (R i)] in
-theorem ltActualFull : Surjective f.F := by sorry
-omit [∀ i, IsDomain (R i)] in
-theorem ltActualSets :
-    Nat.card {U : Finset Pos // U.card = 4 ∧ Surjective (columns f.F U)} = 81 := by sorry
-variable [Fintype K] (P : Family.Sampling f)
-theorem ltSignCount (r : Bool → Sign) :
-    Nat.card {v : Fin 1 → Input // P.outcome v
-      (fun i => (some (r i,0) : LiftChoice Sign 0))} = 256 := by sorry
-variable (φ : C →+* Bit) (red : f.reduce = coeffReduce φ)
+/-- Coefficient reduction for the one-variable return family. -/
+def lineLevels {p : ℕ} {J : Type} [Fintype J] [DecidableEq J]
+    (P : Matrix J J (Polynomial (Integral p))) (a : ℕ) :=
+  (Polynomial.mapRingHom (scalarProjection p a)).mapMatrix P
+end
+/-- The determinant extended to the coefficient ring using its scalar map.
+The additive coordinates imply that the scalar map factors through ZMod (p^a). -/
+noncomputable def gridDet {R : Type*} [CommRing R] {p f a : ℕ} {I : Type*}
+    [Fintype I] [DecidableEq I] (e : R ≃+ (Fin f → ZMod (p^a)))
+    (A : Matrix I I (Symbol2 (ZMod (p^a)))) : Symbol2 R :=
+  mapSymbol (ZMod.castHom (ringChar.dvd (show ((p^a : ℕ) : R) = 0 by
+    have h : (p^a : ℕ) • (1:R) = 0 := by
+      apply e.injective
+      rw [map_nsmul,map_zero]
+      funext i
+      simp only [Pi.smul_apply,nsmul_eq_mul,ZMod.natCast_self,zero_mul,Pi.zero_apply]
+    simpa [nsmul_eq_mul] using h)) R) A.det
 
-section FreeDigits
-variable {p : ℕ} [NeZero p]
-  {g : Family p Sign (Fin 2) (Strip 3 (Fin 2) (ZMod p)) (Strip 3 (Fin 2) C) (fun _ : Bool => K) R}
-  (Q : Family.Sampling g) (ψ : C →+* ZMod p) (compat : g.reduce = coeffReduce ψ)
+/-- N is the cap on the terminal depth. None keeps the full list. -/
+def cap (shift : ℕ) (N e : Option ℕ) : Option ℕ :=
+  N.elim e (fun k => some (min (shift+k) (e.getD (shift+k))))
+/-- Equality up to permutation after truncation at s+r+N. -/
+def agree (s r : ℕ) (N : Option ℕ) (xs ys : List (Option ℕ)) : Prop :=
+  (xs.map (cap (s+r) N)).Perm (ys.map (cap (s+r) N))
 
-/-- Restricted sampling written out from the fixed part and the free coefficient digits. -/
-noncomputable def ltFrequency (m : ℕ) (fixed : Strip 3 (Fin 2) C) (U : Finset Pos)
-    (E : (Bool → Rec m) → Prop) :=
-  Nat.card {v : Fin (m+1) → U → ZMod p //
-    ∃ r, (∀ i, (g.restrict ψ compat U fixed).observed
-      (assemble p (fun a : U → ZMod p => fun j => ((a j).val : C)) v) i (r i)) ∧ E r}
 
-def ltSameLaw (m : ℕ) (fixed : Strip 3 (Fin 2) C) (U : Finset Pos) :=
-  ∀ E : (Sign → ℕ → ℕ) → Prop,
-    ltFrequency ψ compat m fixed U (E ∘ Family.table (fun _ => 2) admitsSign) *
-      Nat.card (Fin (m+1) → Strip 3 (Fin 2) (ZMod p)) =
-    Q.frequency (m := m) (E ∘ Family.table (fun _ => 2) admitsSign) * Nat.card (Fin (m+1) → U → ZMod p)
-end FreeDigits
-theorem ltTestLaw (m : ℕ) (fixed : Strip 3 (Fin 2) C) (U : Finset Pos) :
-    (ltSameLaw P φ red m fixed U ↔ Surjective (columns f.F U)) ∧
-    (ltFrequency φ red m fixed U
-        (fun r => ∀ i, Family.selected (false,false) (r i)) * 16 =
-        Nat.card (Fin (m+1) → U → Bit) ↔ ltSameLaw P φ red m fixed U) := by sorry
-theorem ltLawSets (m : ℕ) (fixed : Strip 3 (Fin 2) C) :
-    Nat.card {U : Finset Pos // U.card = 4 ∧ ltSameLaw P φ red m fixed U} = 81 := by sorry
-end MatrixLaw
+variable {p b t : ℕ} {J I : Type} [Fintype J] [DecidableEq J]
 
-section MatrixReductions
-variable {K C : Type} [Field K] [CharP K 2] [CommRing C] {R : Bool → Type}
-  [∀ i, CommRing (R i)]
-  {f : Family 2 Sign (Fin 2) Input (Strip 3 (Fin 2) C) (fun _ : Bool => K) R}
-  {x : K}
+/-- Project a compatible tower element directly to its a-th component. -/
+noncomputable def projectionAt (T : Tower p) (a : ℕ) : T.Limit →+* T.R a where
+  toFun z := z.val a
+  map_add' _ _ := rfl
+  map_mul' _ _ := rfl
+  map_zero' := rfl
+  map_one' := rfl
 
-/-- Reduction of the displayed matrix and of its variable part at each of the two roots. -/
-def ltReduces (f : Family 2 Sign (Fin 2) Input (Strip 3 (Fin 2) C) (fun _ : Bool => K) R)
-    (x : K) :=
-  (∀ i, (f.red i).mapMatrix (f.A i (false,false)) = block x (if i then 1 else x^2)) ∧
-    ∀ i W, (f.red i).mapMatrix (f.B i (false,false) W) =
-      -((f.reduce W).map (lineEval (scalarMap 2 K) x))
-theorem ltExtract (h : ltReduces f x) (B : Input) :
-    (f.F B false,f.F B true) = (variation x (x^2) B,variation x 1 B) := by sorry
-variable [∀ i, IsDomain (R i)] [Fintype K]
-theorem ltMatrixLaw (size : Nat.card K = 4) (hx : x^3 = 1) (ne : x ≠ 1)
-    (h : ltReduces f x) (P : Family.Sampling f) (φ : C →+* Bit) (red : f.reduce = coeffReduce φ)
-    (m : ℕ) (fixed : Strip 3 (Fin 2) C) :
-    Surjective f.F ∧
-    Nat.card {U : Finset Pos // U.card = 4 ∧ Surjective (columns f.F U)} = 81 ∧
-    (∀ r : Bool → Sign, Nat.card {v : Fin 1 → Input // P.outcome v
-      (fun i => (some (r i,0) : LiftChoice Sign 0))} = 256) ∧
-    (∀ U : Finset Pos,
-      (ltSameLaw P φ red m fixed U ↔ Surjective (columns f.F U)) ∧
-      (ltFrequency φ red m fixed U (fun r => ∀ i, Family.selected (false,false) (r i)) * 16 =
-        Nat.card (Fin (m+1) → U → Bit) ↔ ltSameLaw P φ red m fixed U)) ∧
-    Nat.card {U : Finset Pos // U.card = 4 ∧ ltSameLaw P φ red m fixed U} = 81 := by sorry
-end MatrixReductions
+/-- The representative lifts must follow all Frobenius orbits, with exact
+periods, and include only zeros on the specified residue grid. -/
+def zeroOrbits (T : Tower p) (b t : ℕ) (G : Symbol2 (T.R 1))
+    (x y : I → T.Limit) (d : I → ℕ) : Prop :=
+  (∀ i, x i ^ b = 1 ∧ y i ^ t = 1 ∧ value G (projectionAt T 1 (x i)) (projectionAt T 1 (y i)) = 0) ∧
+  (∀ i, 0 < d i ∧ projectionAt T 1 (x i) ^ (p^d i) = projectionAt T 1 (x i) ∧
+      projectionAt T 1 (y i) ^ (p^d i) = projectionAt T 1 (y i)) ∧
+  (∀ i j (k : Fin (d j)), projectionAt T 1 (x i) = projectionAt T 1 (x j) ^ (p^k.val) →
+      projectionAt T 1 (y i) = projectionAt T 1 (y j) ^ (p^k.val) → i = j ∧ k.val = 0) ∧
+  (∀ a c, a^b = 1 → c^t = 1 → value G a c = 0 →
+      ∃ i, ∃ k : Fin (d i), projectionAt T 1 (x i)^(p^k.val) = a ∧ projectionAt T 1 (y i)^(p^k.val) = c)
+
+/-- A missing cap exceeds every finite bound. -/
+def within (N : Option ℕ) (k : ℕ) := N.getD (k+1) ≤ k
+
+/-- At h=1 the nonempty all-size-two grid at positive dyadic orders
+forces the second digit. At h≥2 a finite restriction is needed precisely
+when an admitted determinant vanishes at precision h. -/
+def sharpBound (T : Tower p) (A : Matrix J J (Symbol2 (Integral p)))
+    (x y : I → T.Limit) (d : I → ℕ) (h s r : ℕ) (N : Option ℕ) : Prop :=
+  (h = 1 → Nonempty I →
+    within N (if p = 2 ∧ 0 < s ∧ 0 < r ∧ ∀ i, d i = 2 then 2 else 1)) ∧
+  (2 ≤ h → (∃ i, signedValueZero p s r (gridDet (T.e h) (coeffLevels A h))
+    (projectionAt T h (x i)) (projectionAt T h (y i))) → within N h)
+
+/-- Compare the kernel profiles on all pairs of symbols in C. -/
+def matrixAgreement (b t s r : ℕ) (C : Matrix J J (Symbol2 (Integral p)) → Prop)
+    (N : Option ℕ) :=
+  ∀ A, C A → ∀ B, C B → ∀ xs ys,
+    KernelProfile p 1 (Fintype.card J * (b*p^s) * (t*p^r))
+      (fun a => globalCount (b*p^s) (t*p^r) (coeffLevels A a)) xs →
+    KernelProfile p 1 (Fintype.card J * (b*p^s) * (t*p^r))
+      (fun a => globalCount (b*p^s) (t*p^r) (coeffLevels B a)) ys →
+    agree s r N xs ys
+
+/-- Compare the profiles on the actual spatial return matrices. -/
+def lineAgreement (b t s r : ℕ) (C : Matrix J J (Polynomial (Integral p)) → Prop)
+    (N : Option ℕ) :=
+  ∀ P, C P → ∀ Q, C Q → ∀ xs ys,
+    KernelProfile p 1 (Fintype.card J * (b*p^s))
+      (fun a => returnCount (b*p^s) (t*p^r) (lineLevels P a)) xs →
+    KernelProfile p 1 (Fintype.card J * (b*p^s))
+      (fun a => returnCount (b*p^s) (t*p^r) (lineLevels Q a)) ys →
+    agree s r N xs ys
+
+/-- Intermediate families may contain any lifts within the class, provided
+they contain all bounded perturbations of the base polynomial. -/
+def allPrecisionFamilies (T : Tower p) (b t : ℕ) (A : Matrix J J (Symbol2 (Integral p)))
+    (x y : I → T.Limit) (d : I → ℕ) :=
+  ∀ h, 0 < h → ∀ s r N,
+    let bound := sharpBound T A x y d h s r N
+    (∀ C : Matrix J J (Symbol2 (Integral p)) → Prop,
+      (∀ B, C B → coeffLevels B h = coeffLevels A h) →
+      (∀ B : Rectangle b t J (Integral p), C (A + (p^h:ℕ) • Signed.expandBox B)) →
+      (matrixAgreement b t s r C N ↔ bound)) ∧
+    (∀ P : Matrix J J (Polynomial (Integral p)), A = timeSymbol P →
+      ∀ C : Matrix J J (Polynomial (Integral p)) → Prop,
+      (∀ Q, C Q → lineLevels Q h = lineLevels P h) →
+      (∀ B : Strip b J (Integral p), C (P + (p^h:ℕ) • Signed.expandLine B)) →
+      (lineAgreement b t s r C N ↔ bound))
+
+/-- The splitting-grid statement includes existence of actual profiles,
+so comparisons at suppressed and at unrestricted caps use the same lists. -/
+def precisionOnGrid (T : Tower p) (b t : ℕ) :=
+  ∀ {K : Type} [Fintype K] [DecidableEq K] [Nonempty K]
+      (A : Matrix K K (Symbol2 (Integral p))),
+    let G := gridDet (T.e 1) (coeffLevels A 1)
+    (∀ a c : T.R 1, a^b = 1 → c^t = 1 → independentAt p G a c) →
+    (∀ s r, ∃ xs, KernelProfile p 1 (Fintype.card K * (b*p^s) * (t*p^r))
+      (fun j => globalCount (b*p^s) (t*p^r) (coeffLevels A j)) xs) ∧
+    (∀ P : Matrix K K (Polynomial (Integral p)), A = timeSymbol P →
+      ∀ s r, ∃ xs, KernelProfile p 1 (Fintype.card K * (b*p^s))
+        (fun j => returnCount (b*p^s) (t*p^r) (lineLevels P j)) xs) ∧
+    ∃ (I : Type) (_ : Fintype I) (x y : I → T.Limit) (d : I → ℕ),
+      zeroOrbits T b t G x y d ∧ allPrecisionFamilies T b t A x y d
+
+/-- Uniform criterion for both complete congruence classes. -/
+theorem sharpPrecision [Nonempty J] (hp : p.Prime) [NeZero b] [NeZero t]
+    (hb : b.Coprime p) (ht : t.Coprime p) :
+    ∃ T : Tower p, ∀ A : Matrix J J (Symbol2 (Integral p)),
+      let G := gridDet (T.e 1) (coeffLevels A 1)
+      (∀ a c : T.R 1, a^b = 1 → c^t = 1 → independentAt p G a c) →
+      ∃ (I : Type) (_ : Fintype I) (x y : I → T.Limit) (d : I → ℕ),
+        zeroOrbits T b t G x y d ∧
+        ∀ h, 0 < h → ∀ s r N,
+          let bound := sharpBound T A x y d h s r N
+          (matrixAgreement b t s r (fun B => coeffLevels B h = coeffLevels A h) N ↔ bound) ∧
+          (∀ P : Matrix J J (Polynomial (Integral p)), A = timeSymbol P →
+            (lineAgreement b t s r (fun Q => lineLevels Q h = lineLevels P h) N ↔ bound)) := by sorry
+
+/-- At every splitting grid, all intermediate families have the sharp
+criterion at every cap and the full profiles exist. -/
+theorem precisionAt (hp : p.Prime) [NeZero b] [NeZero t]
+    (hb : b.Coprime p) (ht : t.Coprime p) (T : Tower p)
+    (Z : Roots (T.R 1) b) (W : Roots (T.R 1) t) :
+    precisionOnGrid T b t := by sorry
+
+/-- Supply a single splitting tower, independent of the matrix size and
+of the polynomial, witnessing the full intermediate-family result. -/
+theorem precisionSplit (hp : p.Prime) [NeZero b] [NeZero t]
+    (hb : b.Coprime p) (ht : t.Coprime p) :
+    ∃ (T : Tower p) (Z : Roots (T.R 1) b) (W : Roots (T.R 1) t),
+      (∀ a, a^b = 1 ↔ ∃ i, Z.val i = a) ∧
+      (∀ c, c^t = 1 ↔ ∃ j, W.val j = c) ∧ precisionOnGrid T b t := by sorry
+
 end DucciClaims

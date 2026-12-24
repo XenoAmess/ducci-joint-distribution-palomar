@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the determinant digit map, the four lift counts and the position subsets in Section 9.
+    shifts to local symbols. This comparison covers the sharp truncation and all exceptional cases in Corollary 4.2.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers the determinant digit map, the four lift counts and the position subsets in Section 9.
+    This comparison covers the sharp truncation and all exceptional cases in Corollary 4.2.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,171 +50,15 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Table of exhaustive lifts, The twelve columns"
-      lean: DucciClaims.ltColumnsExact
+    - source: "Complete congruence classes for the two-variable matrix polynomial and for spatial return matrices"
+      lean: DucciClaims.sharpPrecision
       module: Solution
       status: proved
-    - source: "Table of exhaustive lifts, Enumeration of coefficient positions"
-      lean: DucciClaims.ltAllPositions
+    - source: "Every splitting grid, every matrix size, every intermediate family, and existence of the actual kernel profiles"
+      lean: DucciClaims.precisionAt
       module: Solution
       status: proved
-    - source: "Table of exhaustive lifts, Count of admissible column lists"
-      lean: DucciClaims.ltChecksum
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Nonempty subset sums"
-      lean: DucciClaims.ltSumsIff
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Sum of basis vectors"
-      lean: DucciClaims.ltReadSum
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Insertion of free coefficients"
-      lean: DucciClaims.ltPlaceAt
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Support reconstruction"
-      lean: DucciClaims.ltFromSupport
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Injectivity test"
-      lean: DucciClaims.ltGoodIff
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Surjectivity test for four columns"
-      lean: DucciClaims.ltFullIff
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Sublist enumeration"
-      lean: DucciClaims.ltMapFour
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Reconstruction from a subset"
-      lean: DucciClaims.ltRestore
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Accepted lists"
-      lean: DucciClaims.ltAcceptedLength
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Exactly 81 surjective four-position sets"
-      lean: DucciClaims.ltSetsExact
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Characteristic two"
-      lean: DucciClaims.ltDoubleZero
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Negation"
-      lean: DucciClaims.ltNegative
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Primitive cube root identities"
-      lean: DucciClaims.ltCube
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Characteristic polynomial"
-      lean: DucciClaims.ltDeterminant
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Both time roots over a primitive spatial root"
-      lean: DucciClaims.ltResidueGrid
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Distinct eigenvalues and logarithmic slopes"
-      lean: DucciClaims.ltSlopes
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Additivity of evaluation"
-      lean: DucciClaims.ltAtRootAdd
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Evaluation in the two-element basis"
-      lean: DucciClaims.ltLineRaw
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Multiplication by the spatial root"
-      lean: DucciClaims.ltLineRotated
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Both determinant variations in binary coordinates"
-      lean: DucciClaims.ltMatrixDigit
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Coordinates over the four-element field"
-      lean: DucciClaims.ltRootBijective
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Exactly 81 four-position sets for the determinant variations"
-      lean: DucciClaims.ltMatrixSets
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Surjectivity of the four-bit map"
-      lean: DucciClaims.ltDigitOnto
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, All 4096 digit matrices"
-      lean: DucciClaims.ltInputSize
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Each binary output occurs 256 times"
-      lean: DucciClaims.ltDigitFibres
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Each pair of determinant variations occurs 256 times"
-      lean: DucciClaims.ltEqualFibres
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, A single fibre tests surjectivity"
-      lean: DucciClaims.ltDigitEvent
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Input spaces, coordinate restrictions and comparison totals"
-      lean: DucciClaims.ltSizes
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Possible signed records"
-      lean: DucciClaims.ltChoicesIff
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Distinct signed records"
-      lean: DucciClaims.ltDistinctChoices
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Lift, record and list counts in all four rows"
-      lean: DucciClaims.ltLiftRows
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Sixteen equal weights and 45 unordered pairs"
-      lean: DucciClaims.ltEqualPairs
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Full determinant map of a compatible family"
-      lean: DucciClaims.ltActualFull
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Four-position sets in a compatible family"
-      lean: DucciClaims.ltActualSets
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Each ordered pair of signs occurs 256 times"
-      lean: DucciClaims.ltSignCount
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, The single-event test for every fixed complement"
-      lean: DucciClaims.ltTestLaw
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Exactly 81 restrictions preserve the law at each precision"
-      lean: DucciClaims.ltLawSets
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Extract the digit equation from the two matrix reductions"
-      lean: DucciClaims.ltExtract
-      module: Solution
-      status: proved
-    - source: "Table of exhaustive lifts, Joint matrix result from the two reduction identities"
-      lean: DucciClaims.ltMatrixLaw
+    - source: "A single splitting tower with complete sets of both root systems for all matrix sizes and all these families"
+      lean: DucciClaims.precisionSplit
       module: Solution
       status: proved

@@ -1,492 +1,704 @@
 module
-
-public import JointFactors
-
+public import LiftConditions
 @[expose] public section
 
 namespace DucciClaims
+open Ducci Ducci.Grid Ducci.Grid.Orbit Ducci.LiftRealization Function
 noncomputable section
-open Ducci Ducci.Grid Ducci.OrbitSupport Function Finset
-
-open JointFactors
-
-/-! Divisor inversion in the integers. The divisor sums characterize the
-arithmetic Möbius function uniquely when extended by zero at zero. -/
-
-theorem indexDrops {d e : ℕ} (he : e ∈ d.divisors.erase d) : e < d := by
-  obtain ⟨hne, h⟩ := mem_erase.mp he
-  obtain ⟨hdiv, hd⟩ := Nat.mem_divisors.mp h
-  exact lt_of_le_of_ne (Nat.le_of_dvd (Nat.pos_of_ne_zero hd) hdiv) hne
-
-noncomputable def factorMoebius (d : ℕ) : ℤ :=
-  if d = 0 then 0 else
-    (if d = 1 then 1 else 0) - ∑ e : ↥(d.divisors.erase d), factorMoebius e.val
-termination_by d
-decreasing_by exact indexDrops e.property
-
-theorem originalMoebius : factorMoebius = Ducci.divisorMoebius := by
-  funext d
-  induction d using Nat.strong_induction_on with
-  | ind d ih =>
-    rw [factorMoebius, Ducci.divisorMoebius]
-    by_cases hz : d = 0
-    · rw [ite_eq_left hz, ite_eq_left hz]
-    rw [ite_eq_right hz, ite_eq_right hz]
-    congr 1
-    exact sum_congr rfl (fun e _ => ih e.val (indexDrops e.property))
-
-/-- Proposition 8.1, joint counts from the two return lists. -/
-theorem jointFromSmithLists (m n h d : ℕ) [NeZero m] [NeZero n] (hd : 0 < d) :
-    (jointCount m n h d : ℤ) =
-      (↑((∏ p ∈ m.primeFactors, p ^ tailExponent p (m.factorization p) n h) -
-        (if h = 0 then 0 else
-          ∏ p ∈ m.primeFactors, p ^ tailExponent p (m.factorization p) n (h-1))) : ℤ) *
-      ∑ e ∈ d.divisors, factorMoebius (d/e) *
-        (↑(∏ p ∈ m.primeFactors, factors p (m.factorization p) n e) : ℤ) := by
-  rw [originalMoebius]
-  exact Ducci.joint_from_smith_lists m n h d hd
-
-section ReturnLists
-variable {n p b d : ℕ}
-
-/-- Section 6, compatible diagonalization at the base orders. -/
-theorem factorsShortSmith [NeZero b] (hp : p.Prime) (t : ℕ) :
-    LinearDiagonal.Presentation p (shortDiagonal p b t)
-      (fun a (x : Word (p^a) b) => step^[t] x - x) :=
-  Ducci.JointFactors.short_spec hp t
-
-/-- Section 6, positive part of the base Smith list. -/
-theorem factorsBase [NeZero b] (hp : p.Prime) (t : ℕ) :
-    OddReturn.IsBase p b t (base p b t) :=
-  Ducci.JointFactors.base_spec hp t
-
-/-- Section 6, base after removing prime powers. -/
-theorem factorsShortBase (hp : p.Prime) (hn : 0 < n) (d : ℕ) :
-    let b := n / p^n.factorization p
-    let t := d / p^d.factorization p
-    OddReturn.IsBase p b t (base p b t) :=
-  Ducci.JointFactors.short_base hp hn d
-
-/-- Section 6, independence from the chosen base presentation. -/
-theorem factorsPermutation (hp : p.Prime) (odd : p ≠ 2) (hn : 0 < n)
-    {C : List (Option ℕ)}
-    (hc : OddReturn.IsBase p (n / p^n.factorization p) (d / p^d.factorization p) C) :
-    let s := n.factorization p
-    let r := d.factorization p
-    let b := n / p^s
-    let t := d / p^r
-    (smithRows p n d).Perm
-      (OddReturn.entries p b t s r (OddReturn.M hp b t) (OddReturn.R hp b t) C) :=
-  Ducci.JointFactors.odd_rows_perm hp odd hn hc
-
-/-- Section 6, integral coordinates and the kernel profile. -/
-theorem integralRows (hp : p.Prime) (hn : 0 < n) (hd : 0 < d) :
-    let xs := smithRows p n d
-    KernelProfile p 1 n (fun a => fixedCount (p^a) n d) xs ∧
-    ∃ u v : (ZMod n → Integral p) ≃ₗ[Integral p] (Fin xs.length → Integral p),
-      ∀ x i, v (BinaryReturn.integralStep^[d] x - x) i =
-        limitEntry (Integral p) p (xs.get i) * u x i :=
-  Ducci.JointFactors.integral_rows hp hn hd
-
-/-- Section 6, linear coordinates compatible with reduction. -/
-theorem compatibleRows [NeZero n] (hp : p.Prime) (hd : 0 < d) :
-    LinearDiagonal.Presentation p (smithRows p n d)
-      (fun a (x : Word (p^a) n) => step^[d] x - x) :=
-  Ducci.JointFactors.compatible_rows hp hd
-
-/-- Section 6, product of truncated prime powers. -/
-theorem factorsMass (p a : ℕ) (xs : List (Option ℕ)) :
-    (xs.map fun v => p ^ min a (v.getD a)).prod = p ^ truncMass a xs :=
-  Ducci.JointFactors.product_mass p a xs
-
-/-- Section 6, fixed counts over a prime power. -/
-theorem factorsPrimeReturns (hp : p.Prime) (hn : 0 < n) (hd : 0 < d) (a : ℕ) :
-    fixedCount (p^a) n d = factors p a n d :=
-  Ducci.JointFactors.prime_returns hp hn hd a
-
-/-- Section 6, both products at an arbitrary modulus. -/
-theorem factorsGlobalCounts (m n h d : ℕ) [NeZero m] [NeZero n] (hd : 0 < d) :
-    fixedCount m n d = ∏ p ∈ m.primeFactors, factors p (m.factorization p) n d ∧
-    kernelCount m n h = ∏ p ∈ m.primeFactors, p^tailExponent p (m.factorization p) n h :=
-  Ducci.JointFactors.global_counts m n h d hd
-
-/-- Section 6, the initial pair of the zero word. -/
-theorem factorsOrigin (m n : ℕ) : HasPair (0 : Word m n) 0 1 :=
-  Ducci.JointFactors.origin m n
-
-end ReturnLists
-section Orbits
-variable {m n p a B : ℕ}
-
-/-- Section 6, existence of simultaneous splitting systems. -/
-theorem factorsSetup [NeZero m] [NeZero n] (h : p ∈ m.primeFactors) :
-    Nonempty (Setup p (m.factorization p) n (bound m n)) :=
-  Ducci.OrbitSupport.setup_exists h
-
-def factorTables (m n : ℕ) [NeZero m] [NeZero n] : Tables m n :=
-  fun q => Classical.choice (factorsSetup q.property)
-
-section Parameters
-open OddReturn
-variable (F : Setup p a n B)
-
-/-- Section 6, coprimality of the translated order. -/
-theorem factorsCoprime (u : F.Pt) : Nat.Coprime (orderOf (F.Y u)) p :=
-  Ducci.OrbitSupport.Setup.base_coprime F u
-
-/-- Section 6, positivity of a finite depth. -/
-theorem factorsDepth (u : F.Pt) (k : ℕ) (eq : depth F.S F.Z F.W u.val = some k) : 0 < k :=
-  Ducci.OrbitSupport.Setup.depth_pos F u k eq
-
-def factorParam (u : F.Pt) : SupportOrbit := by
-  classical
-  exact {
-    p := p
-    prime := F.hp
-    a := a
-    precision := F.ha
-    s := F.s
-    size := 1
-    nonempty := by decide
-    base := orderOf (F.Y u)
-    primeTo := factorsCoprime F u
-    depth := if p = 2 then some 1 else depth F.S F.Z F.W u.val
-    positive := by
-      intro k hk
-      split at hk
-      · exact (Option.some.inj hk) ▸ Nat.one_pos
-      · exact factorsDepth F u k hk
-    binaryDepth := fun e => ite_eq_left e
-    cubic := decide (p = 2 ∧ F.X u ^ 2 + F.X u + 1 = 0)
-    cubicPrime := fun h => (of_decide_eq_true h).1
-    rational := decide (p ≠ 2 ∧ F.X u = F.X u ^ p)
-    rationalOdd := fun h => (of_decide_eq_true h).1 }
-
-def factorData (q : F.Orbits) : SupportOrbit :=
-  { factorParam F q.out with
-    size := Nat.card {u // F.orbit u = q}
-    nonempty := Nat.card_pos_iff.mpr ⟨⟨⟨q.out, q.out_eq⟩⟩, inferInstance⟩ }
-
-end Parameters
-
-variable (T : Tables m n)
-
-def factorRecord (i : Tables.Index T) : SupportOrbit := factorData (T i.1) i.2
-
-end Orbits
-/-- Section 6, equality of the Smith and orbit products. -/
-theorem factorsOrbitProduct (m n d : ℕ) [NeZero m] [NeZero n] (hd : 0 < d) :
-    (∏ p ∈ m.primeFactors, factors p (m.factorization p) n d) =
-      ∏ i, (factorRecord (factorTables m n) i).weight d :=
-  Ducci.JointFactors.orbit_product m n d hd
-
-section Doubling
-variable {b t : ℕ}
-
-/-- Section 6, the contribution of each binary root. -/
-theorem factorsBinaryMass (s r : ℕ) (c : Option ℕ) (hc : c = none ∨ c = some 1) :
-    truncMass 1 (localEntries 2 s r c) = 2 ^ min s r :=
-  Ducci.JointFactors.binary_root_mass s r c hc
-
-/-- Section 6, fixed counts over the binary field. -/
-theorem factorsBinaryField (hb : Odd b) (ht : Odd t) (s r : ℕ) :
-    fixedCount 2 (b*2^s) (t*2^r) = 2 ^ (BinaryReturn.M b t * 2^min s r) :=
-  Ducci.JointFactors.binary_field hb ht s r
-
-/-- Section 6, odd part and power of two. -/
-theorem factorsBinaryParts (n : ℕ) (hn : 0 < n) : ∃ b s, Odd b ∧ n = b * 2^s :=
-  Ducci.JointFactors.binary_parts n hn
-
-/-- Section 6, doubling both length and time. -/
-theorem doubleBoth (n d : ℕ) (hn : 0 < n) (hd : 0 < d) :
-    fixedCount 2 (2*n) (2*d) = fixedCount 2 n d ^ 2 :=
-  Ducci.JointFactors.double_both n d hn hd
-
-/-- Section 6, doubling the length at odd time. -/
-theorem doubleOdd (n d : ℕ) (hn : 0 < n) (hd : Odd d) :
-    fixedCount 2 (2*n) d = fixedCount 2 n d :=
-  Ducci.JointFactors.double_odd n d hn hd
-
-/-- Section 6, odd least periods after doubling. -/
-theorem doubleOddExact (n d : ℕ) (hn : 0 < n) (hd : Odd d) :
-    exactCount 2 (2*n) d = exactCount 2 n d :=
-  Ducci.JointFactors.double_odd_exact n d hn hd
-
-/-- Section 6, least periods after doubling at every positive time. -/
-theorem doubleExact (n d : ℕ) (hn : 0 < n) (hd : 0 < d) :
-    (exactCount 2 (2*n) d : ℤ) = ∑ e ∈ d.divisors, factorMoebius (d/e) *
-      (↑(if Odd e then fixedCount 2 n e else fixedCount 2 n (e/2)^2) : ℤ) := by
-  rw [originalMoebius]
-  exact Ducci.JointFactors.double_exact n d hn hd
-
-end Doubling
-/-- Proposition 7.1, one-based indexing of the individual entries. -/
-theorem individualIndex (p a s h : ℕ) :
-    individualLength p a s h = individualEntries p a s h :=
-  Ducci.JointFactors.individual_index p a s h
-
-/-- Proposition 7.1, partition into logarithmic intervals. -/
-theorem splitTailGroups {p : ℕ} (hp : p.Prime) (s h : ℕ) (f : ℕ → ℕ) :
-    (∑ i ∈ range (min (h-1) (p^s-1)), f i) =
-    ∑ j ∈ range s, ∑ i ∈ range (groupWidth p j h), f (p^j-1+i) :=
-  Ducci.JointFactors.split_groups hp s h f
-
-/-- Proposition 7.1, residue representatives after truncation. -/
-theorem clippedResidue {W u i : ℕ} (hW : i < W) (hu : i < u) (k : ℕ) :
-    ((range (min (k*W) u)).filter fun j => j % W = i).card =
-      min k (1+(u-1-i)/W) :=
-  Ducci.JointFactors.clipped_residue hW hu k
-
-/-- Proposition 7.1, residue representatives in the interval. -/
-theorem tailResidueCount {W u i : ℕ} (hW : i < W) (hu : i < u) :
-    ((range u).filter fun j => j % W = i).card = 1+(u-1-i)/W :=
-  Ducci.JointFactors.residue_count hW hu
-
-/-- Proposition 7.1, floor quotient interpreted as a residue count. -/
-theorem tailResidueTerm {p s j h i : ℕ} (hp : p.Prime) (hj : j+1 ≤ s)
-    (hi : i < groupWidth p j h) :
-    let w := p^j
-    let W := (p-1)*w
-    let ν := w+i
-    let l := Nat.log p ν
-    s-l + (h-1-ν)/((p-1)*p^l) = s-(j+1) +
-      ((range (h-w)).filter fun k => k % W = i).card :=
-  Ducci.JointFactors.residue_term hp hj hi
-
-/-- Proposition 7.1, sum of all clipped residue counts. -/
-theorem tailResidueTotal {W : ℕ} (hw : 0 < W) (u k : ℕ) :
-    (∑ i ∈ range (min W u),
-      ((range (min (k*W) u)).filter fun j => j % W = i).card) = min (k*W) u :=
-  Ducci.JointFactors.residue_total hw u k
-
-/-- Proposition 7.1, grouped contribution at every precision. -/
-theorem groupedFloor {p : ℕ} (hp : p.Prime) (a s h : ℕ) :
-    individualEntries p a s h = a + ∑ j ∈ range s, groupValue p a s h j :=
-  Ducci.JointFactors.grouped_floor hp a s h
-
-/-- Proposition 7.1, width of all lower groups and the initial term. -/
-theorem lowerWidth {p h : ℕ} (hp : p.Prime) (hh : 0 < h) (s : ℕ) :
-    1 + ∑ j ∈ range s, groupWidth p j h = min h (p^s) :=
-  Ducci.JointFactors.lower_width hp hh s
-
-/-- Proposition 7.1, increment of the grouped formula. -/
-theorem groupedIncrement {p h : ℕ} (hp : p.Prime) (hh : 0 < h) (a s : ℕ) :
-    individualEntries p (a+1) (s+1) h = individualEntries p a s h + min h (p^s) +
-      min (((p-1)*p^s)*(a+1)) (h-p^s) :=
-  Ducci.JointFactors.grouped_increment hp hh a s
-
-/-- Proposition 7.1, individual entries give the tail exponent. -/
-theorem floorTail {p n h : ℕ} (hp : p.Prime) (even : Even n) (hh : 0 < h) (a : ℕ) :
-    tailExponent p a n h = individualEntries p a (n.factorization p) h :=
-  Ducci.JointFactors.floor_tail hp even hh a
-
-/-- Proposition 7.1, kernel count for every even length. -/
-theorem floorKernel {p n h : ℕ} [NeZero n] (hp : p.Prime) (even : Even n)
-    (hh : 0 < h) (a : ℕ) :
-    kernelCount (p^a) n h = p ^ individualEntries p a (n.factorization p) h :=
-  Ducci.JointFactors.floor_kernel hp even hh a
-
-/-- Proposition 8.1, value at zero. -/
-theorem factorsMoebiusZero : factorMoebius 0 = 0 := by
-  rw [originalMoebius]
-  exact Ducci.divisorMoebius_zero
-
-/-- Proposition 8.1, value at one. -/
-theorem factorsMoebiusOne : factorMoebius 1 = 1 := by
-  rw [originalMoebius]
-  exact Ducci.divisorMoebius_one
-
-/-- Proposition 8.1, divisor sums. -/
-theorem factorsMoebiusSum (d : ℕ) (hd : 0 < d) :
-    ∑ e ∈ d.divisors, factorMoebius e = if d = 1 then 1 else 0 := by
-  rw [originalMoebius]
-  exact Ducci.divisorMoebius_sum d hd
-
-/-- Proposition 8.1, uniqueness from divisor sums. -/
-theorem factorsMoebiusUnique (μ : ℕ → ℤ) (hz : μ 0 = 0)
-    (hs : ∀ d : ℕ, 0 < d → ∑ e ∈ d.divisors, μ e = if d = 1 then 1 else 0) :
-    μ = factorMoebius := by
-  rw [originalMoebius]
-  exact Ducci.divisorMoebius_unique μ hz hs
-
-/-- Proposition 8.1, integer inversion at positive periods. -/
-theorem factorsExact (m n d : ℕ) [NeZero m] [NeZero n] (hd : 0 < d) :
-    (exactCount m n d : ℤ) =
-      ∑ e ∈ d.divisors, factorMoebius (d/e) * (fixedCount m n e : ℤ) := by
-  rw [originalMoebius]
-  exact Ducci.exact_from_moebius m n d hd
-
-/-- Proposition 8.1, partial sums of the height contributions. -/
-theorem factorsPartial (m n h : ℕ) [NeZero m] [NeZero n] :
-    ∑ i ∈ range (h+1), entryCount m n i = kernelCount m n h :=
-  Ducci.entry_partial_sum m n h
-
-/-- Proposition 8.1, stationary kernel count at every modulus. -/
-theorem factorsSaturated (m n h : ℕ) [NeZero m] [NeZero n] (hh : saturationTime m n ≤ h) :
-    kernelCount m n h = tailMass m n :=
-  Ducci.kernel_saturated_all m n h hh
-
-/-- Proposition 8.1, total of the height contributions. -/
-theorem factorsHeightTotal (m n : ℕ) [NeZero m] [NeZero n] :
-    ∑ h ∈ range (saturationTime m n + 1), entryCount m n h = tailMass m n :=
-  Ducci.entry_total_all m n
-
-/-- Proposition 8.1, vanishing above the last height. -/
-theorem factorsPastHeight (m n h : ℕ) [NeZero m] [NeZero n]
-    (hh : saturationTime m n < h) : entryCount m n h = 0 :=
-  Ducci.entry_above_saturation m n h hh
-
-/-- Proposition 8.1, vanishing outside the period interval. -/
-theorem factorsPastPeriod (m n d : ℕ) [NeZero m] [NeZero n] (hd : d ∉ Icc 1 (m^n)) :
-    exactCount m n d = 0 :=
-  Ducci.exact_outside m n d hd
-
-/-- Proposition 8.1, partition of periodic points. -/
-theorem factorsPeriodic (m n : ℕ) [NeZero m] [NeZero n] :
-    Nat.card (periodicPts (@step m n)) = ∑ d ∈ Icc 1 (m^n), exactCount m n d :=
-  Ducci.periodic_card m n
-
-/-- Proposition 8.1, periodic points times the stationary kernel size. -/
-theorem factorsPeriodicMass (m n : ℕ) [NeZero m] [NeZero n] :
-    tailMass m n * Nat.card (periodicPts (@step m n)) = m^n :=
-  Ducci.tailMass_mul_periodic m n
-
-/-- Proposition 8.1, sum of the exact period counts. -/
-theorem factorsPeriodTotal (m n : ℕ) [NeZero m] [NeZero n] :
-    ∑ d ∈ Icc 1 (m^n), exactCount m n d = m^n / tailMass m n :=
-  Ducci.exact_total_all m n
-
-/-- Proposition 8.1, total over all heights and periods. -/
-theorem factorsJointTotal (m n : ℕ) [NeZero m] [NeZero n] :
-    (∑ h ∈ range (saturationTime m n + 1), ∑ d ∈ Icc 1 (m^n), jointCount m n h d) = m^n :=
-  Ducci.joint_total_all m n
-
-/-- Proposition 8.1, unique pair for each labelled word. -/
-theorem factorsUniquePair (m n : ℕ) [NeZero m] [NeZero n] (x : Word m n) :
-    ∃! pair : ℕ × ℕ, HasPair x pair.1 pair.2 :=
-  Ducci.hasPair_existsUnique m n x
-
-/-- Proposition 8.1, the full range of possible pairs. -/
-theorem factorsPairBounds {m n h d : ℕ} [NeZero m] [NeZero n] {x : Word m n}
-    (hx : HasPair x h d) : h ≤ saturationTime m n ∧ d ∈ Icc 1 (m^n) :=
-  Ducci.hasPair_bounds hx
-
-/-- Proposition 8.1, distribution of the preperiod. -/
-theorem factorsEntryProbability (m n h : ℕ) [NeZero m] [NeZero n] :
-    ∑ d ∈ Icc 1 (m^n), uniformJoint m n h d = (entryCount m n h : ℚ) / ↑(tailMass m n) :=
-  Ducci.uniform_entry m n h
-
-/-- Proposition 8.1, distribution of the period. -/
-theorem factorsPeriodProbability (m n d : ℕ) [NeZero m] [NeZero n] :
-    ∑ h ∈ range (saturationTime m n + 1), uniformJoint m n h d =
-      (exactCount m n d : ℚ) * ↑(tailMass m n) / ↑(m^n) :=
-  Ducci.uniform_period m n d
-
-/-- Proposition 8.1, independence for a uniform start. -/
-theorem factorsIndependence (m n h d : ℕ) [NeZero m] [NeZero n] :
-    uniformJoint m n h d =
-      (∑ e ∈ Icc 1 (m^n), uniformJoint m n h e) *
-      (∑ i ∈ range (saturationTime m n + 1), uniformJoint m n i d) :=
-  Ducci.uniform_independent m n h d
-
-/-- Proposition 8.1, divisibility and number of cycles. -/
-theorem factorsCycles (m n d : ℕ) (hd : 0 < d) :
-    d ∣ exactCount m n d ∧
-      Nat.card (Set.range (fun x : {x : Word m n // ExactPeriod x d} =>
-        periodicOrbit step x.val)) = exactCount m n d / d :=
-  Ducci.JointFactors.cycle_formula m n d hd
-
-/-- Proposition 8.1, number of starts with prescribed component periods. -/
-theorem factorsMixedProduct {b c : ℕ} (hc : Nat.Coprime b c) (n d e : ℕ) :
-    mixedCount hc n d e = exactCount b n d * exactCount c n e :=
-  Ducci.JointFactors.mixed_product hc n d e
-
-/-- Example after Proposition 8.1, fixed counts modulo three. -/
-theorem tripleModuloThree :
-    fixedCount 3 3 1 = 1 ∧ fixedCount 3 3 2 = 3 ∧ fixedCount 3 3 3 = 1 ∧
-    fixedCount 3 3 6 = 27 :=
-  Ducci.ternary_triple_returns
-
-/-- Example after Proposition 8.1, fixed counts modulo four. -/
-theorem tripleModuloFour :
-    fixedCount 4 3 1 = 1 ∧ fixedCount 4 3 2 = 1 ∧ fixedCount 4 3 3 = 4 ∧
-    fixedCount 4 3 6 = 16 :=
-  Ducci.mod_four_triple_returns
-
-/-- Example after Proposition 8.1, fixed counts modulo twelve. -/
-theorem tripleModuloTwelve :
-    fixedCount 12 3 1 = 1 ∧ fixedCount 12 3 2 = 3 ∧ fixedCount 12 3 3 = 4 ∧
-    fixedCount 12 3 6 = 432 :=
-  Ducci.mod_twelve_triple_returns
-
-/-- Example after Proposition 8.1, the exact count and the product of exact counts. -/
-theorem tripleExactSix :
-    exactCount 12 3 6 = 426 ∧ exactCount 3 3 6 = 24 ∧ exactCount 4 3 6 = 12 ∧
-    exactCount 3 3 6 * exactCount 4 3 6 = 288 :=
-  Ducci.mod_twelve_exact_six
-
-/-- Example after Proposition 8.1, height one and period six. -/
-theorem tripleJointSix :
-    kernelCount 12 3 1 = 2 ∧ jointCount 12 3 1 6 = 426 :=
-  Ducci.mod_twelve_joint_six
-
-/-- Example after Proposition 8.1, least common multiple of the two component periods. -/
-theorem factorsCrtPeriod {m₁ m₂ n d e : ℕ} (hc : Nat.Coprime m₁ m₂)
-    {x : Word (m₁*m₂) n} (hd : ExactPeriod (wordCRT hc n x).1 d)
-    (he : ExactPeriod (wordCRT hc n x).2 e) : ExactPeriod x (Nat.lcm d e) :=
-  Ducci.exactPeriod_crt hc hd he
-
-/-- Example after Proposition 8.1, existence of a mixed pair of periods two and three. -/
-theorem tripleMixedPair :
-    ∃ x : Word 12 3, ExactPeriod x 6 ∧
-      ExactPeriod (wordCRT (by decide : Nat.Coprime 3 4) 3 x).1 2 ∧
-      ExactPeriod (wordCRT (by decide : Nat.Coprime 3 4) 3 x).2 3 :=
-  Ducci.mod_twelve_mixed_pair
-
-/-- Example after Proposition 8.1, six mixed starts and a deficit of 138. -/
-theorem tripleMixedCounts :
-    mixedCount (by decide : Nat.Coprime 3 4) 3 2 3 = 6 ∧
-    exactCount 12 3 6 - mixedCount (by decide : Nat.Coprime 3 4) 3 6 6 = 138 :=
-  Ducci.JointFactors.mod_twelve_pairs
-
-section Cost
-open CellCost CellCost.Expr
-
-/-- Theorem 8.2, evaluation of the two tail factors. -/
-theorem costTail (v : Inputs) (i : ℕ) :
-    eval v i (tail h) = tailCount v.a v.s v.h ∧
-    eval v i (tail (sub h one)) = tailCount v.a v.s (v.h-1) :=
-  Ducci.CellCost.Expr.eval_tail v i
-
-/-- Theorem 8.2, evaluation of the two binary exponents. -/
-theorem costExponent (v : Inputs) (i : ℕ) :
-    eval v i (exponent r) = cubeExponent v.a v.s v.r ∧
-    eval v i (exponent (sub r one)) = cubeExponent v.a v.s (v.r-1) :=
-  Ducci.CellCost.Expr.eval_exponent v i
-
-/-- Theorem 8.2, evaluation of the column factor. -/
-theorem costColumn (v : Inputs) (i : ℕ) (odd : Odd v.t) :
-    eval v i column = columnCount v.a v.s (v.t*2^v.r) :=
-  Ducci.CellCost.Expr.eval_column v i odd
-
-/-- Theorem 8.2, evaluation on labelled words. -/
-theorem costCell (v : Inputs) (odd : Odd v.t) :
-    eval v 0 cell = jointCount (2^v.a) (3*2^v.s) v.h (v.t*2^v.r) :=
-  Ducci.CellCost.Expr.eval_cell v odd
-
-/-- Theorem 8.2, integer operation count for the expression. -/
-theorem costOperations (v : Inputs) :
-    work v 0 cell ≤ 100 * (v.s + 1) :=
-  Ducci.CellCost.Expr.work_cell v
-
-/-- Theorem 8.2, the stated work bound with the odd part and valuation supplied. -/
-theorem linearCell (a s h d : ℕ) (hd : 0 < d) :
-    let r := d.factorization 2
-    let v : Inputs := ⟨a,s,h,d/2^r,r⟩
-    Expr.eval v 0 Expr.cell = jointCount (2^a) (3*2^s) h d ∧
-    Expr.work v 0 Expr.cell ≤ 100 * (s+1) :=
-  Ducci.CellCost.linear_cell a s h d hd
-
-end Cost
+/-- Projection to precision a. -/
+def scalarProjection (p a : ℕ) : Integral p →+* ZMod (p^a) where
+  toFun x := x.1 a
+  map_add' _ _ := rfl
+  map_mul' _ _ := rfl
+  map_zero' := rfl
+  map_one' := rfl
+/-- Reduction of the inverse-limit coefficient ring to its first digit. -/
+def residueMap (p : ℕ) : Integral p →+* ZMod p :=
+  (ZMod.castHom (show p ∣ p^1 by simp) (ZMod p)).comp (scalarProjection p 1)
+
+/-- A choice of one pair of roots per orbit. Only equations in the ambient
+ring and its residue field are required, with no smaller fields supplied. -/
+structure LiftData (p b t : ℕ) (I R L : Type) [CommRing R] [Field L]
+    [CharP L p] where
+  hb : Nat.Coprime b p
+  ht : Nat.Coprime t p
+  red : R →+* L
+  ker : ∀ z, red z = 0 ↔ (p:R) ∣ z
+  nz : (p:R) ≠ 0
+  sep : ∀ z : R, (∀ a : ℕ, (p:R)^a ∣ z) → z = 0
+  incl : Integral p →+* R
+  residual : ∀ z, red (incl z) = scalarMap p L (residueMap p z)
+  approx : ∀ z a, ∃ n : ℕ, (p:R)^a ∣ incl z - n
+  x : I → R
+  y : I → R
+  hx : ∀ i, x i ^ b = 1
+  hy : ∀ i, y i ^ t = 1
+  d : I → ℕ
+  pos : ∀ i, 0 < d i
+  fx : ∀ i, red (x i) ^ (p^d i) = red (x i)
+  fy : ∀ i, red (y i) ^ (p^d i) = red (y i)
+  distinct : ∀ i j (k : Fin (d j)),
+    red (x i) = red (x j) ^ (p^k.val) →
+    red (y i) = red (y j) ^ (p^k.val) → i = j ∧ k.val = 0
+namespace LiftData
+variable {p b t : ℕ} {I R L : Type} [CommRing R] [Field L] [CharP L p] (g : LiftData p b t I R L)
+abbrev K (i : I) := ↥(small (g.red (g.x i)) (g.red (g.y i)))
+abbrev O (i : I) := ↥(ring p (g.x i) (g.y i))
+variable {N : Type} [Fintype N] [DecidableEq N]
+/-- Zero and slope hypotheses at the selected representatives. -/
+
+def good (A : Matrix N N (Symbol2 (Integral p))) :=
+  ∀ i, let G := mapSymbol (g.red.comp g.incl) A.det
+       value G (g.red (g.x i)) (g.red (g.y i)) = 0 ∧
+       independentAt p G (g.red (g.x i)) (g.red (g.y i))
+end LiftData
+
+variable {p b t : ℕ} {I R L : Type} [CommRing R] [Field L] [CharP L p]
+  (g : LiftData p b t I R L)
+/-- Integral scalars in the completed ring of a particular orbit. -/
+def embedAt (i : I) : Integral p →+* g.O i :=
+  g.incl.codRestrict _ fun z a => by
+    obtain ⟨n,hn⟩ := g.approx z a
+    let A := Subring.closure ({g.x i,g.y i} : Set R)
+    exact ⟨n,show (n:R) ∈ A by rw [← A.coe_natCast]; exact Subtype.property _,hn⟩
+/-- Spatial lift as an element of its orbit ring. -/
+def rootX (i : I) : g.O i :=
+  ⟨g.x i,fun _ => ⟨g.x i,Subring.subset_closure (Or.inl rfl),by simp⟩⟩
+/-- Temporal lift as an element of its orbit ring. -/
+def rootY (i : I) : g.O i :=
+  ⟨g.y i,fun _ => ⟨g.y i,Subring.subset_closure (Or.inr rfl),by simp⟩⟩
+/-- Evaluate at the two signed roots and take the determinant. -/
+def pairedDet {N S : Type} [Fintype N] [DecidableEq N] (u v : S → Bool)
+    (A : Matrix N N (Symbol2 (Integral p))) (i : I) (s : S) : g.O i :=
+  ((atPair (embedAt g i) (signAt (rootX g i) (u s))
+    (signAt (rootY g i) (v s))).mapMatrix A).det
 end
+/-- The four signed pairs at two and the positive pair at every odd prime.
+A true coordinate indicates a minus sign. -/
+abbrev Signs (p : ℕ) := {s : Bool × Bool // p = 2 ∨ s = (false,false)}
+def xSign {p : ℕ} (s : Signs p) := s.val.1
+def ySign {p : ℕ} (s : Signs p) := s.val.2
+/-- The signed determinant record at precision m+2. -/
+def measured {R S : Type} [CommRing R] {m : ℕ}
+    (p : ℕ) (D : S → R) (r : LiftChoice S m) : Prop :=
+  r.elim (¬∃ s, (p:R)^2 ∣ D s)
+    (fun q => (p:R)^2 ∣ D q.1 ∧ ∀ n ≤ m, (p:R)^(2+n) ∣ D q.1 ↔ n ≤ q.2.val)
+section
+variable {p m b t : ℕ} {N E I S R L : Type} [CommRing R] [Field L] [CharP L p]
+  [DecidableEq N] [DecidableEq E]
+/-- Insert the free coefficients and fill every other position with zero. -/
+def insertFree {A : Type} [Zero A] (U : Finset (N × N × E)) (x : U → A) :
+    Matrix N N (E → A) :=
+  Matrix.of fun i j e => if h : (i,j,e) ∈ U then x ⟨(i,j,e),h⟩ else 0
+/-- Reduction of each coefficient to the first digit. -/
+noncomputable def firstDigit (p : ℕ) (B : Matrix N N (E → Integral p)) : Matrix N N (E → ZMod p) :=
+  Matrix.of fun i j e => residueMap p (B i j e)
+/-- Independent digits on all positions. -/
+noncomputable def fullDraw (p m : ℕ) (x : Fin (m+1) → Matrix N N (E → ZMod p)) :
+    Matrix N N (E → Integral p) :=
+  assemble p (fun d => Matrix.of fun i j e => ((d i j e).val : Integral p)) x
+/-- Independent digits on U added to a fixed coefficient array. -/
+noncomputable def freeDraw (p m : ℕ) (U : Finset (N × N × E))
+    (fixed : Matrix N N (E → Integral p)) (x : Fin (m+1) → U → ZMod p) :=
+  fixed + insertFree U (assemble p (fun d j => ((d j).val : Integral p)) x)
+/-- A count of digit strings using the actual determinant function. -/
+noncomputable def frequency (g : LiftData p b t I R L) (m : ℕ)
+    (D : Matrix N N (E → Integral p) → ∀ i, S → g.O i)
+    {X : Type} (draw : X → Matrix N N (E → Integral p)) (event : (I → LiftChoice S m) → Prop) :=
+  Nat.card {x : X // ∃ r, (∀ i, measured p (D (draw x) i) (r i)) ∧ event r}
+open scoped Classical in
+/-- The number of entries at or beyond each admitted depth, weighted by orbit size. -/
+noncomputable def tailTable {J : Type} [Fintype I] (w : I → ℕ)
+    (allowed : J → S → Prop) (r : I → LiftChoice S m) (o : J) (n : ℕ) :=
+  ∑ i ∈ Finset.univ.filter (fun i => ∃ s k, r i = some (s,k) ∧ allowed o s ∧ n ≤ k.val), w i
+end
+attribute [local instance] Ducci.Grid.Orbit.Representatives.instField
+    Ducci.Grid.Orbit.Representatives.instChar Ducci.Grid.Orbit.Representatives.instFinite
+private def LiftData.actual {p b t : ℕ} {I R L : Type} [CommRing R] [Field L] [CharP L p]
+    (g : LiftData p b t I R L) : Representatives p b t I R L :=
+  ⟨g.hb,g.ht,g.red,g.ker,g.nz,g.sep,g.incl,g.residual,g.approx,g.x,g.y,
+      g.hx,g.hy,g.d,g.pos,g.fx,g.fy,g.distinct⟩
+private def fromRep {p b t : ℕ} {I R L : Type} [CommRing R] [Field L] [CharP L p]
+    (g : Representatives p b t I R L) : LiftData p b t I R L :=
+  ⟨g.hb,g.ht,g.red,g.ker,g.nz,g.sep,g.incl,g.residual,g.approx,g.x,g.y,
+      g.hx,g.hy,g.d,g.pos,g.fx,g.fy,g.distinct⟩
+private theorem xAdmissible {p : ℕ} (s : Signs p) (h : p ≠ 2) : xSign s = false :=
+  congrArg Prod.fst (s.property.resolve_left h)
+private theorem yAdmissible {p : ℕ} (s : Signs p) (h : p ≠ 2) : ySign s = false :=
+  congrArg Prod.snd (s.property.resolve_left h)
+private theorem signsInjective {p : ℕ} : Injective (fun s : Signs p => (xSign s,ySign s)) :=
+  fun _ _ h => Subtype.ext h
+
+private theorem coordinateProof {p b t : ℕ} {I R L N E S : Type} [CommRing R] [IsDomain R]
+    [Field L] [CharP L p] [Fact p.Prime] [Finite L] (g : LiftData p b t I R L)
+    [Fintype N] [DecidableEq N] [Fintype E] [DecidableEq E] [Fintype I] [Fintype S] [Nonempty S]
+    (f : Family p S N (Matrix N N (E → ZMod p)) (Matrix N N (E → Integral p))
+      g.actual.K g.actual.O)
+    (data : f.Sampling) (sur : Surjective f.F) (red : f.reduce = coeffReduce (residueMap p))
+    (redOrbit : ∀ i (q : g.O i), g.red q.val = (f.red i q).val)
+    (D : Matrix N N (E → Integral p) → ∀ i, S → g.O i)
+    (ev : ∀ B i, D B i = f.value 1 B i) :
+    ∃ F : Matrix N N (E → ZMod p) →+ (∀ i, g.K i),
+      Surjective F ∧
+      (∀ B i s, ∃ q : g.O i, D B i s = D 0 i s + p*q ∧
+        g.red q.val = (F (firstDigit p B) i).val) ∧
+      (∃ U : Finset (N × N × E), U.card = ∑ i, g.d i ∧
+        Bijective (fun x : U → ZMod p => F (insertFree U x))) ∧
+      ∀ U : Finset (N × N × E),
+        let cols := fun x : U → ZMod p => F (insertFree U x)
+        (Surjective cols → (∑ i, g.d i) ≤ U.card ∧ ((∑ i, g.d i) = U.card → Bijective cols)) ∧
+        (Bijective cols → ∀ (fixed : Matrix N N (E → Integral p)) (a : I → S),
+          ∃ H : (U → Integral p) ≃ (∀ i, g.O i),
+            (∀ w i, D (fixed + insertFree U w) i (a i) = p * H w i) ∧
+            ∀ n : ℕ, ∀ w v, (∀ i, (p:g.O i)^n ∣ H w i - H v i) ↔
+              ∃ z, w = v + p^n • z) ∧
+        ∀ (fixed : Matrix N N (E → Integral p)) (m : ℕ) {J : Type} (allowed : J → S → Prop)
+          (o : J) (a : S), (∀ s, allowed o s ↔ s = a) →
+          ((∀ event : (J → ℕ → ℕ) → Prop,
+            frequency g m D (freeDraw p m U fixed) (event ∘ tailTable g.d allowed) *
+              Nat.card (Fin (m+1) → Matrix N N (E → ZMod p)) =
+            frequency g m D (fullDraw p m) (event ∘ tailTable g.d allowed) *
+              Nat.card (Fin (m+1) → U → ZMod p)) ↔ Surjective cols) ∧
+          (frequency g m D (freeDraw p m U fixed) (fun r => ∀ i, ∃ k, r i = some (a,k)) *
+            p^(∑ i, g.d i) = Nat.card (Fin (m+1) → U → ZMod p) ↔ Surjective cols) := by
+  let P : f.Sampling := {data with
+    lift := fun x => Matrix.of fun i j e => ((x i j e).val : Integral p)
+    section_lift := by
+      intro x
+      rw [red]
+      ext i j e
+      exact (map_natCast (residueMap p) _).trans (ZMod.natCast_zmod_val _) }
+  have size (i : I) : Nat.card (g.actual.K i) = p^g.d i := by
+    rw [Nat.card_eq_fintype_card]
+    exact g.actual.size i
+  have count : Nat.card (∀ i, g.actual.K i) = p^(∑ i, g.d i) := by
+    rw [Nat.card_pi,show (∏ i, Nat.card (g.actual.K i)) = ∏ i, p ^ g.d i from
+      Finset.prod_congr rfl (fun i _ => size i),Finset.prod_pow_eq_pow_sum]
+  refine ⟨f.F,sur,?_,Ducci.LiftRealization.minimum_coordinates f.F sur count,?_⟩
+  · intro B i s
+    obtain ⟨q,eq,rq⟩ := Ducci.LiftRealization.Family.variation f
+      (show 0 < 1 by decide) 0 B 0 i s
+    simp only [pow_zero,one_smul,zero_add,Nat.add_zero,pow_one] at eq
+    rw [red] at rq
+    rw [ev,ev]
+    exact ⟨q,eq,(redOrbit i q).trans (congrArg Subtype.val rq)⟩
+  intro U cols
+  refine ⟨Ducci.LiftRealization.coordinate_budget f.F count U,?_⟩
+  refine ⟨?_,?_⟩
+  · intro bij fixed a
+    let ff := f.restrict (residueMap p) red U fixed
+    let Q := P.restricted (residueMap p) red U fixed
+    have hp : p.Prime := Fact.out
+    have ker (z : Integral p) (hz : residueMap p z = 0) : (p:Integral p) ∣ z := by
+      have clear (n : ℕ) (e : n = p) (d : p ∣ n) (r : ZMod n) :
+          ZMod.castHom d (ZMod p) r = 0 → r = 0 := by
+        subst n
+        intro hr
+        rw [← ZMod.natCast_zmod_val r, map_natCast, ZMod.natCast_zmod_val] at hr
+        exact hr
+      exact ((Tower.prime hp).red_kernel hp z).mp
+        (clear (p^1) (pow_one _) (by simp) (scalarProjection p 1 z) hz)
+    have separated (z : U → Integral p) (h : ∀ n : ℕ, ∃ w, z = p^n • w) : z = 0 := by
+      funext j
+      apply (Tower.prime hp).separated hp
+      intro n
+      obtain ⟨w,hw⟩ := h n
+      rw [hw]
+      refine ⟨w j,?_⟩
+      change p^n • w j = (p : Integral p)^n * w j
+      rw [nsmul_eq_mul,Nat.cast_pow]
+    obtain ⟨H,hH,iso⟩ := Ducci.LiftRealization.Family.divided_bijection ff Q.nz bij
+      (Family.free_kernel U (residueMap p) ker) (complete_pi (complete_integral hp))
+      separated g.actual.separated a (fun i => ⟨_, Q.start i (a i)⟩)
+    refine ⟨H,?_,iso⟩
+    intro w i
+    rw [ev]
+    refine Eq.trans ?_ (hH w i)
+    change (f.A i (a i) + (p^1 : ℕ) • f.B i (a i) (fixed + place U w)).det =
+      (f.A i (a i) + p • f.B i (a i) fixed + (p^1 : ℕ) • f.B i (a i) (place U w)).det
+    rw [map_add,smul_add,pow_one,add_assoc]
+  intro fixed m J allowed o a one
+  let ff := f.restrict (residueMap p) red U fixed
+  let Q := P.restricted (residueMap p) red U fixed
+  have small (x : Fin (m+1) → U → ZMod p) (i : I) :
+      D (freeDraw p m U fixed x) i = ff.value 1 (assemble p Q.lift x) i := by
+    rw [ev]
+    funext s
+    let B := assemble p Q.lift x
+    change (f.A i s + (p^1 : ℕ) • f.B i s (fixed + place U B)).det =
+      (f.A i s + p • f.B i s fixed + (p^1 : ℕ) • f.B i s (place U B)).det
+    rw [map_add,smul_add,pow_one,add_assoc]
+  have sf (event : (I → LiftChoice S m) → Prop) :
+      frequency g m D (freeDraw p m U fixed) event = Q.frequency event := by
+    have obs (x : Fin (m+1) → U → ZMod p) (i : I) (a : LiftChoice S m) :
+        measured p (D (freeDraw p m U fixed x) i) a = ff.observed (assemble p Q.lift x) i a := by
+      rw [small]
+      rcases a with _ | ⟨s,k⟩ <;> rfl
+    simp only [frequency,obs]
+    rfl
+  have lf (event : (I → LiftChoice S m) → Prop) :
+      frequency g m D (fullDraw p m) event = P.frequency event := by
+    have obs (x : Fin (m+1) → Matrix N N (E → ZMod p)) (i : I) (a : LiftChoice S m) :
+        measured p (D (fullDraw p m x) i) a = f.observed (assemble p P.lift x) i a := by
+      rw [ev]
+      rcases a with _ | ⟨s,k⟩ <;> rfl
+    simp only [frequency,obs]
+    rfl
+  simp only [sf,lf]
+  exact Ducci.LiftRealization.Family.coordinates P (residueMap p) red sur U fixed
+    m g.d g.pos size allowed o a one
+
+
+theorem orbitalSize {L : Type} [Field L] {p : ℕ} [Fact p.Prime] [CharP L p]
+    [Finite L] {x y : L} {d : ℕ} (pos : 0 < d)
+    (hx : x^(p^d) = x) (hy : y^(p^d) = y)
+    (least : ∀ e : ℕ, 0 < e → x^(p^e) = x → y^(p^e) = y → d ≤ e) :
+    Nat.card (small x y) = p^d :=
+  Ducci.Grid.Orbit.small_size pos hx hy least
+
+theorem representativeSize {p b t : ℕ} {I R L : Type} [CommRing R] [Field L] [CharP L p]
+    [Fact p.Prime] [Finite L] (g : LiftData p b t I R L) (i : I) :
+    Nat.card (g.K i) = p^g.d i := by
+  change Nat.card (g.actual.K i) = _
+  rw [Nat.card_eq_fintype_card]
+  exact Ducci.Grid.Orbit.Representatives.size g.actual i
+
+theorem orbitSetup {p b t : ℕ} (hp : p.Prime) [NeZero b] [NeZero t]
+    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p) :
+    ∃ T : Tower p,
+      let _ := T.field.toField
+      ∃ (_ : CharP (T.R 1) p) (φ : Integral p →+* T.Limit),
+        Injective φ ∧ (∀ z, T.red (φ z) = scalarMap p (T.R 1) (residueMap p z)) ∧
+        ∀ {N : Type} [Fintype N] [DecidableEq N] (A : Matrix N N (Symbol2 (Integral p))),
+          let G := mapSymbol (T.red.comp φ) A.det
+          (∀ x y : T.R 1, x^b = 1 → y^t = 1 → independentAt p G x y) →
+          ∃ (I : Type) (_ : Fintype I) (g : LiftData p b t I T.Limit (T.R 1)),
+            g.red = T.red ∧ g.incl = φ ∧ g.good A ∧
+            ∀ x y, x^b = 1 → y^t = 1 → value G x y = 0 →
+              ∃ i, ∃ k : Fin (g.d i), T.red (g.x i)^(p^k.val) = x ∧ T.red (g.y i)^(p^k.val) = y := by
+  obtain ⟨T,h⟩ := Ducci.Grid.Orbit.lifting_setup hp hb ht
+  refine ⟨T,?_⟩
+  let _ := T.field.toField
+  let _ := (CharP.charP_iff_prime_eq_zero hp).mpr (T.residue_p_zero hp)
+  refine ⟨inferInstance,T.incl hp,T.incl_injective hp,T.red_incl hp,?_⟩
+  intro N _ _ A G slope
+  have reg : T.logarithmicTest hp b t G := by
+    intro x y hx hy hxy
+    exact (Ducci.Grid.Tower.slope_iff T hp _ _).mpr (slope x y hx hy hxy)
+  obtain ⟨I,F,g,hr,hi,good,full⟩ := h A reg
+  exact ⟨I,F,fromRep g,hr,hi,good,full⟩
+
+theorem distinctPartials {p b t : ℕ} {I R L : Type} [CommRing R]
+    [Field L] [CharP L p] [Fact p.Prime] (g : LiftData p b t I R L)
+    {N : Type} [Fintype N] [DecidableEq N]
+    {A : Matrix N N (Symbol2 (Integral p))}
+    (h : g.good A) (i : I) :
+    let x := g.red (g.x i)
+    let y := g.red (g.y i)
+    let D := x * (asX (g.red.comp g.incl) y A.det).derivative.eval x
+    let E := y * (asY (g.red.comp g.incl) x A.det).derivative.eval y
+    (asY (g.red.comp g.incl) x A.det).eval y = 0 ∧ D ≠ 0 ∧ E ≠ 0 ∧ D ≠ E :=
+  Ducci.Grid.Orbit.Representatives.distinct_partials g.actual h i
+
+theorem firstDigits {p b t : ℕ} {I R L : Type} [CommRing R] [IsDomain R]
+    [Field L] [CharP L p] [Fact p.Prime] [Finite L] (g : LiftData p b t I R L)
+    [NeZero b] [NeZero t] {N : Type} [Fintype N] [DecidableEq N]
+    {S : Type} (u v : S → Bool)
+    (hu : ∀ s, p ≠ 2 → u s = false) (hv : ∀ s, p ≠ 2 → v s = false)
+    (A : Matrix N N (Symbol2 (Integral p))) (h : g.good A)
+    (inj : Injective fun s => (u s,v s)) :
+    ∃ d : ∀ i, S → g.O i, (∀ i s, pairedDet g u v A i s = p*d i s) ∧
+      ∀ i, Injective (fun s => g.red (d i s).val) := by
+  obtain ⟨d,eq,sep⟩ := Ducci.Grid.Orbit.Representatives.first g.actual u v hu hv h inj
+  exact ⟨d,eq,fun i _ _ e => sep i (Subtype.ext e)⟩
+
+theorem boxRecords {p b t : ℕ} {I R L : Type} [CommRing R] [IsDomain R]
+    [Field L] [CharP L p] [Fact p.Prime] [Finite L] (g : LiftData p b t I R L)
+    [NeZero b] [NeZero t] {N : Type} [Fintype N] [DecidableEq N]
+    {S : Type} (u v : S → Bool)
+    (hu : ∀ s, p ≠ 2 → u s = false) (hv : ∀ s, p ≠ 2 → v s = false)
+    [Fintype I] [Fintype S] [Nonempty S]
+    (A : Matrix N N (Symbol2 (Integral p))) (h : g.good A)
+    (inj : Injective fun s => (u s,v s)) (r : I → Option (S × Option ℕ)) :
+    (∃ B : Rectangle b t N (Integral p), ∀ i, Family.matchesRecord p (r i)
+      (pairedDet g u v (A + p • Signed.expandBox B) i)) ↔
+      ∀ i, r i = none → Fintype.card S < p^g.d i :=
+  Ducci.Grid.Orbit.Representatives.box_records g.actual u v hu hv A h inj r
+
+theorem stripRecords {p b t : ℕ} {I R L : Type} [CommRing R] [IsDomain R]
+    [Field L] [CharP L p] [Fact p.Prime] [Finite L] (g : LiftData p b t I R L)
+    [NeZero b] [NeZero t] {N : Type} [Fintype N] [DecidableEq N]
+    {S : Type} (u v : S → Bool)
+    (hu : ∀ s, p ≠ 2 → u s = false) (hv : ∀ s, p ≠ 2 → v s = false)
+    [Fintype I] [Fintype S] [Nonempty S]
+    (P : Matrix N N (Polynomial (Integral p))) (h : g.good (Signed.returnSymbol P))
+    (inj : Injective fun s => (u s,v s)) (r : I → Option (S × Option ℕ)) :
+    (∃ B : Strip b N (Integral p), ∀ i, Family.matchesRecord p (r i)
+      (pairedDet g u v (Signed.returnSymbol (P + p • Signed.expandLine B)) i)) ↔
+      ∀ i, r i = none → Fintype.card S < p^g.d i :=
+  Ducci.Grid.Orbit.Representatives.strip_records g.actual u v hu hv P h inj r
+
+theorem prescribeBox {p b t : ℕ} {I R L : Type} [CommRing R] [IsDomain R]
+    [Field L] [CharP L p] [Fact p.Prime] [Finite L] (g : LiftData p b t I R L)
+    [NeZero b] [NeZero t] {N : Type} [Fintype N] [DecidableEq N]
+    {S : Type} (u v : S → Bool)
+    (hu : ∀ s, p ≠ 2 → u s = false) (hv : ∀ s, p ≠ 2 → v s = false) [Fintype I]
+    (A : Matrix N N (Symbol2 (Integral p))) (reg : g.good A)
+    (h : ℕ) (hh : 0 < h) (sign : I → S) (target : ∀ i, g.O i)
+    (agree : ∀ i, (p:g.O i)^h ∣ target i - pairedDet g u v A i (sign i)) :
+    ∃ B : Rectangle b t N (Integral p),
+      let A' := A + (p^h : ℕ) • Signed.expandBox B
+      (∀ i, pairedDet g u v A' i (sign i) = target i) ∧
+      ∀ i s n, n ≤ h → ((p:g.O i)^n ∣ pairedDet g u v A' i s ↔
+        (p:g.O i)^n ∣ pairedDet g u v A i s) :=
+  Ducci.Grid.Orbit.Representatives.prescribe_box g.actual u v hu hv A
+    (fun i => (g.actual.zero_simple u v hu hv reg i).2) h hh sign target agree
+
+theorem prescribeStrip {p b t : ℕ} {I R L : Type} [CommRing R] [IsDomain R]
+    [Field L] [CharP L p] [Fact p.Prime] [Finite L] (g : LiftData p b t I R L)
+    [NeZero b] [NeZero t] {N : Type} [Fintype N] [DecidableEq N]
+    {S : Type} (u v : S → Bool)
+    (hu : ∀ s, p ≠ 2 → u s = false) (hv : ∀ s, p ≠ 2 → v s = false) [Fintype I]
+    (P : Matrix N N (Polynomial (Integral p))) (reg : g.good (Signed.returnSymbol P))
+    (h : ℕ) (hh : 0 < h) (sign : I → S) (target : ∀ i, g.O i)
+    (agree : ∀ i, (p:g.O i)^h ∣ target i - pairedDet g u v (Signed.returnSymbol P) i (sign i)) :
+    ∃ B : Strip b N (Integral p),
+      let A' := Signed.returnSymbol (P + (p^h : ℕ) • Signed.expandLine B)
+      (∀ i, pairedDet g u v A' i (sign i) = target i) ∧
+      ∀ i s n, n ≤ h → ((p:g.O i)^n ∣ pairedDet g u v A' i s ↔
+        (p:g.O i)^n ∣ pairedDet g u v (Signed.returnSymbol P) i s) := by
+  apply Ducci.Grid.Orbit.Representatives.prescribe_strip g.actual u v hu hv P _ _ h hh sign target agree
+  · intro i
+    have a := (g.actual.zero_simple u v hu hv reg i).1
+    have e := Ducci.Grid.Orbit.Representatives.return_identity g.actual u v hu hv P i
+    dsimp only at e
+    rw [e] at a
+    rw [Ducci.LiftRealization.Grid.returnAt,← characteristic_eval,← RingHom.map_det]
+    exact a
+  · intro i
+    have e := Ducci.Grid.Orbit.Representatives.return_identity g.actual u v hu hv P i
+    dsimp only at e
+    rw [← e]
+    exact (Ducci.Grid.Orbit.Representatives.zero_simple g.actual u v hu hv reg i).2
+
+theorem numberOfSigns (p : ℕ) :
+    Fintype.card (Signs p) = if p = 2 then 4 else 1 := by
+  by_cases hp : p = 2
+  · subst p
+    decide
+  rw [ite_eq_right hp]
+  apply Fintype.card_eq_one_iff.mpr
+  exact ⟨⟨(false,false),Or.inr rfl⟩,fun s => Subtype.ext (s.property.resolve_left hp)⟩
+
+theorem binarySigns {b t : ℕ} {I R L : Type} [CommRing R] [IsDomain R]
+    [Field L] [CharP L 2] [Finite L] (g : LiftData 2 b t I R L)
+    [NeZero b] [NeZero t] {N : Type} [Fintype N] [DecidableEq N]
+    (A : Matrix N N (Symbol2 (Integral 2))) (h : g.good A) :
+    ∃ d : ∀ i, Bool × Bool → g.O i,
+      (∀ i s, pairedDet g Prod.fst Prod.snd A i s = 2*d i s) ∧
+      ∀ i, Injective (fun s => g.red (d i s).val) := by
+  simpa using firstDigits g (S := Bool × Bool) Prod.fst Prod.snd
+    (fun _ h => (h rfl).elim) (fun _ h => (h rfl).elim) A h (fun _ _ eq => eq)
+
+theorem singleSign {p b t : ℕ} {I R L : Type} [CommRing R] [IsDomain R]
+    [Field L] [CharP L p] [Fact p.Prime] [Finite L] (g : LiftData p b t I R L)
+    [NeZero b] [NeZero t] {N : Type} [Fintype N] [DecidableEq N]
+    (odd : p ≠ 2) (A : Matrix N N (Symbol2 (Integral p))) (h : g.good A) :
+    Fintype.card (Signs p) = 1 ∧ ∀ i, (p:g.O i) ∣ pairedDet g xSign ySign A i
+      (⟨(false,false),Or.inr rfl⟩ : Signs p) := by
+  obtain ⟨d,eq,_⟩ := firstDigits g (S := Signs p) xSign ySign xAdmissible yAdmissible
+    A h signsInjective
+  exact ⟨(numberOfSigns p).trans (ite_eq_right odd),fun i => ⟨_,eq i _⟩⟩
+
+theorem boxLift {p b t : ℕ} (hp : p.Prime) [NeZero b] [NeZero t]
+    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p) :
+    ∃ T : Tower p,
+      let _ := T.field.toField
+      ∃ (_ : CharP (T.R 1) p) (φ : Integral p →+* T.Limit),
+        Injective φ ∧ (∀ z, T.red (φ z) = scalarMap p (T.R 1) (residueMap p z)) ∧
+        ∀ {N : Type} [Fintype N] [DecidableEq N] (A : Matrix N N (Symbol2 (Integral p))),
+          let G := mapSymbol (T.red.comp φ) A.det
+          (∀ x y : T.R 1, x^b = 1 → y^t = 1 → independentAt p G x y) →
+          ∃ (I : Type) (_ : Fintype I) (g : LiftData p b t I T.Limit (T.R 1)),
+            g.red = T.red ∧ g.incl = φ ∧ g.good A ∧
+            (∀ x y, x^b = 1 → y^t = 1 → value G x y = 0 →
+              ∃ i, ∃ k : Fin (g.d i), T.red (g.x i)^(p^k.val) = x ∧ T.red (g.y i)^(p^k.val) = y) ∧
+            (∀ i, Nat.card (g.K i) = p^g.d i) ∧
+            (∀ r : I → Option (Signs p × Option ℕ),
+              (∃ B : Rectangle b t N (Integral p), ∀ i, Family.matchesRecord p (r i)
+                (pairedDet g xSign ySign (A + p • Signed.expandBox B) i)) ↔
+              ∀ i, r i = none → (if p = 2 then 4 else 1) < p^g.d i) ∧
+            ∀ h : ℕ, 0 < h → ∀ (sign : I → Signs p) (target : ∀ i, g.O i),
+              (∀ i, (p:g.O i)^h ∣ target i - pairedDet g xSign ySign A i (sign i)) →
+              ∃ B : Rectangle b t N (Integral p),
+                let A' := (A + (p^h : ℕ) • Signed.expandBox B)
+                (∀ i, pairedDet g xSign ySign A' i (sign i) = target i) ∧
+                ∀ i (s : Signs p) n, n ≤ h → ((p:g.O i)^n ∣ pairedDet g xSign ySign A' i s ↔
+                  (p:g.O i)^n ∣ pairedDet g xSign ySign A i s) := by
+  obtain ⟨T,cp,φ,hi,hr,prep⟩ := orbitSetup hp hb ht
+  refine ⟨T,cp,φ,hi,hr,?_⟩
+  let _ := T.field.toField
+  let _ : CharP (T.R 1) p := cp
+  have _ : Fact p.Prime := ⟨hp⟩
+  have _ : IsDomain T.Limit := Ducci.Grid.Tower.domain T hp
+  have _ : Finite (T.R 1) := Finite.of_injective _ (T.e 1).injective
+  have _ : Nonempty (Signs p) := ⟨⟨(false,false),Or.inr rfl⟩⟩
+  intro N _ _ A G slope
+  obtain ⟨I,F,g,red,inc,good,full⟩ := prep A slope
+  refine ⟨I,F,g,red,inc,good,full,representativeSize g,?_,?_⟩
+  · intro r
+    have h := boxRecords g (S := Signs p) xSign ySign xAdmissible yAdmissible
+      A good signsInjective r
+    rw [numberOfSigns] at h
+    exact h
+  · exact prescribeBox g (S := Signs p) xSign ySign xAdmissible yAdmissible A good
+
+theorem stripLift {p b t : ℕ} (hp : p.Prime) [NeZero b] [NeZero t]
+    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p) :
+    ∃ T : Tower p,
+      let _ := T.field.toField
+      ∃ (_ : CharP (T.R 1) p) (φ : Integral p →+* T.Limit),
+        Injective φ ∧ (∀ z, T.red (φ z) = scalarMap p (T.R 1) (residueMap p z)) ∧
+        ∀ {N : Type} [Fintype N] [DecidableEq N] (P : Matrix N N (Polynomial (Integral p))),
+          let G := mapSymbol (T.red.comp φ) (Signed.returnSymbol P).det
+          (∀ x y : T.R 1, x^b = 1 → y^t = 1 → independentAt p G x y) →
+          ∃ (I : Type) (_ : Fintype I) (g : LiftData p b t I T.Limit (T.R 1)),
+            g.red = T.red ∧ g.incl = φ ∧ g.good (Signed.returnSymbol P) ∧
+            (∀ x y, x^b = 1 → y^t = 1 → value G x y = 0 →
+              ∃ i, ∃ k : Fin (g.d i), T.red (g.x i)^(p^k.val) = x ∧ T.red (g.y i)^(p^k.val) = y) ∧
+            (∀ i, Nat.card (g.K i) = p^g.d i) ∧
+            (∀ r : I → Option (Signs p × Option ℕ),
+              (∃ B : Strip b N (Integral p), ∀ i, Family.matchesRecord p (r i)
+                (pairedDet g xSign ySign (Signed.returnSymbol (P + p • Signed.expandLine B)) i)) ↔
+              ∀ i, r i = none → (if p = 2 then 4 else 1) < p^g.d i) ∧
+            ∀ h : ℕ, 0 < h → ∀ (sign : I → Signs p) (target : ∀ i, g.O i),
+              (∀ i, (p:g.O i)^h ∣ target i - pairedDet g xSign ySign (Signed.returnSymbol P) i (sign i)) →
+              ∃ B : Strip b N (Integral p),
+                let A' := (Signed.returnSymbol (P + (p^h : ℕ) • Signed.expandLine B))
+                (∀ i, pairedDet g xSign ySign A' i (sign i) = target i) ∧
+                ∀ i (s : Signs p) n, n ≤ h → ((p:g.O i)^n ∣ pairedDet g xSign ySign A' i s ↔
+                  (p:g.O i)^n ∣ pairedDet g xSign ySign (Signed.returnSymbol P) i s) := by
+  obtain ⟨T,cp,φ,hi,hr,prep⟩ := orbitSetup hp hb ht
+  refine ⟨T,cp,φ,hi,hr,?_⟩
+  let _ := T.field.toField
+  let _ : CharP (T.R 1) p := cp
+  have _ : Fact p.Prime := ⟨hp⟩
+  have _ : IsDomain T.Limit := Ducci.Grid.Tower.domain T hp
+  have _ : Finite (T.R 1) := Finite.of_injective _ (T.e 1).injective
+  have _ : Nonempty (Signs p) := ⟨⟨(false,false),Or.inr rfl⟩⟩
+  intro N _ _ P G slope
+  obtain ⟨I,F,g,red,inc,good,full⟩ := prep (Signed.returnSymbol P) slope
+  refine ⟨I,F,g,red,inc,good,full,representativeSize g,?_,?_⟩
+  · intro r
+    have h := stripRecords g (S := Signs p) xSign ySign xAdmissible yAdmissible
+      P good signsInjective r
+    rw [numberOfSigns] at h
+    exact h
+  · exact prescribeStrip g (S := Signs p) xSign ySign xAdmissible yAdmissible P good
+
+theorem boxLaw {p b t : ℕ} {I R L : Type} [CommRing R] [IsDomain R]
+    [Field L] [CharP L p] [Fact p.Prime] [Finite L] (g : LiftData p b t I R L)
+    [NeZero b] [NeZero t] {N : Type} [Fintype N] [DecidableEq N]
+    {S : Type} (u v : S → Bool)
+    (hu : ∀ s, p ≠ 2 → u s = false) (hv : ∀ s, p ≠ 2 → v s = false)
+    [Fintype I] [Fintype S] [Nonempty S]
+    (A : Matrix N N (Symbol2 (Integral p))) (h : g.good A)
+    (inj : Injective fun s => (u s,v s)) (m : ℕ) (r : I → LiftChoice S m)
+    (lift : Rectangle b t N (ZMod p) → Rectangle b t N (Integral p))
+    (hl : ∀ x i j e, residueMap p (lift x i j e) = x i j e) :
+    Nat.card {x : Fin (m+1) → Rectangle b t N (ZMod p) //
+      ∀ i, measured p (pairedDet g u v (A + p • Signed.expandBox (assemble p lift x)) i) (r i)} *
+        (∏ i, (p^g.d i)^(m+1)) =
+    Nat.card (Fin (m+1) → Rectangle b t N (ZMod p)) *
+        ∏ i, liftMultiplicity (p^g.d i) (Fintype.card S) (r i) := by
+  let z := g.actual.signed u v hu hv
+  let f := z.rectangle A
+  have init := Ducci.Grid.Orbit.Representatives.first g.actual u v hu hv h inj
+  let data := z.rectangleSampling A init g.actual.prime_nz
+  have sur : Surjective f.F := by
+    exact z.rectangle_surjective A (fun i => (g.actual.zero_simple u v hu hv h i).2)
+  have sectionLift (x : Rectangle b t N (ZMod p)) : f.reduce (lift x) = x := by
+    ext i j e
+    exact hl x i j e
+  have prob := Ducci.LiftRealization.Family.determinant_law f data.nz data.hz lift
+    sectionLift sur data.d data.start data.inj r
+  have ev (B : Rectangle b t N (Integral p)) (i : I) :
+      pairedDet g u v (A + p • Signed.expandBox B) i = f.value 1 B i := by
+    funext s
+    have he := z.box_evaluation A B 1 i s
+    simp only [pow_one] at he
+    unfold Family.value
+    rw [pow_one]
+    exact congrArg Matrix.det he
+  have obs (B : Rectangle b t N (Integral p)) (i : I) (a : LiftChoice S m) :
+      measured p (pairedDet g u v (A + p • Signed.expandBox B) i) a = f.observed B i a := by
+    rw [ev]
+    rcases a with _ | ⟨s,k⟩ <;> rfl
+  simp only [obs]
+  simp only [g.actual.size] at prob
+  rw [prob.1,prob.2]
+  ac_rfl
+
+theorem stripLaw {p b t : ℕ} {I R L : Type} [CommRing R] [IsDomain R]
+    [Field L] [CharP L p] [Fact p.Prime] [Finite L] (g : LiftData p b t I R L)
+    [NeZero b] [NeZero t] {N : Type} [Fintype N] [DecidableEq N]
+    {S : Type} (u v : S → Bool)
+    (hu : ∀ s, p ≠ 2 → u s = false) (hv : ∀ s, p ≠ 2 → v s = false)
+    [Fintype I] [Fintype S] [Nonempty S]
+    (P : Matrix N N (Polynomial (Integral p))) (h : g.good (Signed.returnSymbol P))
+    (inj : Injective fun s => (u s,v s)) (m : ℕ) (r : I → LiftChoice S m)
+    (lift : Strip b N (ZMod p) → Strip b N (Integral p))
+    (hl : ∀ x i j e, residueMap p (lift x i j e) = x i j e) :
+    Nat.card {x : Fin (m+1) → Strip b N (ZMod p) //
+      ∀ i, measured p (pairedDet g u v (Signed.returnSymbol (P + p • Signed.expandLine (assemble p lift x))) i) (r i)} *
+        (∏ i, (p^g.d i)^(m+1)) =
+    Nat.card (Fin (m+1) → Strip b N (ZMod p)) *
+        ∏ i, liftMultiplicity (p^g.d i) (Fintype.card S) (r i) := by
+  let z := g.actual.signed u v hu hv
+  let f := z.strip P
+  have init := Ducci.Grid.Orbit.Representatives.first g.actual u v hu hv h inj
+  let data := z.stripSampling P init g.actual.prime_nz
+  have sur : Surjective f.F := by
+    apply z.strip_surjective P
+    · intro i
+      have a := (g.actual.zero_simple u v hu hv h i).1
+      have e := g.actual.return_identity u v hu hv P i
+      dsimp only at e
+      rw [e] at a
+      rw [Ducci.LiftRealization.Grid.returnAt,← characteristic_eval,← RingHom.map_det]
+      exact a
+    · intro i
+      have e := g.actual.return_identity u v hu hv P i
+      dsimp only at e
+      rw [← e]
+      exact (g.actual.zero_simple u v hu hv h i).2
+  have sectionLift (x : Strip b N (ZMod p)) : f.reduce (lift x) = x := by
+    ext i j e
+    exact hl x i j e
+  have prob := Ducci.LiftRealization.Family.determinant_law f data.nz data.hz lift
+    sectionLift sur data.d data.start data.inj r
+  have ev (B : Strip b N (Integral p)) (i : I) :
+      pairedDet g u v (Signed.returnSymbol (P + p • Signed.expandLine B)) i = f.value 1 B i := by
+    funext s
+    have he := z.strip_evaluation P B 1 i s
+    simp only [pow_one] at he
+    unfold Family.value
+    rw [pow_one]
+    exact congrArg Matrix.det he
+  have obs (B : Strip b N (Integral p)) (i : I) (a : LiftChoice S m) :
+      measured p (pairedDet g u v (Signed.returnSymbol (P + p • Signed.expandLine B)) i) a = f.observed B i a := by
+    rw [ev]
+    rcases a with _ | ⟨s,k⟩ <;> rfl
+  simp only [obs]
+  simp only [g.actual.size] at prob
+  rw [prob.1,prob.2]
+  ac_rfl
+
+theorem boxCoordinates {p b t : ℕ} {I R L : Type} [CommRing R] [IsDomain R]
+    [Field L] [CharP L p] [Fact p.Prime] [Finite L] (g : LiftData p b t I R L)
+    [NeZero b] [NeZero t] {N : Type} [Fintype N] [DecidableEq N]
+    {S : Type} (u v : S → Bool)
+    (hu : ∀ s, p ≠ 2 → u s = false) (hv : ∀ s, p ≠ 2 → v s = false)
+    [Fintype I] [Fintype S] [Nonempty S]
+    (A : Matrix N N (Symbol2 (Integral p))) (h : g.good A)
+    (inj : Injective fun s => (u s,v s)) :
+    let D := fun B : Rectangle b t N (Integral p) => pairedDet g u v (A + p • Signed.expandBox B)
+    ∃ F : Matrix N N ((Fin b × Fin t) → ZMod p) →+ (∀ i, g.K i),
+      Surjective F ∧
+      (∀ B i s, ∃ q : g.O i, D B i s = D 0 i s + p*q ∧
+        g.red q.val = (F (firstDigit p B) i).val) ∧
+      (∃ U : Finset (N × N × (Fin b × Fin t)), U.card = ∑ i, g.d i ∧
+        Bijective (fun x : U → ZMod p => F (insertFree U x))) ∧
+      ∀ U : Finset (N × N × (Fin b × Fin t)),
+        let cols := fun x : U → ZMod p => F (insertFree U x)
+        (Surjective cols → (∑ i, g.d i) ≤ U.card ∧ ((∑ i, g.d i) = U.card → Bijective cols)) ∧
+        (Bijective cols → ∀ (fixed : Matrix N N ((Fin b × Fin t) → Integral p)) (a : I → S),
+          ∃ H : (U → Integral p) ≃ (∀ i, g.O i),
+            (∀ w i, D (fixed + insertFree U w) i (a i) = p * H w i) ∧
+            ∀ n : ℕ, ∀ w v, (∀ i, (p:g.O i)^n ∣ H w i - H v i) ↔
+              ∃ z, w = v + p^n • z) ∧
+        ∀ (fixed : Matrix N N ((Fin b × Fin t) → Integral p)) (m : ℕ) {J : Type} (allowed : J → S → Prop)
+          (o : J) (a : S), (∀ s, allowed o s ↔ s = a) →
+          ((∀ event : (J → ℕ → ℕ) → Prop,
+            frequency g m D (freeDraw p m U fixed) (event ∘ tailTable g.d allowed) *
+              Nat.card (Fin (m+1) → Matrix N N ((Fin b × Fin t) → ZMod p)) =
+            frequency g m D (fullDraw p m) (event ∘ tailTable g.d allowed) *
+              Nat.card (Fin (m+1) → U → ZMod p)) ↔ Surjective cols) ∧
+          (frequency g m D (freeDraw p m U fixed) (fun r => ∀ i, ∃ k, r i = some (a,k)) *
+            p^(∑ i, g.d i) = Nat.card (Fin (m+1) → U → ZMod p) ↔ Surjective cols) := by
+  let z := g.actual.signed u v hu hv
+  let f := z.rectangle A
+  have init := Ducci.Grid.Orbit.Representatives.first g.actual u v hu hv h inj
+  let data := z.rectangleSampling A init g.actual.prime_nz
+  have sur : Surjective f.F := by
+    exact z.rectangle_surjective A (fun i => (g.actual.zero_simple u v hu hv h i).2)
+  have ev (B : Rectangle b t N (Integral p)) (i : I) :
+      pairedDet g u v (A + p • Signed.expandBox B) i = f.value 1 B i := by
+    funext s
+    have he := z.box_evaluation A B 1 i s
+    simp only [pow_one] at he
+    unfold Family.value
+    rw [pow_one]
+    exact congrArg Matrix.det he
+  exact coordinateProof g f data sur rfl (fun _ _ => rfl) _ ev
+
+theorem stripCoordinates {p b t : ℕ} {I R L : Type} [CommRing R] [IsDomain R]
+    [Field L] [CharP L p] [Fact p.Prime] [Finite L] (g : LiftData p b t I R L)
+    [NeZero b] [NeZero t] {N : Type} [Fintype N] [DecidableEq N]
+    {S : Type} (u v : S → Bool)
+    (hu : ∀ s, p ≠ 2 → u s = false) (hv : ∀ s, p ≠ 2 → v s = false)
+    [Fintype I] [Fintype S] [Nonempty S]
+    (P : Matrix N N (Polynomial (Integral p))) (h : g.good (Signed.returnSymbol P))
+    (inj : Injective fun s => (u s,v s)) :
+    let D := fun B : Strip b N (Integral p) => pairedDet g u v (Signed.returnSymbol (P + p • Signed.expandLine B))
+    ∃ F : Matrix N N (Fin b → ZMod p) →+ (∀ i, g.K i),
+      Surjective F ∧
+      (∀ B i s, ∃ q : g.O i, D B i s = D 0 i s + p*q ∧
+        g.red q.val = (F (firstDigit p B) i).val) ∧
+      (∃ U : Finset (N × N × Fin b), U.card = ∑ i, g.d i ∧
+        Bijective (fun x : U → ZMod p => F (insertFree U x))) ∧
+      ∀ U : Finset (N × N × Fin b),
+        let cols := fun x : U → ZMod p => F (insertFree U x)
+        (Surjective cols → (∑ i, g.d i) ≤ U.card ∧ ((∑ i, g.d i) = U.card → Bijective cols)) ∧
+        (Bijective cols → ∀ (fixed : Matrix N N (Fin b → Integral p)) (a : I → S),
+          ∃ H : (U → Integral p) ≃ (∀ i, g.O i),
+            (∀ w i, D (fixed + insertFree U w) i (a i) = p * H w i) ∧
+            ∀ n : ℕ, ∀ w v, (∀ i, (p:g.O i)^n ∣ H w i - H v i) ↔
+              ∃ z, w = v + p^n • z) ∧
+        ∀ (fixed : Matrix N N (Fin b → Integral p)) (m : ℕ) {J : Type} (allowed : J → S → Prop)
+          (o : J) (a : S), (∀ s, allowed o s ↔ s = a) →
+          ((∀ event : (J → ℕ → ℕ) → Prop,
+            frequency g m D (freeDraw p m U fixed) (event ∘ tailTable g.d allowed) *
+              Nat.card (Fin (m+1) → Matrix N N (Fin b → ZMod p)) =
+            frequency g m D (fullDraw p m) (event ∘ tailTable g.d allowed) *
+              Nat.card (Fin (m+1) → U → ZMod p)) ↔ Surjective cols) ∧
+          (frequency g m D (freeDraw p m U fixed) (fun r => ∀ i, ∃ k, r i = some (a,k)) *
+            p^(∑ i, g.d i) = Nat.card (Fin (m+1) → U → ZMod p) ↔ Surjective cols) := by
+  let z := g.actual.signed u v hu hv
+  let f := z.strip P
+  have init := Ducci.Grid.Orbit.Representatives.first g.actual u v hu hv h inj
+  let data := z.stripSampling P init g.actual.prime_nz
+  have sur : Surjective f.F := by
+    apply z.strip_surjective P
+    · intro i
+      have a := (g.actual.zero_simple u v hu hv h i).1
+      have e := g.actual.return_identity u v hu hv P i
+      dsimp only at e
+      rw [e] at a
+      rw [Ducci.LiftRealization.Grid.returnAt,← characteristic_eval,← RingHom.map_det]
+      exact a
+    · intro i
+      have e := g.actual.return_identity u v hu hv P i
+      dsimp only at e
+      rw [← e]
+      exact (g.actual.zero_simple u v hu hv h i).2
+  have ev (B : Strip b N (Integral p)) (i : I) :
+      pairedDet g u v (Signed.returnSymbol (P + p • Signed.expandLine B)) i = f.value 1 B i := by
+    funext s
+    have he := z.strip_evaluation P B 1 i s
+    simp only [pow_one] at he
+    unfold Family.value
+    rw [pow_one]
+    exact congrArg Matrix.det he
+  exact coordinateProof g f data sur rfl (fun _ _ => rfl) _ ev
 end DucciClaims

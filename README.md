@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers the joint distribution from Smith factors, the divisor formulas and the cost per cell.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/80541cb0a553e92f4bb8855d84adad0c1af5131d)
+This comparison covers the two lifting families, orbit laws and free coefficients in Section 4.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/5c997476d57cff5edac9814d5148cb852a1b11b6)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

@@ -20,11 +20,9 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers Corollary 8.3, the exact support of the joint
-table by Frobenius orbits, and the example at length fifteen modulo
-eight. See the [previous comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/8760e1f0aacd85b52793b3ff31b932c89b0956d3)
-for the slope and recovery results and links to earlier comparisons.
-The full paper contains further assertions.
+This comparison covers the six lifts and the four necessary classes in Proposition 4.5.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/395c193d22da565c283b6d218994749bf4b95d17)
+for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the
 mathematics, formalization and verification setup. The original proof

@@ -43,3 +43,183 @@ automation:
         verification, manuscript preparation and the comparison setup.
         Lean 4.37.1 and Mathlib are pinned in the project.
   notes: Jin Xu selected the problem and is the responsible maintainer.
+fidelity:
+  divergences: >-
+    Claims are separated into explicit statements. Partial conclusions retain
+    the required tower, orbit or recurrence hypotheses. Comparison of
+    declarations does not verify the remaining mathematical arguments or
+    numerical experiments. See targets.md for a statement index.
+review:
+  status: agent-reviewed
+  notes: Local compilation, dependency checks and statement comparison by OpenAI Codex.
+alignment:
+  namespace: DucciClaims
+  statements:
+    - source: "Proposition 7.1"
+      lean: DucciClaims.primeKernel
+      module: Solution
+      status: proved
+    - source: "Proposition 7.1"
+      lean: DucciClaims.evenStabilization
+      module: Solution
+      status: proved
+    - source: "Proposition 7.1"
+      lean: DucciClaims.oddStabilization
+      module: Solution
+      status: proved
+    - source: "Propositions 7.1 and 8.1"
+      lean: DucciClaims.primeProducts
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1"
+      lean: DucciClaims.jointProduct
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1"
+      lean: DucciClaims.divisorRecursion
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1"
+      lean: DucciClaims.cycleCount
+      module: Solution
+      status: proved
+    - source: "Theorem 8.2"
+      lean: DucciClaims.dyadicFactors
+      module: Solution
+      status: proved
+    - source: "Theorem 8.2"
+      lean: DucciClaims.dyadicCell
+      module: Solution
+      status: proved
+    - source: "Theorem 8.2"
+      lean: DucciClaims.dyadicSupport
+      module: Solution
+      status: proved
+    - source: "Theorem 8.2"
+      lean: DucciClaims.dyadicTotal
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, inversion and totals"
+      lean: DucciClaims.moebiusInversion
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, inversion and totals"
+      lean: DucciClaims.factorTotals
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, inversion and totals"
+      lean: DucciClaims.jointTotal
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, numerical criteria"
+      lean: DucciClaims.heightCriterion
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, numerical criteria"
+      lean: DucciClaims.periodCriterion
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, numerical criteria"
+      lean: DucciClaims.cellCriterion
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, starts and primes"
+      lean: DucciClaims.uniquePair
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, starts and primes"
+      lean: DucciClaims.jointFromPrimeReturns
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, independence and example"
+      lean: DucciClaims.uniformIndependence
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, independence and example"
+      lean: DucciClaims.coprimePeriods
+      module: Solution
+      status: proved
+    - source: "Proposition 8.1, independence and example"
+      lean: DucciClaims.mixedExample
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, from orbit factors to least common multiples"
+      lean: DucciClaims.orbitGrowth
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, from orbit factors to least common multiples"
+      lean: DucciClaims.orbitCriterion
+      module: Solution
+      status: proved
+    - source: "Theorem 1.1, local blocks"
+      lean: DucciClaims.unitBlock
+      module: Solution
+      status: proved
+    - source: "Theorem 1.1, local blocks"
+      lean: DucciClaims.signedLocalKernel
+      module: Solution
+      status: proved
+    - source: "Corollary 1.2, time coordinate and recovery"
+      lean: DucciClaims.timeBijection
+      module: Solution
+      status: proved
+    - source: "Corollary 1.2, time coordinate and recovery"
+      lean: DucciClaims.recoverExponents
+      module: Solution
+      status: proved
+    - source: "Theorem 1.1, the global two-shift action over a split residue grid"
+      lean: DucciClaims.gridProfile
+      module: Solution
+      status: proved
+    - source: "Theorem 3.2, finite algorithm and list operations"
+      lean: DucciClaims.finiteAlgorithm
+      module: Solution
+      status: proved
+    - source: "Theorem 3.2, finite algorithm and list operations"
+      lean: DucciClaims.contactRecurrence
+      module: Solution
+      status: proved
+    - source: "Theorem 3.2, finite algorithm and list operations"
+      lean: DucciClaims.contactReverse
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, divisibility tests for exceptional depths"
+      lean: DucciClaims.exceptionalDepth
+      module: Solution
+      status: proved
+    - source: "Theorem 5.3, divisibility tests for exceptional depths"
+      lean: DucciClaims.depthChain
+      module: Solution
+      status: proved
+    - source: "Theorem 4.4, observation of orbit records"
+      lean: DucciClaims.signedObservations
+      module: Solution
+      status: proved
+    - source: "Theorem 4.4, observation of orbit records"
+      lean: DucciClaims.signedRecovery
+      module: Solution
+      status: proved
+    - source: "Theorem 4.4, observation of orbit records"
+      lean: DucciClaims.oddObservations
+      module: Solution
+      status: proved
+    - source: "Theorem 4.4, observation of orbit records"
+      lean: DucciClaims.oddRecovery
+      module: Solution
+      status: proved
+    - source: "Corollary 4.6, joint record frequencies given a digit map"
+      lean: DucciClaims.liftFrequencies
+      module: Solution
+      status: proved
+    - source: "Theorem 4.7, digit maps"
+      lean: DucciClaims.fullWeight
+      module: Solution
+      status: proved
+    - source: "Theorem 4.7, digit maps"
+      lean: DucciClaims.digitBudget
+      module: Solution
+      status: proved
+    - source: "Theorem 4.7, digit maps"
+      lean: DucciClaims.digitIsometry
+      module: Solution
+      status: proved

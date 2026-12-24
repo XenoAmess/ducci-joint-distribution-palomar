@@ -4,8 +4,8 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the slope test,
-    recovery and the calculation at rational tangents.
+    shifts to local symbols. This comparison covers the support of the
+    joint distribution and its characterization by orbit data.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -25,8 +25,8 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    The present comparison covers the converse slope test and recovery,
-    with additional results on contact. The
+    The present comparison covers the unconditional support theorem,
+    including a calculation at length fifteen. The
     precise hypotheses and conclusions appear in the target index.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -53,139 +53,351 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Table 1, symmetry of the positive orders"
-      lean: DucciClaims.cubeSymmetry
+    - source: "Corollary 8.3, divisibility after removing prime powers"
+      lean: DucciClaims.orbitFreePart
       module: Solution
       status: proved
-    - source: "Corollary 4.3, complete and truncated observations"
-      lean: DucciClaims.observedLists
+    - source: "Corollary 8.3, one splitting tower for a finite set of orders"
+      lean: DucciClaims.orbitSplitMany
       module: Solution
       status: proved
-    - source: "Corollary 4.3, cancellation of common rows"
-      lean: DucciClaims.cancelRows
+    - source: "Corollary 8.3, bound on a Frobenius period"
+      lean: DucciClaims.orbitTamePower
       module: Solution
       status: proved
-    - source: "Corollary 4.3, four or one representative orders"
-      lean: DucciClaims.representative
+    - source: "Corollary 8.3, a simultaneous multiple of all translated orders"
+      lean: DucciClaims.orbitCoverage
       module: Solution
       status: proved
-    - source: "Corollary 4.3, invariance of signed tests"
-      lean: DucciClaims.signedType
+    - source: "Corollary 8.3, existence of a complete splitting system"
+      lean: DucciClaims.orbitSetupExists
       module: Solution
       status: proved
-    - source: "Corollary 4.3, invariance of terminal depths"
-      lean: DucciClaims.depthType
+    - source: "Corollary 8.3, binary count as a sum over residue pairs"
+      lean: DucciClaims.orbitBinaryPoints
       module: Solution
       status: proved
-    - source: "Corollary 4.3, arbitrary common unit deletion"
-      lean: DucciClaims.fourOrders
+    - source: "Corollary 8.3, relation between spatial and time roots"
+      lean: DucciClaims.orbitPointRelation
       module: Solution
       status: proved
-    - source: "Corollary 4.3, integral matrices and finite caps"
-      lean: DucciClaims.integralRecovery
+    - source: "Corollary 8.3, spatial valuation"
+      lean: DucciClaims.orbitSpatialValuation
       module: Solution
       status: proved
-    - source: "Corollary 4.3, identification of return lists"
-      lean: DucciClaims.listingReturn
+    - source: "Corollary 8.3, prime-free spatial order"
+      lean: DucciClaims.orbitSpatialOrder
       module: Solution
       status: proved
-    - source: "Corollary 4.3, return matrices and finite caps"
-      lean: DucciClaims.returnRecovery
+    - source: "Corollary 8.3, order greater than one"
+      lean: DucciClaims.orbitBaseNontrivial
       module: Solution
       status: proved
-    - source: "Theorem 3.1, lower bound and smoothness"
-      lean: DucciClaims.localLower
+    - source: "Corollary 8.3, divisibility of the translated order"
+      lean: DucciClaims.orbitBaseDivides
       module: Solution
       status: proved
-    - source: "Theorem 3.1, three local kernel counts"
-      lean: DucciClaims.matrixLayers
+    - source: "Corollary 8.3, coprimality of the translated order"
+      lean: DucciClaims.orbitBaseCoprime
       module: Solution
       status: proved
-    - source: "Theorem 3.1, deficit at a smooth zero"
-      lean: DucciClaims.localDeficit
+    - source: "Corollary 8.3, positivity of finite depths"
+      lean: DucciClaims.orbitDepthPositive
       module: Solution
       status: proved
-    - source: "Theorem 3.1, exchange of the two directions"
-      lean: DucciClaims.exchangeCount
+    - source: "Corollary 8.3, one time coordinate per retained index"
+      lean: DucciClaims.orbitSpatialBijection
       module: Solution
       status: proved
-    - source: "Theorem 3.1, symmetric slope criterion"
-      lean: DucciClaims.symmetricSlope
+    - source: "Corollary 8.3, all spatial roots except minus one"
+      lean: DucciClaims.orbitSpatialRoots
       module: Solution
       status: proved
-    - source: "Theorem 3.1, multiplicities in the signed table"
-      lean: DucciClaims.tableCounts
+    - source: "Corollary 8.3, mass for an odd prime"
+      lean: DucciClaims.orbitOddPoint
       module: Solution
       status: proved
-    - source: "Theorem 3.1, global lower bound, test and deficit"
-      lean: DucciClaims.gridDeficit
+    - source: "Corollary 8.3, restriction to the return order"
+      lean: DucciClaims.orbitTestCount
       module: Solution
       status: proved
-    - source: "Theorem 3.1, three equivalent conditions"
-      lean: DucciClaims.gridEquivalence
+    - source: "Corollary 8.3, preservation of local masses"
+      lean: DucciClaims.orbitTestMass
       module: Solution
       status: proved
-    - source: "Theorem 3.1, direct test using two kernel counts"
-      lean: DucciClaims.precisionTwo
+    - source: "Corollary 8.3, product over the selected spatial roots"
+      lean: DucciClaims.orbitTestProduct
       module: Solution
       status: proved
-    - source: "Theorem 3.1, integral input with linear Smith coordinates"
-      lean: DucciClaims.integralTest
+    - source: "Corollary 8.3, fixed counts from the common grid"
+      lean: DucciClaims.orbitPointProduct
       module: Solution
       status: proved
-    - source: "Theorem 3.2, existence of a maximizing twist"
-      lean: DucciClaims.maxTwist
+    - source: "Corollary 8.3, Frobenius on the spatial coordinate"
+      lean: DucciClaims.orbitAdjacent
       module: Solution
       status: proved
-    - source: "Theorem 3.2, unique order interval"
-      lean: DucciClaims.twistIndex
+    - source: "Corollary 8.3, unique Frobenius successor"
+      lean: DucciClaims.orbitUniqueSuccessor
       module: Solution
       status: proved
-    - source: "Theorem 3.2, contact from the determinant"
-      lean: DucciClaims.testContact
+    - source: "Corollary 8.3, equality of support records"
+      lean: DucciClaims.orbitRecordExt
       module: Solution
       status: proved
-    - source: "Theorem 3.2, existence of a compatible starting list"
-      lean: DucciClaims.blockProfile
+    - source: "Corollary 8.3, invariance under Frobenius"
+      lean: DucciClaims.orbitConjugate
       module: Solution
       status: proved
-    - source: "Theorem 3.2, implicit series and every maximizing twist"
-      lean: DucciClaims.tangentProfile
+    - source: "Corollary 8.3, invariance on each orbit"
+      lean: DucciClaims.orbitRecordConstant
       module: Solution
       status: proved
-    - source: "Theorem 3.2, normalized matrix without a given branch"
-      lean: DucciClaims.tangentMatrix
+    - source: "Corollary 8.3, orders, cubic flag and odd depth tests"
+      lean: DucciClaims.orbitData
       module: Solution
       status: proved
-    - source: "Odd Ducci contact, affine slope"
-      lean: DucciClaims.affineDigit
+    - source: "Corollary 8.3, one factor per orbit weighted by cardinality"
+      lean: DucciClaims.orbitPrimeCount
       module: Solution
       status: proved
-    - source: "Odd Ducci contact, quadratic coefficient"
-      lean: DucciClaims.quadraticContact
+    - source: "Corollary 8.3, product on divisors of the common bound"
+      lean: DucciClaims.orbitBoundCounts
       module: Solution
       status: proved
-    - source: "Odd Ducci contact, ternary divisibility"
-      lean: DucciClaims.ternaryDivisor
+    - source: "Corollary 8.3, bound for each permitted value"
+      lean: DucciClaims.orbitAllowedDivides
       module: Solution
       status: proved
-    - source: "Odd Ducci contact, ternary roots"
-      lean: DucciClaims.ternaryRoots
+    - source: "Corollary 8.3, bound for each least common multiple"
+      lean: DucciClaims.orbitLcmDivides
       module: Solution
       status: proved
-    - source: "Odd Ducci contact, ternary critical list"
-      lean: DucciClaims.ternaryProfile
+    - source: "Corollary 8.3, bound for every actual period"
+      lean: DucciClaims.orbitPeriodDivides
       module: Solution
       status: proved
-    - source: "Odd Ducci contact, affine profile"
-      lean: DucciClaims.affineProfile
+    - source: "Corollary 8.3, product at every positive time"
+      lean: DucciClaims.orbitAllCounts
       module: Solution
       status: proved
-    - source: "Odd Ducci contact, interchange of axes"
-      lean: DucciClaims.shiftSwap
+    - source: "Corollary 8.3, period criterion for every choice of towers"
+      lean: DucciClaims.orbitAnyPeriod
       module: Solution
       status: proved
-    - source: "Odd Ducci contact, both orders at all positive precisions"
-      lean: DucciClaims.oddContact
+    - source: "Corollary 8.3, joint criterion for every choice of towers"
+      lean: DucciClaims.orbitAnyJoint
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, exact period criterion without external data"
+      lean: DucciClaims.periodOrbitComplete
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, joint support without external data"
+      lean: DucciClaims.jointOrbitComplete
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, shift of the terminal contribution"
+      lean: DucciClaims.orbitTerminal
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, nonrational rows"
+      lean: DucciClaims.orbitSimpleRows
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, rational rows"
+      lean: DucciClaims.orbitRationalRows
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, odd contribution with the ternary exception"
+      lean: DucciClaims.orbitOddRows
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, binary contribution with the cubic exception"
+      lean: DucciClaims.orbitBinaryRows
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, translation is an involution"
+      lean: DucciClaims.fifteenInvolution
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, translation preserves the retained roots"
+      lean: DucciClaims.fifteenTranslate
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, translation preserves order three"
+      lean: DucciClaims.fifteenCubicTranslation
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, existence of an element of order fifteen"
+      lean: DucciClaims.fifteenGenerator
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, the three nontrivial orders"
+      lean: DucciClaims.fifteenOrders
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, fourteen residue pairs"
+      lean: DucciClaims.fifteenFourteen
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, exactly two cubic pairs"
+      lean: DucciClaims.fifteenTwoCubic
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, degree of the binary gcd"
+      lean: DucciClaims.fifteenShared
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, fixed counts at times fifteen and thirty"
+      lean: DucciClaims.fifteenCounts
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, Smith list at time thirty"
+      lean: DucciClaims.fifteenSmith
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, odd spatial order"
+      lean: DucciClaims.fifteenOddLength
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, orders attained on the orbits"
+      lean: DucciClaims.fifteenBases
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, cutoff for each orbit"
+      lean: DucciClaims.fifteenCutoff
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, prime divisors of eight"
+      lean: DucciClaims.fifteenPrime
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, precision of the binary modulus"
+      lean: DucciClaims.fifteenPrecision
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, union of the allowed local sets"
+      lean: DucciClaims.fifteenChoices
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, complete list of nine periods"
+      lean: DucciClaims.fifteenPeriods
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, sixty occurs and twelve does not"
+      lean: DucciClaims.fifteenMissing
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, the ternary pair has order two and depth one"
+      lean: DucciClaims.orbitTernary
+      module: Solution
+      status: proved
+    - source: "Example after Corollary 8.3, the cubic pair forms a single orbit"
+      lean: DucciClaims.fifteenCubicOrbit
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, positive depth after truncation"
+      lean: DucciClaims.supportDepth
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, positive coefficient in the lowest row"
+      lean: DucciClaims.supportLowerCoefficient
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, positive initial contribution"
+      lean: DucciClaims.supportMassPositive
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, monotonicity of the contribution"
+      lean: DucciClaims.supportMassMonotone
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, growth up to the spatial valuation"
+      lean: DucciClaims.supportFirstGrowth
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, growth up to the cutoff"
+      lean: DucciClaims.supportRegularGrowth
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, saturation at positive spatial valuation"
+      lean: DucciClaims.supportSaturated
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, cutoff at zero spatial valuation"
+      lean: DucciClaims.supportBoundary
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, exact last index of growth"
+      lean: DucciClaims.supportGrowth
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, truncation at the cutoff"
+      lean: DucciClaims.supportCapped
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, comparison of local contributions"
+      lean: DucciClaims.supportCompare
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, the maximal permitted divisor is allowed"
+      lean: DucciClaims.supportLevel
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, the maximal permitted value divides the time"
+      lean: DucciClaims.supportLevelDivides
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, maximality of the permitted divisor"
+      lean: DucciClaims.supportGreatest
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, factor comparison by divisibility"
+      lean: DucciClaims.supportWeight
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, reduction to one prime divisor"
+      lean: DucciClaims.supportDivisor
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, strict growth detected by a labelled word"
+      lean: DucciClaims.supportFixedGrowth
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, strict comparisons at the prime divisors"
+      lean: DucciClaims.supportPrimeTest
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, positive exact-period count"
+      lean: DucciClaims.supportExact
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, strict kernel growth at a prime power"
+      lean: DucciClaims.supportPrimeHeight
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, strict kernel growth at every modulus"
+      lean: DucciClaims.supportHeight
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, full interval of heights"
+      lean: DucciClaims.supportAllHeights
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, joint support by prime comparisons"
+      lean: DucciClaims.supportJointPrimeTest
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, aggregate comparison by a least common multiple"
+      lean: DucciClaims.supportWeightLcm
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, period criterion given local counts"
+      lean: DucciClaims.supportPeriodFromCounts
+      module: Solution
+      status: proved
+    - source: "Corollary 8.3, joint support given local counts"
+      lean: DucciClaims.supportJointFromCounts
       module: Solution
       status: proved

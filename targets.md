@@ -1,50 +1,98 @@
-# Comparison scope
+# Exhaustive lifts and the binary matrix experiment
 
-| Paper | Comparator target | Proof dependencies used by the wrapper |
+| Paper | Comparator target | Main proof dependency |
 | --- | --- | --- |
-| Theorem 4.4, validity of the depth two test configurations | DucciClaims.minimumAtTwoValid | Ducci.atTwo_valid |
-| Theorem 4.4, counts distinguishing the depth two configurations | DucciClaims.minimumAtTwoRead | Ducci.atTwo_read |
-| Theorem 4.4, the exceptional case for the total weight | DucciClaims.minimumTotalForced | Ducci.total_forced |
-| Theorem 4.4, necessary and sufficient binary observation types | DucciClaims.minimumSignedMinimum | Ducci.signed_minimum |
-| Theorem 4.4, recovery of individual binary orbit records | DucciClaims.minimumSignedIdentifies | Ducci.signed_identifies |
-| Theorem 4.4, the empty zero set | DucciClaims.minimumSignedEmpty | Ducci.signed_empty |
-| Theorem 4.4, a single observation at odd primes | DucciClaims.minimumOddMinimum | Ducci.odd_minimum |
-| Theorem 4.4, recovery of individual positive records | DucciClaims.minimumOddIdentifies | Ducci.odd_identifies |
-| Theorem 4.4, unique depths for nested live sets | DucciClaims.minimumLayersToDepths | Ducci.layers_to_depths |
-| Theorem 4.4, retained thresholds and equality of capped depths | DucciClaims.minimumReachesTruncated | Ducci.reaches_truncated |
-| Theorem 4.4, prescribed signs and exact depths at each threshold | DucciClaims.minimumPrescribedIff | Ducci.Grid.Orbit.prescribed_iff |
-| Theorem 4.4, visibility of a sign at the given orders | DucciClaims.minimumSignVisible | Ducci.Grid.Orbit.sign_visible |
-| Theorem 4.4, weighted counts for all four types | DucciClaims.minimumBinaryCount | Ducci.Grid.Orbit.binary_count |
-| Theorem 4.4, realization of every valid signed record | DucciClaims.minimumBinaryLift | Ducci.Grid.Orbit.binary_lift |
-| Theorem 4.4, extraction of valid signed records from a lift | DucciClaims.minimumBinaryLayers | Ducci.Grid.Orbit.binary_layers |
-| Theorem 4.4, both directions for a signed family | DucciClaims.minimumBinaryCorrespondence | Ducci.Grid.Orbit.binary_correspondence |
-| Theorem 4.4, transport to another equivalent list comparison | DucciClaims.minimumBinaryMinimal | Ducci.Grid.Orbit.binary_minimal |
-| Theorem 4.4, both directions for a positive family | DucciClaims.minimumSingleCorrespondence | Ducci.Grid.Orbit.single_correspondence |
-| Theorem 4.4, order independence for the positive sign | DucciClaims.minimumSingleCount | Ducci.Grid.Orbit.single_count |
-| Theorem 4.4, full or capped grid lists from their heights | DucciClaims.minimumGridHeights | Ducci.Grid.Orbit.height_iff |
-| Theorem 4.4, heights of the Smith lists from the actual determinants | DucciClaims.minimumOrbitHeights | Ducci.Grid.Orbit.observed_height |
-| Theorem 4.4, binary record correspondence for the matrix rectangle | DucciClaims.minimumBinaryBox | Ducci.Grid.Orbit.Representatives.binary_box |
-| Theorem 4.4, binary record correspondence for the return strip | DucciClaims.minimumBinaryStrip | Ducci.Grid.Orbit.Representatives.binary_strip |
-| Theorem 4.4, positive record realization for the matrix rectangle | DucciClaims.minimumPositiveBox | Ducci.Grid.Orbit.Representatives.positive_box |
-| Theorem 4.4, positive record realization for the return strip | DucciClaims.minimumPositiveStrip | Ducci.Grid.Orbit.Representatives.positive_strip |
-| Theorem 4.4, classification and identification for every realized binary family | DucciClaims.minimumBinaryCriterion | Ducci.signed_minimum, Ducci.signed_empty, Ducci.signed_identifies, Ducci.Grid.Orbit.binary_count |
-| Theorem 4.4, classification and identification for the positive sign | DucciClaims.minimumPositiveCriterion | Ducci.odd_minimum, Ducci.odd_identifies, Ducci.Grid.Orbit.single_count |
-| Theorem 4.4, binary classification and identification for the matrix family | DucciClaims.minimumBinaryBoxTest | Ducci.Grid.Orbit.Representatives.binary_box, DucciClaims.minimumBinaryCriterion |
-| Theorem 4.4, binary classification and identification for the return family | DucciClaims.minimumBinaryStripTest | Ducci.Grid.Orbit.Representatives.binary_strip, DucciClaims.minimumBinaryCriterion |
-| Theorem 4.4, positive-sign classification and identification for the matrix family | DucciClaims.minimumPositiveBoxTest | Ducci.Grid.Orbit.Representatives.positive_box, DucciClaims.minimumPositiveCriterion |
-| Theorem 4.4, positive-sign classification and identification for the return family | DucciClaims.minimumPositiveStripTest | Ducci.Grid.Orbit.Representatives.positive_strip, DucciClaims.minimumPositiveCriterion |
-| Theorem 4.4, transfer of both criteria to Smith lists with common unit deletions | DucciClaims.minimumSmithLists | Ducci.Grid.global_kernel_profile, Ducci.KernelProfile.unique, Ducci.Grid.Orbit.height_iff, Ducci.Grid.Orbit.observed_height |
+| Table of exhaustive lifts, The twelve columns | DucciClaims.ltColumnsExact | Ducci.LiftTable.columns_exact |
+| Table of exhaustive lifts, Enumeration of coefficient positions | DucciClaims.ltAllPositions | Ducci.LiftTable.all_positions |
+| Table of exhaustive lifts, Count of admissible column lists | DucciClaims.ltChecksum | Ducci.LiftTable.checksum |
+| Table of exhaustive lifts, Nonempty subset sums | DucciClaims.ltSumsIff | Ducci.LiftTable.sums_iff |
+| Table of exhaustive lifts, Sum of basis vectors | DucciClaims.ltReadSum | Ducci.LiftTable.read_sum |
+| Table of exhaustive lifts, Insertion of free coefficients | DucciClaims.ltPlaceAt | Ducci.LiftTable.place_at |
+| Table of exhaustive lifts, Support reconstruction | DucciClaims.ltFromSupport | Ducci.LiftTable.from_support |
+| Table of exhaustive lifts, Injectivity test | DucciClaims.ltGoodIff | Ducci.LiftTable.good_iff |
+| Table of exhaustive lifts, Surjectivity test for four columns | DucciClaims.ltFullIff | Ducci.LiftTable.full_iff |
+| Table of exhaustive lifts, Sublist enumeration | DucciClaims.ltMapFour | Ducci.LiftTable.map_four |
+| Table of exhaustive lifts, Reconstruction from a subset | DucciClaims.ltRestore | Ducci.LiftTable.restore |
+| Table of exhaustive lifts, Accepted lists | DucciClaims.ltAcceptedLength | Ducci.LiftTable.accepted_length |
+| Table of exhaustive lifts, Exactly 81 surjective four-position sets | DucciClaims.ltSetsExact | Ducci.LiftTable.sets_exact |
+| Table of exhaustive lifts, Characteristic two | DucciClaims.ltDoubleZero | Ducci.LiftTable.double_zero |
+| Table of exhaustive lifts, Negation | DucciClaims.ltNegative | Ducci.LiftTable.negative |
+| Table of exhaustive lifts, Primitive cube root identities | DucciClaims.ltCube | Ducci.LiftTable.cube |
+| Table of exhaustive lifts, Characteristic polynomial | DucciClaims.ltDeterminant | Ducci.LiftTable.determinant |
+| Table of exhaustive lifts, Both time roots over a primitive spatial root | DucciClaims.ltResidueGrid | Ducci.LiftTable.residue_grid |
+| Table of exhaustive lifts, Distinct eigenvalues and logarithmic slopes | DucciClaims.ltSlopes | Ducci.LiftTable.slopes |
+| Table of exhaustive lifts, Additivity of evaluation | DucciClaims.ltAtRootAdd | Ducci.LiftTable.atRoot_add |
+| Table of exhaustive lifts, Evaluation in the two-element basis | DucciClaims.ltLineRaw | Ducci.LiftTable.line_raw |
+| Table of exhaustive lifts, Multiplication by the spatial root | DucciClaims.ltLineRotated | Ducci.LiftTable.line_rotated |
+| Table of exhaustive lifts, Both determinant variations in binary coordinates | DucciClaims.ltMatrixDigit | Ducci.LiftTable.matrix_digit |
+| Table of exhaustive lifts, Coordinates over the four-element field | DucciClaims.ltRootBijective | Ducci.LiftTable.root_bijective |
+| Table of exhaustive lifts, Exactly 81 four-position sets for the determinant variations | DucciClaims.ltMatrixSets | Ducci.LiftTable.matrix_sets |
+| Table of exhaustive lifts, Surjectivity of the four-bit map | DucciClaims.ltDigitOnto | Ducci.LiftTable.digit_onto |
+| Table of exhaustive lifts, All 4096 digit matrices | DucciClaims.ltInputSize | Ducci.LiftTable.input_size |
+| Table of exhaustive lifts, Each binary output occurs 256 times | DucciClaims.ltDigitFibres | Ducci.LiftTable.digit_fibres |
+| Table of exhaustive lifts, Each pair of determinant variations occurs 256 times | DucciClaims.ltEqualFibres | Ducci.LiftTable.equal_fibres |
+| Table of exhaustive lifts, A single fibre tests surjectivity | DucciClaims.ltDigitEvent | Ducci.LiftTable.digit_event |
+| Table of exhaustive lifts, Input spaces, coordinate restrictions and comparison totals | DucciClaims.ltSizes | Ducci.LiftTable.sizes |
+| Table of exhaustive lifts, Possible signed records | DucciClaims.ltChoicesIff | Ducci.LiftTable.choices_iff |
+| Table of exhaustive lifts, Distinct signed records | DucciClaims.ltDistinctChoices | Ducci.LiftTable.distinct_choices |
+| Table of exhaustive lifts, Lift, record and list counts in all four rows | DucciClaims.ltLiftRows | Ducci.LiftTable.lift_rows |
+| Table of exhaustive lifts, Sixteen equal weights and 45 unordered pairs | DucciClaims.ltEqualPairs | Ducci.LiftTable.equal_pairs |
+| Table of exhaustive lifts, Full determinant map of a compatible family | DucciClaims.ltActualFull | Ducci.LiftTable.actual_full |
+| Table of exhaustive lifts, Four-position sets in a compatible family | DucciClaims.ltActualSets | Ducci.LiftTable.actual_sets |
+| Table of exhaustive lifts, Each ordered pair of signs occurs 256 times | DucciClaims.ltSignCount | Ducci.LiftTable.sign_count |
+| Table of exhaustive lifts, The single-event test for every fixed complement | DucciClaims.ltTestLaw | Ducci.LiftTable.test_law |
+| Table of exhaustive lifts, Exactly 81 restrictions preserve the law at each precision | DucciClaims.ltLawSets | Ducci.LiftTable.law_sets |
+| Table of exhaustive lifts, Extract the digit equation from the two matrix reductions | DucciClaims.ltExtract | Ducci.LiftRealization.Family.linear |
+| Table of exhaustive lifts, Joint matrix result from the two reduction identities | DucciClaims.ltMatrixLaw | Ducci.LiftTable.law_sets |
 
-## Scope and hypotheses
+## Scope
 
-Theorem 4.4 in *Local Smith forms for two cyclic shifts and modular Ducci systems* asks which collections of orders determine all the Smith lists, and when the lists identify individual orbit records. This batch combines the finite-set criteria in Ducci.lean with all thirteen theorems in MinimalLists.lean. Seven additional targets derive the criteria for determinant measurements and transfer them to Smith lists.
+The paper is *Local Smith forms for two cyclic shifts and modular Ducci systems*.
+The targets follow the four rows of the exhaustive lift table and the
+four-position experiment immediately after it.
 
-- **Observation model.** Order pairs are arbitrary nonnegative integers. Their types `common`, `first`, `second` and `total` stand for 00, 10, 01 and 11. A true bit of the sign pair means a minus sign. At index `j` the determinant must be divisible by the prime to the power `j+2`. The cap `none` retains all indices. With `some N`, the condition `retained C 0` means that N is at least two, and the retained indices satisfy `j+2 ≤ N`. A separate depth convention counts how many of these successive thresholds are reached, with zero for an empty record and infinity for a zero determinant.
-- **Classifying the orders.** The orbit weight is its cardinality. If there are no orbits the empty collection determines the lists. For a nonempty set of orbits at an odd prime, any one observation suffices and at least one is required. At two both 10 and 01 are necessary. Type 11 is required unless the cap is two and every orbit has size two. Type 00 is required exactly when distinct subsets can have equal weight. The criteria prove necessity and sufficiency for an arbitrary collection, including repeated observation types.
-- **Identifying the records.** The full family of heights recovers every orbit's sign and depth through the cap exactly when subset weights are injective. `identifying` compares divisibility separately for each orbit, sign and retained threshold. The nested live sets describe finite depths, infinite depths and the absence of a record. The targets on uniqueness and truncation justify the encoding.
-- **Both lift families.** `LiftData` describes one representative per orbit, its positive period and its roots in a common integral ring. The four targets ending in `BoxTest` or `StripTest` apply the criteria directly to determinants of a matrix polynomial with rectangular coefficient increments, or to the return symbol after changing the spatial polynomial. They require the vanishing and slope conditions at the chosen representatives. The two binary correspondences prove both extraction and realization. For the positive sign the construction realizes every nested family, and extraction follows from divisibility. The positive-sign tests use only that sign and give the odd-prime conclusion when it exhausts the admissible signs.
-- **Smith lists.** `minimumSmithLists` treats any family with fixed reduced determinant, complete sign coverage, the slope condition on the grid, and orbit representatives covering all residue zeros. Each supplied list is specified by its length and kernel counts at all precisions after restoring the common number of deleted units. These are the full lists for zero deletions, and allow the unit deletion of the return construction. The proof obtains the grid table and positivity of its depths from the grid theorem, uses uniqueness from the kernel counts and cancels the common units. It proves both directions between the list criteria and the determinant criteria used by the four family tests. The abstract transport lemma `minimumBinaryMinimal` states its comparison hypothesis explicitly. The concrete family tests and the Smith list transfer do not take that comparison as an assumption.
+| Prime | Tame orders | Size | Precision | Lifts | Records | List tuples |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 | 3, 3 | 1 | 4 | 512 | 12 | 12 |
+| 2 | 7, 7 | 1 | 3 | 16384 | 81 | 45 |
+| 3 | 4, 8 | 1 | 3 | 6561 | 3 | 3 |
+| 2 | 3, 3 | 2 | 2 | 4096 | 16 | 10 |
+
+- DucciClaims.ltSizes counts the four input spaces, 3^12 patterns of free or
+  fixed positions, and 495 four-position subsets. It gives the totals of
+  110212 comparisons and 1054752 entries.
+- DucciClaims.ltLiftRows evaluates the four weighted record enumerations.
+  The varying part of each list uses capped depths repeated by orbit size,
+  sorted within each observation. The fixed rows and the common additive
+  shift have no effect on how many distinct frames appear.
+  DucciClaims.ltEqualPairs includes the 45 unordered pairs of the second
+  experiment and 16 equal weights of 256 for the matrix experiment.
+- The displayed matrix has rows (1+X,1) and (0,X+X²). Over the four-element
+  field, the two time roots at a primitive cube root x are x² and 1. The
+  first variations are evaluated with the adjugate of the actual matrix
+  block and the negative of the coefficient increment. The digit formula,
+  the 256-element fibres and the count of 81 four-position sets follow for
+  these determinant variations.
+- DucciClaims.ltExtract derives the digit equation from reductions of the
+  matrix and coefficient increment at the two unsigned points. The linear
+  variation in the family is independent of the signs.
+  DucciClaims.ltMatrixLaw applies the resulting identity to any compatible
+  family with the stated sampling data, coefficient reduction and field
+  hypotheses. It gives the 256 samples for each ordered sign pair at
+  precision two and tests equality of the full table law at each precision
+  m+2 for every set of free positions and every fixed complement.
+
+These targets cover all forty theorems of LiftTable and the two deductions
+from matrix reductions. The row enumeration takes the local parameters in
+the displayed formulas as inputs. The assumptions on compatible sampling
+data remain explicit. Construction of all integral families, identification
+of every row parameter with a particular spatial polynomial, and a replay
+of the original elimination for each matrix are outside this candidate.
 
 ## Local verification
 
-Challenge.lean imports Mathlib only. Solution.lean imports MinimalLists. The comparison checks all target types and reachable definitions. The audit checks the axioms used by every target proof. The local receipt distinguishes the compiled modules from reused dependencies. Official Palomar preflight and registration are separate steps.
+Challenge imports only Mathlib. Solution imports LiftTable. Strict compares
+declaration types, Raw also checks shared definitions, and Compare normalizes
+universe names. Audit prints each target's axiom dependencies. Aliases checks
+the restricted frequency and law against the source by reflexivity.
+The local checks do not include an official preflight.

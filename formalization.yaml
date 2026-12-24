@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers minimum observations and identification of individual records in Theorem 4.4.
+    shifts to local symbols. This comparison covers the determinant digit map, the four lift counts and the position subsets in Section 9.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers minimum observations and identification of individual records in Theorem 4.4.
+    This comparison covers the determinant digit map, the four lift counts and the position subsets in Section 9.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,131 +50,171 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Theorem 4.4, validity of the depth two test configurations"
-      lean: DucciClaims.minimumAtTwoValid
+    - source: "Table of exhaustive lifts, The twelve columns"
+      lean: DucciClaims.ltColumnsExact
       module: Solution
       status: proved
-    - source: "Theorem 4.4, counts distinguishing the depth two configurations"
-      lean: DucciClaims.minimumAtTwoRead
+    - source: "Table of exhaustive lifts, Enumeration of coefficient positions"
+      lean: DucciClaims.ltAllPositions
       module: Solution
       status: proved
-    - source: "Theorem 4.4, the exceptional case for the total weight"
-      lean: DucciClaims.minimumTotalForced
+    - source: "Table of exhaustive lifts, Count of admissible column lists"
+      lean: DucciClaims.ltChecksum
       module: Solution
       status: proved
-    - source: "Theorem 4.4, necessary and sufficient binary observation types"
-      lean: DucciClaims.minimumSignedMinimum
+    - source: "Table of exhaustive lifts, Nonempty subset sums"
+      lean: DucciClaims.ltSumsIff
       module: Solution
       status: proved
-    - source: "Theorem 4.4, recovery of individual binary orbit records"
-      lean: DucciClaims.minimumSignedIdentifies
+    - source: "Table of exhaustive lifts, Sum of basis vectors"
+      lean: DucciClaims.ltReadSum
       module: Solution
       status: proved
-    - source: "Theorem 4.4, the empty zero set"
-      lean: DucciClaims.minimumSignedEmpty
+    - source: "Table of exhaustive lifts, Insertion of free coefficients"
+      lean: DucciClaims.ltPlaceAt
       module: Solution
       status: proved
-    - source: "Theorem 4.4, a single observation at odd primes"
-      lean: DucciClaims.minimumOddMinimum
+    - source: "Table of exhaustive lifts, Support reconstruction"
+      lean: DucciClaims.ltFromSupport
       module: Solution
       status: proved
-    - source: "Theorem 4.4, recovery of individual positive records"
-      lean: DucciClaims.minimumOddIdentifies
+    - source: "Table of exhaustive lifts, Injectivity test"
+      lean: DucciClaims.ltGoodIff
       module: Solution
       status: proved
-    - source: "Theorem 4.4, unique depths for nested live sets"
-      lean: DucciClaims.minimumLayersToDepths
+    - source: "Table of exhaustive lifts, Surjectivity test for four columns"
+      lean: DucciClaims.ltFullIff
       module: Solution
       status: proved
-    - source: "Theorem 4.4, retained thresholds and equality of capped depths"
-      lean: DucciClaims.minimumReachesTruncated
+    - source: "Table of exhaustive lifts, Sublist enumeration"
+      lean: DucciClaims.ltMapFour
       module: Solution
       status: proved
-    - source: "Theorem 4.4, prescribed signs and exact depths at each threshold"
-      lean: DucciClaims.minimumPrescribedIff
+    - source: "Table of exhaustive lifts, Reconstruction from a subset"
+      lean: DucciClaims.ltRestore
       module: Solution
       status: proved
-    - source: "Theorem 4.4, visibility of a sign at the given orders"
-      lean: DucciClaims.minimumSignVisible
+    - source: "Table of exhaustive lifts, Accepted lists"
+      lean: DucciClaims.ltAcceptedLength
       module: Solution
       status: proved
-    - source: "Theorem 4.4, weighted counts for all four types"
-      lean: DucciClaims.minimumBinaryCount
+    - source: "Table of exhaustive lifts, Exactly 81 surjective four-position sets"
+      lean: DucciClaims.ltSetsExact
       module: Solution
       status: proved
-    - source: "Theorem 4.4, realization of every valid signed record"
-      lean: DucciClaims.minimumBinaryLift
+    - source: "Table of exhaustive lifts, Characteristic two"
+      lean: DucciClaims.ltDoubleZero
       module: Solution
       status: proved
-    - source: "Theorem 4.4, extraction of valid signed records from a lift"
-      lean: DucciClaims.minimumBinaryLayers
+    - source: "Table of exhaustive lifts, Negation"
+      lean: DucciClaims.ltNegative
       module: Solution
       status: proved
-    - source: "Theorem 4.4, both directions for a signed family"
-      lean: DucciClaims.minimumBinaryCorrespondence
+    - source: "Table of exhaustive lifts, Primitive cube root identities"
+      lean: DucciClaims.ltCube
       module: Solution
       status: proved
-    - source: "Theorem 4.4, transport to another equivalent list comparison"
-      lean: DucciClaims.minimumBinaryMinimal
+    - source: "Table of exhaustive lifts, Characteristic polynomial"
+      lean: DucciClaims.ltDeterminant
       module: Solution
       status: proved
-    - source: "Theorem 4.4, both directions for a positive family"
-      lean: DucciClaims.minimumSingleCorrespondence
+    - source: "Table of exhaustive lifts, Both time roots over a primitive spatial root"
+      lean: DucciClaims.ltResidueGrid
       module: Solution
       status: proved
-    - source: "Theorem 4.4, order independence for the positive sign"
-      lean: DucciClaims.minimumSingleCount
+    - source: "Table of exhaustive lifts, Distinct eigenvalues and logarithmic slopes"
+      lean: DucciClaims.ltSlopes
       module: Solution
       status: proved
-    - source: "Theorem 4.4, full or capped grid lists from their heights"
-      lean: DucciClaims.minimumGridHeights
+    - source: "Table of exhaustive lifts, Additivity of evaluation"
+      lean: DucciClaims.ltAtRootAdd
       module: Solution
       status: proved
-    - source: "Theorem 4.4, heights of the Smith lists from the actual determinants"
-      lean: DucciClaims.minimumOrbitHeights
+    - source: "Table of exhaustive lifts, Evaluation in the two-element basis"
+      lean: DucciClaims.ltLineRaw
       module: Solution
       status: proved
-    - source: "Theorem 4.4, binary record correspondence for the matrix rectangle"
-      lean: DucciClaims.minimumBinaryBox
+    - source: "Table of exhaustive lifts, Multiplication by the spatial root"
+      lean: DucciClaims.ltLineRotated
       module: Solution
       status: proved
-    - source: "Theorem 4.4, binary record correspondence for the return strip"
-      lean: DucciClaims.minimumBinaryStrip
+    - source: "Table of exhaustive lifts, Both determinant variations in binary coordinates"
+      lean: DucciClaims.ltMatrixDigit
       module: Solution
       status: proved
-    - source: "Theorem 4.4, positive record realization for the matrix rectangle"
-      lean: DucciClaims.minimumPositiveBox
+    - source: "Table of exhaustive lifts, Coordinates over the four-element field"
+      lean: DucciClaims.ltRootBijective
       module: Solution
       status: proved
-    - source: "Theorem 4.4, positive record realization for the return strip"
-      lean: DucciClaims.minimumPositiveStrip
+    - source: "Table of exhaustive lifts, Exactly 81 four-position sets for the determinant variations"
+      lean: DucciClaims.ltMatrixSets
       module: Solution
       status: proved
-    - source: "Theorem 4.4, classification and identification for every realized binary family"
-      lean: DucciClaims.minimumBinaryCriterion
+    - source: "Table of exhaustive lifts, Surjectivity of the four-bit map"
+      lean: DucciClaims.ltDigitOnto
       module: Solution
       status: proved
-    - source: "Theorem 4.4, classification and identification for the positive sign"
-      lean: DucciClaims.minimumPositiveCriterion
+    - source: "Table of exhaustive lifts, All 4096 digit matrices"
+      lean: DucciClaims.ltInputSize
       module: Solution
       status: proved
-    - source: "Theorem 4.4, binary classification and identification for the matrix family"
-      lean: DucciClaims.minimumBinaryBoxTest
+    - source: "Table of exhaustive lifts, Each binary output occurs 256 times"
+      lean: DucciClaims.ltDigitFibres
       module: Solution
       status: proved
-    - source: "Theorem 4.4, binary classification and identification for the return family"
-      lean: DucciClaims.minimumBinaryStripTest
+    - source: "Table of exhaustive lifts, Each pair of determinant variations occurs 256 times"
+      lean: DucciClaims.ltEqualFibres
       module: Solution
       status: proved
-    - source: "Theorem 4.4, positive-sign classification and identification for the matrix family"
-      lean: DucciClaims.minimumPositiveBoxTest
+    - source: "Table of exhaustive lifts, A single fibre tests surjectivity"
+      lean: DucciClaims.ltDigitEvent
       module: Solution
       status: proved
-    - source: "Theorem 4.4, positive-sign classification and identification for the return family"
-      lean: DucciClaims.minimumPositiveStripTest
+    - source: "Table of exhaustive lifts, Input spaces, coordinate restrictions and comparison totals"
+      lean: DucciClaims.ltSizes
       module: Solution
       status: proved
-    - source: "Theorem 4.4, transfer of both criteria to Smith lists with common unit deletions"
-      lean: DucciClaims.minimumSmithLists
+    - source: "Table of exhaustive lifts, Possible signed records"
+      lean: DucciClaims.ltChoicesIff
+      module: Solution
+      status: proved
+    - source: "Table of exhaustive lifts, Distinct signed records"
+      lean: DucciClaims.ltDistinctChoices
+      module: Solution
+      status: proved
+    - source: "Table of exhaustive lifts, Lift, record and list counts in all four rows"
+      lean: DucciClaims.ltLiftRows
+      module: Solution
+      status: proved
+    - source: "Table of exhaustive lifts, Sixteen equal weights and 45 unordered pairs"
+      lean: DucciClaims.ltEqualPairs
+      module: Solution
+      status: proved
+    - source: "Table of exhaustive lifts, Full determinant map of a compatible family"
+      lean: DucciClaims.ltActualFull
+      module: Solution
+      status: proved
+    - source: "Table of exhaustive lifts, Four-position sets in a compatible family"
+      lean: DucciClaims.ltActualSets
+      module: Solution
+      status: proved
+    - source: "Table of exhaustive lifts, Each ordered pair of signs occurs 256 times"
+      lean: DucciClaims.ltSignCount
+      module: Solution
+      status: proved
+    - source: "Table of exhaustive lifts, The single-event test for every fixed complement"
+      lean: DucciClaims.ltTestLaw
+      module: Solution
+      status: proved
+    - source: "Table of exhaustive lifts, Exactly 81 restrictions preserve the law at each precision"
+      lean: DucciClaims.ltLawSets
+      module: Solution
+      status: proved
+    - source: "Table of exhaustive lifts, Extract the digit equation from the two matrix reductions"
+      lean: DucciClaims.ltExtract
+      module: Solution
+      status: proved
+    - source: "Table of exhaustive lifts, Joint matrix result from the two reduction identities"
+      lean: DucciClaims.ltMatrixLaw
       module: Solution
       status: proved

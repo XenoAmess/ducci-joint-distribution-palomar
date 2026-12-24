@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers minimum observations and identification of individual records in Theorem 4.4.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/f61abf29068e19a2f8b2da817b3334b203df6b7e)
+This comparison covers the determinant digit map, the four lift counts and the position subsets in Section 9.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/5e9b9e1650e96de53c8e9c8d6100fadaf68896d2)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

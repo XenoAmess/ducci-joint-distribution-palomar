@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers the initial gcd algorithm, integer reconstruction and the Wendt example in Section 5.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/1e4ef6a31950a5608e938a0e3511758c4b12e999)
+This comparison covers joint counts, six comparison tables and the example modulo 5400.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/3171985ae5cd9c892705c33ed907c0efaa7f3005)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

@@ -1,54 +1,71 @@
-# Recovering Smith exponents, integral invariant factors and Wendt matrices
+# Comparison scope
 
-| Scope | Comparator target | Main proof dependencies |
+| Paper | Comparator target | Proof dependencies used by the wrapper |
 | --- | --- | --- |
-| The unique coefficient-fixing substitution | DucciClaims.baseFrobenius | Ducci.BaseRecovery.frob_coeff, Ducci.BaseRecovery.frob_X |
-| Integral division and uniqueness | DucciClaims.baseDelta | Ducci.BaseRecovery.delta_eq, Ducci.BaseRecovery.delta_unique, Ducci.BaseRecovery.cancel_mul |
-| Precision after any number of iterations | DucciClaims.basePrecision | Ducci.BaseRecovery.precision |
-| All local tables exist with integral coordinates and all finite kernel sizes | DucciClaims.basePrimeProfile | Ducci.BaseRecovery.all_profiles |
-| The positive base list exists and is unique up to permutation | DucciClaims.baseListExists | basePrimeProfile, Ducci.Grid.nonunit_mass, Ducci.OddReturn.IsBase.perm |
-| Exact iteration supplies valid inputs at every precision | DucciClaims.baseInputExists | Ducci.BaseRecovery.digit_succ, Ducci.BaseRecovery.reduce_repr |
-| Precision independence for arbitrary choices of representatives | DucciClaims.baseInputIndependence | Ducci.BaseRecovery.finite_precision |
-| Every finite calculation counts the exponents above each threshold | DucciClaims.baseGcdDegrees | Ducci.BaseRecovery.finite_precision, Ducci.BaseRecovery.formula |
-| Multiplicities, stopping test and eventual termination at every adequate precision | DucciClaims.baseTermination | Ducci.BaseRecovery.recover, Ducci.BaseRecovery.finite_precision |
-| Sections exist and evaluation commutes with the unramified Frobenius | DucciClaims.baseEvaluation | Ducci.BaseRecovery.frob_eval, Ducci.BaseRecovery.loss_test, Ducci.BaseRecovery.sequence_test |
-| Cancellation in a translated tame power | DucciClaims.baseTranslation | Ducci.BaseRecovery.translated_dvd |
-| Successive gcds express the intersection of the residue zero sets | DucciClaims.baseRootTest | Ducci.BaseRecovery.chain_test, Ducci.BaseRecovery.chain_dvd |
-| Common roots have orders three and six | DucciClaims.baseCommonRoots | Ducci.BaseRecovery.common_root, Ducci.BaseRecovery.cubic_orders |
-| The monic gcd in characteristic zero | DucciClaims.baseFieldGcd | Ducci.BaseRecovery.common_monic, Ducci.BaseRecovery.common_degree, Ducci.BaseRecovery.field_gcd |
-| The integral gcd and both reduced polynomials | DucciClaims.baseIntegralGcd | Ducci.BaseRecovery.integer_gcd, Ducci.BaseRecovery.spatial_eq, Ducci.BaseRecovery.temporal_eq |
-| Exact sequence for cancelling a common monic factor | DucciClaims.baseExactSequence | Ducci.BaseRecovery.quotient_exact |
-| Cyclic words give the monic multiplication problem | DucciClaims.baseCyclic | Ducci.BaseRecovery.cyclic, Ducci.BaseRecovery.cyclic_step |
-| A unique power basis determines the reduced resultant | DucciClaims.basePowerCoordinates | Ducci.BaseRecovery.coordinates |
-| Rank and number of zero invariant factors | DucciClaims.baseRank | Ducci.BaseRecovery.diagonal_rank |
-| The absolute reduced resultant is the product of all nonzero entries | DucciClaims.baseResultantProduct | Ducci.BaseRecovery.resultant_product |
-| Exponent profile induced by every integral diagonal | DucciClaims.baseDiagonalProfile | Ducci.BaseRecovery.diagonal_profile |
-| Sorted finite exponents at each prime | DucciClaims.baseSorted | Ducci.BaseRecovery.sorted_exponents |
-| Reconstruction from the primes of the reduced resultant alone | DucciClaims.baseCandidatePrimes | baseResultantProduct, Ducci.BaseRecovery.diagonal_rank, Ducci.BaseRecovery.sorted_exponents, Ducci.BaseRecovery.coordinate_product |
-| Canonical integer reconstruction for all positive lengths and times | DucciClaims.baseIntegerRecovery | Ducci.BaseRecovery.integer_formula, basePowerCoordinates, basePrimeProfile |
-| Binomial formula for arbitrary integral iterates | DucciClaims.baseBinomial | Ducci.BaseRecovery.binomial |
-| All entries of the Wendt circulant | DucciClaims.baseWendt | Ducci.BaseRecovery.wendt_entry |
-| Smith coordinates for every square integral additive map | DucciClaims.baseSmithExistence | Ducci.IntegerSmith.integer_coordinates |
-| Existence of ordered integer coordinates for every return | DucciClaims.baseReturnSmith | Ducci.IntegerSmith.return_diagonal |
-| Complete singularity criterion for the integral return | DucciClaims.baseSingularity | Ducci.IntegerSmith.return_injective |
-| Unconditional integer Smith reconstruction and reduced resultant product | DucciClaims.baseReconstructed | Ducci.IntegerSmith.reconstructed |
-| The full Wendt action and singular orders | DucciClaims.baseWendtAction | Ducci.WendtCases.wendt_action, Ducci.WendtCases.singular, baseSingularity |
-| The correction polynomial has no exceptional rational points | DucciClaims.baseCorrectionEleven | Ducci.WendtCases.E_factor, Ducci.WendtCases.no_rational |
-| Degree twenty-nine gcd and the monic sextic factor | DucciClaims.baseWendtFactors | Ducci.WendtCases.sixth_degree, Ducci.WendtCases.sixth_orders, Ducci.WendtCases.gcd_degree |
-| Integral division by eleven and a coprime next digit | DucciClaims.baseWendtDigit | Ducci.WendtCases.numerator_eq, Ducci.WendtCases.quotient_mod, Ducci.WendtCases.digit_bezout |
-| The sharp bound at eleven and the first two levels | DucciClaims.baseWendtSharp | Ducci.WendtCases.sharp |
-| The singular Wendt matrix of order sixty with all multiplicities | DucciClaims.baseWendtSixty | Ducci.WendtCases.singular_sixty, Ducci.WendtCases.multiplicities |
+| Verification and scope, a return after the prescribed time | DucciClaims.traceCumulativeIff | Ducci.Trace.cumulative_iff |
+| Verification and scope, sum over earlier heights and divisor periods | DucciClaims.traceCumulativeEq | Ducci.Trace.cumulative_eq |
+| Verification and scope, separating a single height | DucciClaims.traceLayerEq | Ducci.Trace.layer_eq |
+| Verification and scope, subtraction of proper divisor counts | DucciClaims.traceInversion | Ducci.Trace.inversion |
+| Verification and scope, sizes of the general and dyadic test families | DucciClaims.traceSystemsTotal | Ducci.Trace.systems_total |
+| Verification and scope, numbers of labelled starts from the word spaces | DucciClaims.traceStartsTotal | Ducci.Trace.starts_total |
+| Verification and scope, number of power tests and precision pairs | DucciClaims.tracePowerTests | Ducci.Trace.power_tests |
+| Verification and scope, divisor counts for coprime factors | DucciClaims.traceProductCount | Ducci.Trace.product_count |
+| Verification and scope, divisor count of a prime power | DucciClaims.tracePowerCount | Ducci.Trace.power_count |
+| Verification and scope, divisor counts for the six direct tables | DucciClaims.traceSixSizes | Ducci.Trace.six_sizes |
+| Verification and scope, combined size of the direct tables | DucciClaims.traceDirectCells | Ducci.Trace.direct_cells |
+| Verification and scope, finding a root outside two smaller root sets | DucciClaims.countLargeAway | Ducci.LargeExample.away |
+| Verification and scope, a Frobenius identity for translated roots | DucciClaims.countLargeRelation | Ducci.LargeExample.relation |
+| Verification and scope, relating orders before and after translation | DucciClaims.countLargePeriodLink | Ducci.LargeExample.period_link |
+| Verification and scope, ruling out a square equal to one | DucciClaims.countLargeSquareNe | Ducci.LargeExample.square_ne |
+| Verification and scope, order of two in characteristic three | DucciClaims.countLargeOrderTwo | Ducci.LargeExample.order_two |
+| Verification and scope, possible orders from tenth roots | DucciClaims.countLargeThreeUpper | Ducci.LargeExample.three_upper |
+| Verification and scope, an order of eighty in characteristic three | DucciClaims.countLargeThreeEighty | Ducci.LargeExample.three_eighty |
+| Verification and scope, order of two in characteristic five | DucciClaims.countLargeOrderFour | Ducci.LargeExample.order_four |
+| Verification and scope, possible orders from sixth roots | DucciClaims.countLargeFiveUpper | Ducci.LargeExample.five_upper |
+| Verification and scope, an order of six in characteristic five | DucciClaims.countLargeFiveSix | Ducci.LargeExample.five_six |
+| Verification and scope, prime factors of 5400 | DucciClaims.countLargePrimes | Ducci.LargeExample.primes |
+| Verification and scope, exact valuation with a prime-free cofactor | DucciClaims.countLargeExponent | Ducci.LargeExample.exponent |
+| Verification and scope, valuations of length thirty | DucciClaims.countLargeLength | Ducci.LargeExample.length |
+| Verification and scope, precisions in modulus 5400 | DucciClaims.countLargePrecisions | Ducci.LargeExample.precisions |
+| Verification and scope, maximum height bound at modulus 5400 | DucciClaims.countLargeHeight | Ducci.LargeExample.height |
+| Verification and scope, coprimality of a translated order | DucciClaims.traceBaseCoprime | Ducci.OrbitSupport.Setup.base_coprime |
+| Verification and scope, positive finite depths | DucciClaims.traceDepthPos | Ducci.OrbitSupport.Setup.depth_pos |
+| Verification and scope, orbit cutoffs at spatial valuation one | DucciClaims.countLargeSizes | Ducci.LargeExample.sizes |
+| Verification and scope, translated spatial roots and the orbit bases | DucciClaims.countLargeBases | Ducci.LargeExample.bases |
+| Verification and scope, local periods obtained by multiplication by a prime power | DucciClaims.countLargeOfferMul | Ducci.LargeExample.offer_mul |
+| Verification and scope, the three possible binary base orders | DucciClaims.countLargeBaseTwo | Ducci.LargeExample.base_two |
+| Verification and scope, upper set for every orbit contribution | DucciClaims.countLargeAllowedUpper | Ducci.LargeExample.allowed_upper |
+| Verification and scope, realization of the eleven generators | DucciClaims.countLargeRealizable | Ducci.LargeExample.realizable |
+| Verification and scope, the displayed partition of the sixty divisor candidates | DucciClaims.countLargePartition | Ducci.LargeExample.partition |
+| Verification and scope, generation of every period by least common multiples | DucciClaims.countLargeSeedTest | Ducci.LargeExample.seed_test |
+| Verification and scope, exclusion of the fourteen missing divisors | DucciClaims.countLargeExcludeTest | Ducci.LargeExample.exclude_test |
+| Verification and scope, divisibility of every local upper bound | DucciClaims.countLargeCommonBound | Ducci.LargeExample.common_bound |
+| Verification and scope, exact list of periods of words modulo 5400 | DucciClaims.countLargePeriods | Ducci.LargeExample.periods |
+| Verification and scope, all positive cells at length thirty | DucciClaims.countLargeSupport | Ducci.LargeExample.support |
+| Verification and scope, the operator identity after nine steps | DucciClaims.countLargePower | Ducci.LargeExample.power |
+| Verification and scope, exactly forty-six periods among sixty divisors | DucciClaims.countLargeCounts | Ducci.LargeExample.counts |
+| Verification and scope, powers of the map from the orbit of one basis word | DucciClaims.tracePulseExpansion | Ducci.step, Function.iterate_succ_apply' |
+| Verification and scope, exact extremal height and period in all 139 systems | DucciClaims.traceAllLimits | Ducci.Trace.cumulative_iff, Ducci.hasPair_existsUnique, DucciClaims.tracePulseExpansion |
+| Verification and scope, the trial periods have no repetitions | DucciClaims.traceTrialPeriods | List.nodup_range, Nat.le_of_dvd |
+| Verification and scope, the 139 system rows and their distinct period and cell counts | DucciClaims.traceCellSchedule | Ducci.Trace.systems, DucciClaims.trialPeriods |
+| Verification and scope, the six parameter sets and the number of cells in each | DucciClaims.traceDirectSizes | Ducci.Trace.six_sizes, Ducci.Trace.direct_cells |
+| Verification and scope, the exact common return law of every traced system | DucciClaims.traceReturnIff | Ducci.Trace.cumulative_iff, Ducci.hasPair_existsUnique, DucciClaims.traceAllLimits |
+| Verification and scope, return counts for the dyadic cases and every odd multiplier | DucciClaims.traceDyadicReturns | Ducci.F_cube |
+| Verification and scope, the nine input tables with twelve layers and six odd multipliers | DucciClaims.traceDyadicSize | Ducci.Trace.dyadic, Ducci.Trace.systems_total |
+| Verification and scope, sharp height and period of the operator at modulus 5400 | DucciClaims.countLargeReturnIff | Ducci.LargeExample.support, Ducci.LargeExample.power, Ducci.Trace.cumulative_iff |
+| Verification and scope, the exact number of positive cells among the 660 positions | DucciClaims.countLargeCellTotals | Ducci.LargeExample.support, Ducci.LargeExample.partition, Ducci.LargeExample.counts |
 
-## Scope
+## What the targets establish
 
-The targets cover the polynomial gcd algorithm, termination and integral reconstruction in lines 1366–1410 of the manuscript, and the Wendt formula and order-sixty calculation in lines 1500–1518. The independent order-six example following those paragraphs lies outside this group.
+This batch concerns the numerical checks in *Local Smith forms for two cyclic shifts and modular Ducci systems*. The targets include every theorem of CountChecks.lean and LargeExample.lean. They establish the mathematical identities, the sizes of the test sets, the extremal time bounds for the 139 traced systems and the exact support at modulus 5400 and length 30. They do not compare the stored numerical answers with the predicted counts cell by cell.
 
-The p-adic coefficient ring is represented by compatible residues. The targets `baseFrobenius` and `baseDelta` specify unique operators by their equations. The valuation tests include cancellation, the action of Frobenius on a lifted root, the one-step loss and its iterates, and preservation of zero. In `baseGcdDegrees` and `baseTermination` the prime is odd and the two positive base lengths are prime to it. The polynomial input can be any set of representatives consistent at the indicated precisions. Index i of the run is level i+1. The terminal degree is two for a spatial length divisible by three and time divisible by six, and zero otherwise.
+- **Cumulative counts.** At a positive return time d, equality of the iterates at h and h+d means that the initial height is at most h and the least period divides d. The cumulative count is a double sum of the joint counts. Differencing by height, with the preceding term taken as zero at height zero, and removing the proper divisors recovers the joint count.
+- **Tracing.** The list `systems` uses the moduli in the experiment, lengths from one through ten and the cutoff of 80,000 words. It contains 139 distinct systems with 949,307 starts. Each row of `tracedCases` gives the modulus, length, maximum height H and least common multiple L of the eventual periods. Its first two columns are checked against `systems`. The remaining columns were obtained from the tracing procedure and verified independently in Lean. The proof computes the orbit of the first basis word by modular addition on a cyclic list. It checks the return at H, rules out an earlier return and excludes each proper divisor of L. Expansion in translates of this word proves the bound for every start, while the basis word itself attains both bounds.
+- **Trial positions.** For each system the period candidates are the positive divisors of L together with the integers from 1 through 32, without repetition. Heights from zero through H+1 include an extra row beyond the last positive one. This gives 4,477 system and period pairs and 15,589 cells. The count of 525 selected powers at six precisions describes 3,150 comparisons. The elimination outputs are outside these targets.
+- **Dyadic cases.** Nine distinct pairs of exponents give 307,848 labelled starts. A general fixed-point formula covers the return times obtained using twelve layers and six odd multipliers, giving 648 test positions. The statements include the boundary at layer zero.
+- **Direct tables.** The six tuples `(m,n,H,L)` are the bounds used by the separate direct computation after the search for smaller values. The table sizes are 16, 60, 640, 660, 348 and 288, totaling 2,012. The divisor counts are proved using the factorizations of L. The input bounds for the five systems other than modulus 5400 and length 30 are recorded as parameters for these size calculations.
+- **The large system.** The local order arguments run over the residue fields in characteristics two, three and five. The eleven generators and the local upper set give matching inclusions for the set of attainable periods by least common multiples. Exactly 46 of the 60 positive divisors of 10,800 occur. The exact period set is `present`, and every height from zero to nine occurs with each of these periods. This accounts for 460 positive cells among the 660 positions. For every positive d the iterates at h+d and h agree as maps exactly when h is at least nine and d is a multiple of 10,800.
 
-The target `basePrimeProfile` provides both integral coordinates and kernel counts at every precision for every prime. The target `baseSmithExistence` constructs integral Smith coordinates for every endomorphism of a finite-rank free abelian group in standard coordinates. The proof takes a smallest nonzero absolute entry among all changes of basis, establishes divisibility by Euclidean remainders, then eliminates and recurses on the remaining rank. The targets `baseReturnSmith` and `baseReconstructed` consequently require no supplied diagonal. The absolute resultant uses multiplication by the second reduced polynomial in the explicit power basis modulo the first. Given any Smith coordinates, `baseCandidatePrimes` needs profile information only at the prime divisors of that resultant. The zero count and injectivity test include every singular order.
+## Local checks
 
-The Wendt targets include the entry formula, action, singularity when six divides the order, the sextic at eleven, its correction quotient and coprime next digit, the degree of the spatial and temporal gcd, and the sharp uniform bound. The order-sixty table includes all four multiplicities and its integral changes of coordinates. The bound counts only finite entries.
-
-## Local verification
-
-Challenge imports only Mathlib modules. Solution imports IntegerSmith and WendtCases, each built on BaseRecovery. Strict checks exact declaration types. Raw also checks shared definition bodies in the claims namespace. Compare checks normalized types and definition bodies. Audit lists all solution target axioms. The receipt identifies the reused modules and records direct imports, hashes, commands and logs. Official Palomar preflight is separate.
+Challenge.lean imports Mathlib only. Solution.lean imports CountChecks and LargeExample. The orbit records in the comparison use the same coordinate formulas and proved coprimality and positivity as the original construction. The three local comparisons check target types and reachable declarations, and the axiom audit covers all solutions. The receipt distinguishes reused objects from local builds. Official Palomar preflight and registration are separate steps.

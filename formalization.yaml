@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the initial gcd algorithm, integer reconstruction and the Wendt example in Section 5.
+    shifts to local symbols. This comparison covers joint counts, six comparison tables and the example modulo 5400.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers the initial gcd algorithm, integer reconstruction and the Wendt example in Section 5.
+    This comparison covers joint counts, six comparison tables and the example modulo 5400.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,147 +50,211 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "The unique coefficient-fixing substitution"
-      lean: DucciClaims.baseFrobenius
+    - source: "Verification and scope, a return after the prescribed time"
+      lean: DucciClaims.traceCumulativeIff
       module: Solution
       status: proved
-    - source: "Integral division and uniqueness"
-      lean: DucciClaims.baseDelta
+    - source: "Verification and scope, sum over earlier heights and divisor periods"
+      lean: DucciClaims.traceCumulativeEq
       module: Solution
       status: proved
-    - source: "Precision after any number of iterations"
-      lean: DucciClaims.basePrecision
+    - source: "Verification and scope, separating a single height"
+      lean: DucciClaims.traceLayerEq
       module: Solution
       status: proved
-    - source: "All local tables exist with integral coordinates and all finite kernel sizes"
-      lean: DucciClaims.basePrimeProfile
+    - source: "Verification and scope, subtraction of proper divisor counts"
+      lean: DucciClaims.traceInversion
       module: Solution
       status: proved
-    - source: "The positive base list exists and is unique up to permutation"
-      lean: DucciClaims.baseListExists
+    - source: "Verification and scope, sizes of the general and dyadic test families"
+      lean: DucciClaims.traceSystemsTotal
       module: Solution
       status: proved
-    - source: "Exact iteration supplies valid inputs at every precision"
-      lean: DucciClaims.baseInputExists
+    - source: "Verification and scope, numbers of labelled starts from the word spaces"
+      lean: DucciClaims.traceStartsTotal
       module: Solution
       status: proved
-    - source: "Precision independence for arbitrary choices of representatives"
-      lean: DucciClaims.baseInputIndependence
+    - source: "Verification and scope, number of power tests and precision pairs"
+      lean: DucciClaims.tracePowerTests
       module: Solution
       status: proved
-    - source: "Every finite calculation counts the exponents above each threshold"
-      lean: DucciClaims.baseGcdDegrees
+    - source: "Verification and scope, divisor counts for coprime factors"
+      lean: DucciClaims.traceProductCount
       module: Solution
       status: proved
-    - source: "Multiplicities, stopping test and eventual termination at every adequate precision"
-      lean: DucciClaims.baseTermination
+    - source: "Verification and scope, divisor count of a prime power"
+      lean: DucciClaims.tracePowerCount
       module: Solution
       status: proved
-    - source: "Sections exist and evaluation commutes with the unramified Frobenius"
-      lean: DucciClaims.baseEvaluation
+    - source: "Verification and scope, divisor counts for the six direct tables"
+      lean: DucciClaims.traceSixSizes
       module: Solution
       status: proved
-    - source: "Cancellation in a translated tame power"
-      lean: DucciClaims.baseTranslation
+    - source: "Verification and scope, combined size of the direct tables"
+      lean: DucciClaims.traceDirectCells
       module: Solution
       status: proved
-    - source: "Successive gcds express the intersection of the residue zero sets"
-      lean: DucciClaims.baseRootTest
+    - source: "Verification and scope, finding a root outside two smaller root sets"
+      lean: DucciClaims.countLargeAway
       module: Solution
       status: proved
-    - source: "Common roots have orders three and six"
-      lean: DucciClaims.baseCommonRoots
+    - source: "Verification and scope, a Frobenius identity for translated roots"
+      lean: DucciClaims.countLargeRelation
       module: Solution
       status: proved
-    - source: "The monic gcd in characteristic zero"
-      lean: DucciClaims.baseFieldGcd
+    - source: "Verification and scope, relating orders before and after translation"
+      lean: DucciClaims.countLargePeriodLink
       module: Solution
       status: proved
-    - source: "The integral gcd and both reduced polynomials"
-      lean: DucciClaims.baseIntegralGcd
+    - source: "Verification and scope, ruling out a square equal to one"
+      lean: DucciClaims.countLargeSquareNe
       module: Solution
       status: proved
-    - source: "Exact sequence for cancelling a common monic factor"
-      lean: DucciClaims.baseExactSequence
+    - source: "Verification and scope, order of two in characteristic three"
+      lean: DucciClaims.countLargeOrderTwo
       module: Solution
       status: proved
-    - source: "Cyclic words give the monic multiplication problem"
-      lean: DucciClaims.baseCyclic
+    - source: "Verification and scope, possible orders from tenth roots"
+      lean: DucciClaims.countLargeThreeUpper
       module: Solution
       status: proved
-    - source: "A unique power basis determines the reduced resultant"
-      lean: DucciClaims.basePowerCoordinates
+    - source: "Verification and scope, an order of eighty in characteristic three"
+      lean: DucciClaims.countLargeThreeEighty
       module: Solution
       status: proved
-    - source: "Rank and number of zero invariant factors"
-      lean: DucciClaims.baseRank
+    - source: "Verification and scope, order of two in characteristic five"
+      lean: DucciClaims.countLargeOrderFour
       module: Solution
       status: proved
-    - source: "The absolute reduced resultant is the product of all nonzero entries"
-      lean: DucciClaims.baseResultantProduct
+    - source: "Verification and scope, possible orders from sixth roots"
+      lean: DucciClaims.countLargeFiveUpper
       module: Solution
       status: proved
-    - source: "Exponent profile induced by every integral diagonal"
-      lean: DucciClaims.baseDiagonalProfile
+    - source: "Verification and scope, an order of six in characteristic five"
+      lean: DucciClaims.countLargeFiveSix
       module: Solution
       status: proved
-    - source: "Sorted finite exponents at each prime"
-      lean: DucciClaims.baseSorted
+    - source: "Verification and scope, prime factors of 5400"
+      lean: DucciClaims.countLargePrimes
       module: Solution
       status: proved
-    - source: "Reconstruction from the primes of the reduced resultant alone"
-      lean: DucciClaims.baseCandidatePrimes
+    - source: "Verification and scope, exact valuation with a prime-free cofactor"
+      lean: DucciClaims.countLargeExponent
       module: Solution
       status: proved
-    - source: "Canonical integer reconstruction for all positive lengths and times"
-      lean: DucciClaims.baseIntegerRecovery
+    - source: "Verification and scope, valuations of length thirty"
+      lean: DucciClaims.countLargeLength
       module: Solution
       status: proved
-    - source: "Binomial formula for arbitrary integral iterates"
-      lean: DucciClaims.baseBinomial
+    - source: "Verification and scope, precisions in modulus 5400"
+      lean: DucciClaims.countLargePrecisions
       module: Solution
       status: proved
-    - source: "All entries of the Wendt circulant"
-      lean: DucciClaims.baseWendt
+    - source: "Verification and scope, maximum height bound at modulus 5400"
+      lean: DucciClaims.countLargeHeight
       module: Solution
       status: proved
-    - source: "Smith coordinates for every square integral additive map"
-      lean: DucciClaims.baseSmithExistence
+    - source: "Verification and scope, coprimality of a translated order"
+      lean: DucciClaims.traceBaseCoprime
       module: Solution
       status: proved
-    - source: "Existence of ordered integer coordinates for every return"
-      lean: DucciClaims.baseReturnSmith
+    - source: "Verification and scope, positive finite depths"
+      lean: DucciClaims.traceDepthPos
       module: Solution
       status: proved
-    - source: "Complete singularity criterion for the integral return"
-      lean: DucciClaims.baseSingularity
+    - source: "Verification and scope, orbit cutoffs at spatial valuation one"
+      lean: DucciClaims.countLargeSizes
       module: Solution
       status: proved
-    - source: "Unconditional integer Smith reconstruction and reduced resultant product"
-      lean: DucciClaims.baseReconstructed
+    - source: "Verification and scope, translated spatial roots and the orbit bases"
+      lean: DucciClaims.countLargeBases
       module: Solution
       status: proved
-    - source: "The full Wendt action and singular orders"
-      lean: DucciClaims.baseWendtAction
+    - source: "Verification and scope, local periods obtained by multiplication by a prime power"
+      lean: DucciClaims.countLargeOfferMul
       module: Solution
       status: proved
-    - source: "The correction polynomial has no exceptional rational points"
-      lean: DucciClaims.baseCorrectionEleven
+    - source: "Verification and scope, the three possible binary base orders"
+      lean: DucciClaims.countLargeBaseTwo
       module: Solution
       status: proved
-    - source: "Degree twenty-nine gcd and the monic sextic factor"
-      lean: DucciClaims.baseWendtFactors
+    - source: "Verification and scope, upper set for every orbit contribution"
+      lean: DucciClaims.countLargeAllowedUpper
       module: Solution
       status: proved
-    - source: "Integral division by eleven and a coprime next digit"
-      lean: DucciClaims.baseWendtDigit
+    - source: "Verification and scope, realization of the eleven generators"
+      lean: DucciClaims.countLargeRealizable
       module: Solution
       status: proved
-    - source: "The sharp bound at eleven and the first two levels"
-      lean: DucciClaims.baseWendtSharp
+    - source: "Verification and scope, the displayed partition of the sixty divisor candidates"
+      lean: DucciClaims.countLargePartition
       module: Solution
       status: proved
-    - source: "The singular Wendt matrix of order sixty with all multiplicities"
-      lean: DucciClaims.baseWendtSixty
+    - source: "Verification and scope, generation of every period by least common multiples"
+      lean: DucciClaims.countLargeSeedTest
+      module: Solution
+      status: proved
+    - source: "Verification and scope, exclusion of the fourteen missing divisors"
+      lean: DucciClaims.countLargeExcludeTest
+      module: Solution
+      status: proved
+    - source: "Verification and scope, divisibility of every local upper bound"
+      lean: DucciClaims.countLargeCommonBound
+      module: Solution
+      status: proved
+    - source: "Verification and scope, exact list of periods of words modulo 5400"
+      lean: DucciClaims.countLargePeriods
+      module: Solution
+      status: proved
+    - source: "Verification and scope, all positive cells at length thirty"
+      lean: DucciClaims.countLargeSupport
+      module: Solution
+      status: proved
+    - source: "Verification and scope, the operator identity after nine steps"
+      lean: DucciClaims.countLargePower
+      module: Solution
+      status: proved
+    - source: "Verification and scope, exactly forty-six periods among sixty divisors"
+      lean: DucciClaims.countLargeCounts
+      module: Solution
+      status: proved
+    - source: "Verification and scope, powers of the map from the orbit of one basis word"
+      lean: DucciClaims.tracePulseExpansion
+      module: Solution
+      status: proved
+    - source: "Verification and scope, exact extremal height and period in all 139 systems"
+      lean: DucciClaims.traceAllLimits
+      module: Solution
+      status: proved
+    - source: "Verification and scope, the trial periods have no repetitions"
+      lean: DucciClaims.traceTrialPeriods
+      module: Solution
+      status: proved
+    - source: "Verification and scope, the 139 system rows and their distinct period and cell counts"
+      lean: DucciClaims.traceCellSchedule
+      module: Solution
+      status: proved
+    - source: "Verification and scope, the six parameter sets and the number of cells in each"
+      lean: DucciClaims.traceDirectSizes
+      module: Solution
+      status: proved
+    - source: "Verification and scope, the exact common return law of every traced system"
+      lean: DucciClaims.traceReturnIff
+      module: Solution
+      status: proved
+    - source: "Verification and scope, return counts for the dyadic cases and every odd multiplier"
+      lean: DucciClaims.traceDyadicReturns
+      module: Solution
+      status: proved
+    - source: "Verification and scope, the nine input tables with twelve layers and six odd multipliers"
+      lean: DucciClaims.traceDyadicSize
+      module: Solution
+      status: proved
+    - source: "Verification and scope, sharp height and period of the operator at modulus 5400"
+      lean: DucciClaims.countLargeReturnIff
+      module: Solution
+      status: proved
+    - source: "Verification and scope, the exact number of positive cells among the 660 positions"
+      lean: DucciClaims.countLargeCellTotals
       module: Solution
       status: proved

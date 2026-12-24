@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the corank bounds, contact identities and boundary orders in Section 3.
+    shifts to local symbols. This comparison covers the unramified multiplier, periods and regular cycles in Section 8.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers the corank bounds, contact identities and boundary orders in Section 3.
+    This comparison covers the unramified multiplier, periods and regular cycles in Section 8.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,115 +50,99 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "The origin and both open axes for all integral matrices"
-      lean: DucciClaims.boundaryEdges
+    - source: "Existence and uniqueness of the finite valuation"
+      lean: DucciClaims.periodValuation
       module: Solution
       status: proved
-    - source: "The positive order test and exact contact deficit for all integral matrices"
-      lean: DucciClaims.boundaryInterior
+    - source: "Digit cancellation"
+      lean: DucciClaims.periodCancel
       module: Solution
       status: proved
-    - source: "Compatible linear Smith forms without determinant hypotheses"
-      lean: DucciClaims.boundaryDiagonal
+    - source: "All returns and the exact multiplier order"
+      lean: DucciClaims.periodMultiplier
       module: Solution
       status: proved
-    - source: "Edge equivalence for any splitting tower and kernel profile"
-      lean: DucciClaims.boundaryEquivalence
+    - source: "One-site weighted shift"
+      lean: DucciClaims.periodWeighted
       module: Solution
       status: proved
-    - source: "Positive orders for any splitting tower and kernel profile"
-      lean: DucciClaims.boundaryPositive
+    - source: "Spatial coordinates and the forward shift"
+      lean: DucciClaims.periodTransform
       module: Solution
       status: proved
-    - source: "Logarithmic slopes from the first two kernel counts"
-      lean: DucciClaims.boundaryTwoCounts
+    - source: "Individual periods of all labelled words at tame length"
+      lean: DucciClaims.periodUnramifiedWords
       module: Solution
       status: proved
-    - source: "Global sum of local coranks and rigidity at equality"
-      lean: DucciClaims.boundaryCorank
+    - source: "An orbit block as a quotient of the completed ring"
+      lean: DucciClaims.periodQuotient
       module: Solution
       status: proved
-    - source: "Corank one at the origin"
-      lean: DucciClaims.boundaryOrigin
+    - source: "Valuation in the orbit block and in the splitting ring"
+      lean: DucciClaims.periodValuationDescent
       module: Solution
       status: proved
-    - source: "Time derivative on the open time axis"
-      lean: DucciClaims.boundaryVertical
+    - source: "The multiplier is a unit on every retained block"
+      lean: DucciClaims.periodRetainedUnit
       module: Solution
       status: proved
-    - source: "Spatial derivative on the open space axis"
-      lean: DucciClaims.boundaryHorizontal
+    - source: "Every valuation occurs as an image of a labelled word"
+      lean: DucciClaims.periodAllValuations
       module: Solution
       status: proved
-    - source: "Cardinality of a finite field kernel"
-      lean: DucciClaims.boundaryKernel
+    - source: "Exact period at any given valuation"
+      lean: DucciClaims.periodAtValuation
       module: Solution
       status: proved
-    - source: "Vanishing determinant forces nonzero corank"
-      lean: DucciClaims.boundaryPositiveCorank
+    - source: "The original length and each nonzero point of an orbit block"
+      lean: DucciClaims.periodUnramifiedOrbit
       module: Solution
       status: proved
-    - source: "Lower bound on every local shift block"
-      lean: DucciClaims.boundaryBlockCorank
+    - source: "A proper divisor lies below a prime quotient"
+      lean: DucciClaims.periodProperDivisor
       module: Solution
       status: proved
-    - source: "Stronger lower bound when the required partials vanish"
-      lean: DucciClaims.boundarySingular
+    - source: "The automorphism of a fixed subgroup for any additive endomorphism"
+      lean: DucciClaims.periodFixedAutomorphism
       module: Solution
       status: proved
-    - source: "A block of orders one and one is the residual kernel"
-      lean: DucciClaims.boundaryAtOne
+    - source: "The fixed subgroup contains exactly the returning labelled words"
+      lean: DucciClaims.periodFixedCard
       module: Solution
       status: proved
-    - source: "A unit cofactor reduces the kernel count to the determinant"
-      lean: DucciClaims.boundaryPivot
+    - source: "The induced automorphism exists uniquely"
+      lean: DucciClaims.periodAutomorphism
       module: Solution
       status: proved
-    - source: "Minimal local kernel forces a simple time derivative"
-      lean: DucciClaims.boundaryAxisNecessary
+    - source: "Restriction preserves every individual period"
+      lean: DucciClaims.periodRestriction
       module: Solution
       status: proved
-    - source: "The signed depth and all counts for a normalized matrix on one axis"
-      lean: DucciClaims.boundaryAxisProfile
+    - source: "Powers acting trivially on the fixed subgroup"
+      lean: DucciClaims.periodOrderDivides
       module: Solution
       status: proved
-    - source: "Reading contact from the local kernel at precision two"
-      lean: DucciClaims.boundaryContactCount
+    - source: "All prime tests are necessary and sufficient"
+      lean: DucciClaims.periodOrderPrime
       module: Solution
       status: proved
-    - source: "Independence of contact under exchange of simple directions"
-      lean: DucciClaims.boundaryExchange
+    - source: "A regular cycle on the fixed subgroup"
+      lean: DucciClaims.periodRegularCycle
       module: Solution
       status: proved
-    - source: "Boundary truncation mass as a sum of shifted depths"
-      lean: DucciClaims.boundaryMass
+    - source: "Order equal to d and a labelled point of exact period d"
+      lean: DucciClaims.periodExactOrder
       module: Solution
       status: proved
-    - source: "Exact valuation in a prime power binomial row"
-      lean: DucciClaims.boundaryChoose
+    - source: "Independent local choices over the Frobenius orbits"
+      lean: DucciClaims.periodOrbitOrder
       module: Solution
       status: proved
-    - source: "Indices surviving modulo the square of the prime"
-      lean: DucciClaims.boundarySurvivors
+    - source: "Height range for the joint support"
+      lean: DucciClaims.periodJointOrder
       module: Solution
       status: proved
-    - source: "Binary first step for two factors separated by a unit"
-      lean: DucciClaims.boundaryBinary
-      module: Solution
-      status: proved
-    - source: "Growth of scalar kernel sizes past the first binary step"
-      lean: DucciClaims.boundaryStep
-      module: Solution
-      status: proved
-    - source: "Scalar profile with the binary sign correction"
-      lean: DucciClaims.boundaryScalar
-      module: Solution
-      status: proved
-    - source: "Necessary and sufficient local tests for each compatible chart"
-      lean: DucciClaims.boundaryPoint
-      module: Solution
-      status: proved
-    - source: "One splitting tower and a common diagonal for both tests at every order"
-      lean: DucciClaims.boundaryAllOrders
+    - source: "Joint criterion without a supplied automorphism or tower"
+      lean: DucciClaims.periodFullCriterion
       module: Solution
       status: proved

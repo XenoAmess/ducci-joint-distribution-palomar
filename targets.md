@@ -1,46 +1,40 @@
-# Theorem 3.1 on integral matrices, the two-layer test and boundary orders
+# Unramified multiplier blocks and the order of the Ducci action on the fixed subgroup
 
 | Scope | Comparator target | Main proof dependencies |
 | --- | --- | --- |
-| The origin and both open axes for all integral matrices | DucciClaims.boundaryEdges | Ducci.Boundary.integral_boundary |
-| The positive order test and exact contact deficit for all integral matrices | DucciClaims.boundaryInterior | Ducci.Grid.integral_test |
-| Compatible linear Smith forms without determinant hypotheses | DucciClaims.boundaryDiagonal | Ducci.Grid.integral_diagonal |
-| Edge equivalence for any splitting tower and kernel profile | DucciClaims.boundaryEquivalence | Ducci.Boundary.boundary_equivalence, Ducci.Boundary.criterion_iff |
-| Positive orders for any splitting tower and kernel profile | DucciClaims.boundaryPositive | Ducci.Grid.integral_verdict |
-| Logarithmic slopes from the first two kernel counts | DucciClaims.boundaryTwoCounts | Ducci.Grid.logarithmic_iff_two_counts |
-| Global sum of local coranks and rigidity at equality | DucciClaims.boundaryCorank | Ducci.Grid.grid_corank |
-| Corank one at the origin | DucciClaims.boundaryOrigin | boundaryEquivalence |
-| Time derivative on the open time axis | DucciClaims.boundaryVertical | boundaryEquivalence |
-| Spatial derivative on the open space axis | DucciClaims.boundaryHorizontal | boundaryEquivalence |
-| Cardinality of a finite field kernel | DucciClaims.boundaryKernel | Ducci.Grid.corank_card |
-| Vanishing determinant forces nonzero corank | DucciClaims.boundaryPositiveCorank | Ducci.Grid.positive_corank |
-| Lower bound on every local shift block | DucciClaims.boundaryBlockCorank | Ducci.Grid.block_corank |
-| Stronger lower bound when the required partials vanish | DucciClaims.boundarySingular | Ducci.Boundary.singular_bound |
-| A block of orders one and one is the residual kernel | DucciClaims.boundaryAtOne | Ducci.Boundary.origin_count |
-| A unit cofactor reduces the kernel count to the determinant | DucciClaims.boundaryPivot | Ducci.Boundary.pivot_count |
-| Minimal local kernel forces a simple time derivative | DucciClaims.boundaryAxisNecessary | Ducci.Boundary.vertical_necessary |
-| The signed depth and all counts for a normalized matrix on one axis | DucciClaims.boundaryAxisProfile | Ducci.Boundary.axis_matrix |
-| Reading contact from the local kernel at precision two | DucciClaims.boundaryContactCount | Ducci.Boundary.contact_count |
-| Independence of contact under exchange of simple directions | DucciClaims.boundaryExchange | Ducci.Boundary.contact_exchange |
-| Boundary truncation mass as a sum of shifted depths | DucciClaims.boundaryMass | Ducci.Boundary.entries_boundary |
-| Exact valuation in a prime power binomial row | DucciClaims.boundaryChoose | Ducci.Boundary.choose_valuation |
-| Indices surviving modulo the square of the prime | DucciClaims.boundarySurvivors | Ducci.Boundary.surviving_indices |
-| Binary first step for two factors separated by a unit | DucciClaims.boundaryBinary | Ducci.Boundary.binary_first |
-| Growth of scalar kernel sizes past the first binary step | DucciClaims.boundaryStep | Ducci.Boundary.axis_step |
-| Scalar profile with the binary sign correction | DucciClaims.boundaryScalar | Ducci.Boundary.axis_profile |
-| Necessary and sufficient local tests for each compatible chart | DucciClaims.boundaryPoint | Ducci.Boundary.point_law |
-| One splitting tower and a common diagonal for both tests at every order | DucciClaims.boundaryAllOrders | Ducci.Grid.Tower.exists_grid, boundaryDiagonal, boundaryCorank, boundaryTwoCounts, boundaryEquivalence, boundaryPositive |
+| Existence and uniqueness of the finite valuation | DucciClaims.periodValuation | Ducci.UnramifiedPeriod.valuation_exists, Ducci.UnramifiedPeriod.valuation_factor |
+| Digit cancellation | DucciClaims.periodCancel | Ducci.UnramifiedPeriod.cancel_digits |
+| All returns and the exact multiplier order | DucciClaims.periodMultiplier | Ducci.UnramifiedPeriod.multiplier_test, Ducci.UnramifiedPeriod.multiplier_period |
+| One-site weighted shift | DucciClaims.periodWeighted | Ducci.UnramifiedPeriod.weighted_one |
+| Spatial coordinates and the forward shift | DucciClaims.periodTransform | Ducci.UnramifiedPeriod.coordinates_injective, Ducci.UnramifiedPeriod.coordinates_step |
+| Individual periods of all labelled words at tame length | DucciClaims.periodUnramifiedWords | Ducci.UnramifiedPeriod.unramified_words |
+| An orbit block as a quotient of the completed ring | DucciClaims.periodQuotient | Ducci.UnramifiedPeriod.quotientBlock, Ducci.UnramifiedPeriod.quotient_root |
+| Valuation in the orbit block and in the splitting ring | DucciClaims.periodValuationDescent | Ducci.UnramifiedPeriod.block_valuation |
+| The multiplier is a unit on every retained block | DucciClaims.periodRetainedUnit | Ducci.UnramifiedPeriod.multiplier_isUnit |
+| Every valuation occurs as an image of a labelled word | DucciClaims.periodAllValuations | Ducci.UnramifiedPeriod.every_valuation, Ducci.UnramifiedPeriod.projection_surjective |
+| Exact period at any given valuation | DucciClaims.periodAtValuation | Ducci.UnramifiedPeriod.block_period, Ducci.UnramifiedPeriod.block_val_lt |
+| The original length and each nonzero point of an orbit block | DucciClaims.periodUnramifiedOrbit | Ducci.UnramifiedPeriod.unramified_orbit |
+| A proper divisor lies below a prime quotient | DucciClaims.periodProperDivisor | Ducci.proper_divisor_test |
+| The automorphism of a fixed subgroup for any additive endomorphism | DucciClaims.periodFixedAutomorphism | Ducci.UnramifiedPeriod.fixedAuto, Ducci.UnramifiedPeriod.fixed_auto_dvd, Ducci.UnramifiedPeriod.fixed_auto_order |
+| The fixed subgroup contains exactly the returning labelled words | DucciClaims.periodFixedCard | Ducci.UnramifiedPeriod.mem_fix, Ducci.UnramifiedPeriod.fix_card |
+| The induced automorphism exists uniquely | DucciClaims.periodAutomorphism | Ducci.UnramifiedPeriod.ducciAuto, Ducci.UnramifiedPeriod.ducciAuto_apply |
+| Restriction preserves every individual period | DucciClaims.periodRestriction | Ducci.UnramifiedPeriod.ducciAuto_period |
+| Powers acting trivially on the fixed subgroup | DucciClaims.periodOrderDivides | Ducci.UnramifiedPeriod.order_dvd_iff, Ducci.UnramifiedPeriod.order_dvd |
+| All prime tests are necessary and sufficient | DucciClaims.periodOrderPrime | Ducci.UnramifiedPeriod.order_prime_test |
+| A regular cycle on the fixed subgroup | DucciClaims.periodRegularCycle | Ducci.UnramifiedPeriod.regular_cycle |
+| Order equal to d and a labelled point of exact period d | DucciClaims.periodExactOrder | Ducci.UnramifiedPeriod.exact_order_iff |
+| Independent local choices over the Frobenius orbits | DucciClaims.periodOrbitOrder | Ducci.UnramifiedPeriod.exact_order_iff, Ducci.OrbitSupport.Tables.period_iff, Ducci.OrbitSupport.tables |
+| Height range for the joint support | DucciClaims.periodJointOrder | Ducci.UnramifiedPeriod.joint_order_iff |
+| Joint criterion without a supplied automorphism or tower | DucciClaims.periodFullCriterion | periodOrderPrime, periodJointOrder, periodOrbitOrder, periodRegularCycle |
 
 ## Scope
 
-The input of `boundaryAllOrders` is a prime p and two positive integers b and t prime to p. One splitting tower with complete root grids works for every finite nonempty matrix index set, every matrix polynomial over the inverse limit of the prime power rings and every pair of exponents s and r. The operator acts on arrays of periods b p^s and t p^r by the two forward shifts. For each operator the conclusion supplies one list of exponents, linear Smith coordinates compatible under reduction, all finite kernel sizes, and a linear diagonalization over the inverse limit. It also gives the weighted corank bound and shows that equality in the coarser bound forces corank one at every residual zero.
+These claims cover the two observations after the joint support criterion in the manuscript (lines 1957–1967). A labelled word has coordinates indexed by the lifted spatial roots. The target `periodUnramifiedWords` constructs a compatible tower for every positive length prime to p and gives the individual period as a least common multiple at every precision. A zero coordinate contributes one. An element with no positive return has minimal period zero. The one-site weighted shift is included separately.
 
-For positive s and r, `boundaryInterior` identifies three equivalent conditions. The logarithmic partials are independent over the prime field at every residual zero. The full Smith list agrees up to permutation with the signed depth formula. The number of nonunits and the multiplicity of the first possible positive exponent take the predicted values. Under equality for the nonunit count, the conclusion gives the lower threshold on positive exponents and the exact deficit in terms of local contacts. The logarithmic test is also equivalent to two kernel counts at periods b p and t p.
+For a retained orbit, `periodRing` is the closure at all p-adic precisions of the subring generated by the spatial root. The set containing two copies of the same root specializes the two-root construction. The target `periodQuotient` identifies the block with this completed ring modulo p^k and carries its generator to the lifted root. The targets `periodAllValuations` and `periodUnramifiedOrbit` give a surjection from labelled words, the multiplication action and the period at every valuation i below the precision a. The order is measured in the block at precision a−i. The targets include both directions of the return tests and the cancellation argument.
 
-The target `boundaryEdges` proves the equivalence on the boundary. The required condition at every residual zero is corank one when s = r = 0, a nonzero time derivative when s = 0 < r, and a nonzero spatial derivative when r = 0 < s. The full signed table is equivalent to this condition and also to having exactly one nonunit per residual zero. The targets `boundaryOrigin`, `boundaryVertical` and `boundaryHorizontal` give these tests separately. Only an axis with positive exponent admits a negative sign at p = 2.
-
-The local targets include the singular lower bound with the sharper distinction between equal and unequal orders. They recover contact from a precision-two kernel and prove invariance when both orientations are simple. Other targets give scalar and matrix profiles on an axis, the exceptional first binary step, the valuation of binomial coefficients in a prime power row and the indices that survive modulo the square of the prime.
+The target `periodFixedAutomorphism` treats additive endomorphisms and positive d. For the Ducci action on the subgroup fixed at d, `periodFullCriterion` provides the automorphism, a point attaining its order, and the equivalences with exact period d, all strict prime-divisor tests and the least common multiple of admissible local choices over the Frobenius orbits. It also characterizes the possible heights. Tables exist and the characterization holds for every such table. The binary cutoff uses the cubic test and does not use the odd-prime depth. The proof of `periodRegularCycle` uses the established Ducci period test at the actual order, even when it is less than d.
 
 ## Local verification
 
-Challenge imports only Mathlib modules. Solution imports BoundaryTest, which imports IntegralTest. The two files use identical definitions of the scalar extension, logarithmic test, signed table, boundary criterion and linear form. Strict checks the exact declaration types. Raw also checks shared definitions in the claims namespace. Compare checks normalized types and definition bodies. Audit lists the axioms of each solution target. The receipt records the source and object hashes, direct imports, commands and log hashes. Official Palomar preflight is separate.
+Challenge imports only Mathlib modules. Solution imports UnramifiedPeriod. Strict checks exact declaration types. Raw also compares shared definitions in the claims namespace. Compare checks normalized types and definition bodies. Audit lists the axioms of every solution target. The receipt identifies the reused dependencies, local compilations, direct imports, commands and log hashes. Official Palomar preflight is separate.

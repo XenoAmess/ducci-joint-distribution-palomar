@@ -9,7 +9,7 @@ rev = "v4.37.1"
 
 [[lean_lib]]
 name = "Ducci"
-roots = ["Ducci", "Totals", "Support", "Splitting", "Uniform", "Slope", "Critical", "SmallTable", "GridTower", "LiftRealization", "Diagonal"]
+roots = ["Ducci", "BinaryReturn", "Critical", "Diagonal", "GridTheorem", "GridTower", "LiftRealization", "LinearDiagonal", "ReturnGrid", "Slope", "SmallTable", "Splitting", "Support", "Totals", "Uniform"]
 
 [[lean_lib]]
 name = "Challenge"

@@ -4,8 +4,8 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. The comparison includes results on power
-    kernels, fixed points and the joint distribution.
+    shifts to local symbols. This comparison covers the two-shift theorem,
+    time elimination and the binary return theorem.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -25,11 +25,9 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    The numerical period criterion holds for all positive moduli and lengths.
-    The full orbit description uses the per-orbit fixed count formula as
-    a hypothesis. The integral grid calculation constructs an unramified tower
-    and a splitting family of residue roots. Further hypotheses and exact
-    boundaries are specified in the independent statements and target index.
+    The present comparison covers the integral linear Smith form,
+    the return corollary and the binary Ducci return theorem. The
+    precise hypotheses and conclusions appear in the target index.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -55,243 +53,123 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Proposition 7.1"
-      lean: DucciClaims.primeKernel
+    - source: "Theorem 1.1, integral Smith form"
+      lean: DucciClaims.integralLinearSmith
       module: Solution
       status: proved
-    - source: "Proposition 7.1"
-      lean: DucciClaims.evenStabilization
+    - source: "Theorem 1.1, compatible linear coordinates"
+      lean: DucciClaims.linearMatrixTower
       module: Solution
       status: proved
-    - source: "Proposition 7.1"
-      lean: DucciClaims.oddStabilization
+    - source: "Theorem 1.1, prescribed list"
+      lean: DucciClaims.linearGridProfile
       module: Solution
       status: proved
-    - source: "Propositions 7.1 and 8.1"
-      lean: DucciClaims.primeProducts
+    - source: "Theorem 1.1, splitting extension"
+      lean: DucciClaims.splitRoots
       module: Solution
       status: proved
-    - source: "Proposition 8.1"
-      lean: DucciClaims.jointProduct
+    - source: "Theorem 1.1, exhaustion of residue roots"
+      lean: DucciClaims.fullRootList
       module: Solution
       status: proved
-    - source: "Proposition 8.1"
-      lean: DucciClaims.divisorRecursion
+    - source: "Theorem 1.1, one-step lifting"
+      lean: DucciClaims.liftOneRoot
       module: Solution
       status: proved
-    - source: "Proposition 8.1"
-      lean: DucciClaims.cycleCount
+    - source: "Theorem 1.1, root lifting"
+      lean: DucciClaims.liftRootSystems
       module: Solution
       status: proved
-    - source: "Theorem 8.2"
-      lean: DucciClaims.dyadicFactors
+    - source: "Theorem 1.1, one-step uniqueness"
+      lean: DucciClaims.uniqueRootStep
       module: Solution
       status: proved
-    - source: "Theorem 8.2"
-      lean: DucciClaims.dyadicCell
+    - source: "Theorem 1.1, uniqueness of compatible lifts"
+      lean: DucciClaims.uniqueRootLift
       module: Solution
       status: proved
-    - source: "Theorem 8.2"
-      lean: DucciClaims.dyadicSupport
+    - source: "Theorem 1.1, lifted Frobenius action"
+      lean: DucciClaims.liftConjugate
       module: Solution
       status: proved
-    - source: "Theorem 8.2"
-      lean: DucciClaims.dyadicTotal
+    - source: "Theorem 1.1, signed evaluations"
+      lean: DucciClaims.signedFrobenius
       module: Solution
       status: proved
-    - source: "Proposition 8.1, inversion and totals"
-      lean: DucciClaims.moebiusInversion
+    - source: "Theorem 1.1, Frobenius orbits"
+      lean: DucciClaims.orbitDepth
       module: Solution
       status: proved
-    - source: "Proposition 8.1, inversion and totals"
-      lean: DucciClaims.factorTotals
-      module: Solution
-      status: proved
-    - source: "Proposition 8.1, inversion and totals"
-      lean: DucciClaims.jointTotal
-      module: Solution
-      status: proved
-    - source: "Corollary 8.3, numerical criteria"
-      lean: DucciClaims.heightCriterion
-      module: Solution
-      status: proved
-    - source: "Corollary 8.3, numerical criteria"
-      lean: DucciClaims.periodCriterion
-      module: Solution
-      status: proved
-    - source: "Corollary 8.3, numerical criteria"
-      lean: DucciClaims.cellCriterion
-      module: Solution
-      status: proved
-    - source: "Proposition 8.1, starts and primes"
-      lean: DucciClaims.uniquePair
-      module: Solution
-      status: proved
-    - source: "Proposition 8.1, starts and primes"
-      lean: DucciClaims.jointFromPrimeReturns
-      module: Solution
-      status: proved
-    - source: "Proposition 8.1, independence and example"
-      lean: DucciClaims.uniformIndependence
-      module: Solution
-      status: proved
-    - source: "Proposition 8.1, independence and example"
-      lean: DucciClaims.coprimePeriods
-      module: Solution
-      status: proved
-    - source: "Proposition 8.1, independence and example"
-      lean: DucciClaims.mixedExample
-      module: Solution
-      status: proved
-    - source: "Corollary 8.3, from orbit factors to least common multiples"
-      lean: DucciClaims.orbitGrowth
-      module: Solution
-      status: proved
-    - source: "Corollary 8.3, from orbit factors to least common multiples"
-      lean: DucciClaims.orbitCriterion
-      module: Solution
-      status: proved
-    - source: "Theorem 1.1, local blocks"
-      lean: DucciClaims.unitBlock
-      module: Solution
-      status: proved
-    - source: "Theorem 1.1, local blocks"
-      lean: DucciClaims.signedLocalKernel
-      module: Solution
-      status: proved
-    - source: "Corollary 1.2, time coordinate and recovery"
-      lean: DucciClaims.timeBijection
-      module: Solution
-      status: proved
-    - source: "Corollary 1.2, time coordinate and recovery"
-      lean: DucciClaims.recoverExponents
-      module: Solution
-      status: proved
-    - source: "Theorem 1.1, the global two-shift action over a split residue grid"
-      lean: DucciClaims.gridProfile
-      module: Solution
-      status: proved
-    - source: "Theorem 3.2, finite algorithm and list operations"
-      lean: DucciClaims.finiteAlgorithm
-      module: Solution
-      status: proved
-    - source: "Theorem 3.2, finite algorithm and list operations"
-      lean: DucciClaims.contactRecurrence
-      module: Solution
-      status: proved
-    - source: "Theorem 3.2, finite algorithm and list operations"
-      lean: DucciClaims.contactReverse
-      module: Solution
-      status: proved
-    - source: "Theorem 5.3, divisibility tests for exceptional depths"
-      lean: DucciClaims.exceptionalDepth
-      module: Solution
-      status: proved
-    - source: "Theorem 5.3, divisibility tests for exceptional depths"
-      lean: DucciClaims.depthChain
-      module: Solution
-      status: proved
-    - source: "Theorem 4.4, observation of orbit records"
-      lean: DucciClaims.signedObservations
-      module: Solution
-      status: proved
-    - source: "Theorem 4.4, observation of orbit records"
-      lean: DucciClaims.signedRecovery
-      module: Solution
-      status: proved
-    - source: "Theorem 4.4, observation of orbit records"
-      lean: DucciClaims.oddObservations
-      module: Solution
-      status: proved
-    - source: "Theorem 4.4, observation of orbit records"
-      lean: DucciClaims.oddRecovery
-      module: Solution
-      status: proved
-    - source: "Corollary 4.6, joint record frequencies given a digit map"
-      lean: DucciClaims.liftFrequencies
-      module: Solution
-      status: proved
-    - source: "Theorem 4.7, digit maps"
-      lean: DucciClaims.fullWeight
-      module: Solution
-      status: proved
-    - source: "Theorem 4.7, digit maps"
-      lean: DucciClaims.digitBudget
-      module: Solution
-      status: proved
-    - source: "Theorem 4.7, digit maps"
-      lean: DucciClaims.digitIsometry
-      module: Solution
-      status: proved
-    - source: "Theorem 5.3, finite rows of Theorem 5.2"
-      lean: DucciClaims.uniformRows
-      module: Solution
-      status: proved
-    - source: "Theorem 5.3, exceptional roots"
-      lean: DucciClaims.exceptionalRoots
-      module: Solution
-      status: proved
-    - source: "Theorem 5.3, recurrence of the level polynomials"
-      lean: DucciClaims.nextPolynomial
-      module: Solution
-      status: proved
-    - source: "Theorem 1.1, prime-field test"
-      lean: DucciClaims.primePair
+    - source: "Theorem 1.1, prime-field fixed points"
+      lean: DucciClaims.residueFrobenius
       module: Solution
       status: proved
     - source: "Theorem 1.1, logarithmic derivatives"
-      lean: DucciClaims.slopeCondition
+      lean: DucciClaims.towerSlope
       module: Solution
       status: proved
-    - source: "Corollary 1.2, scalar test"
-      lean: DucciClaims.scalarSlope
+    - source: "Corollary 1.2, integral return"
+      lean: DucciClaims.integralReturn
       module: Solution
       status: proved
-    - source: "Theorem 3.2, critical contact at depth one"
-      lean: DucciClaims.criticalContact
+    - source: "Corollary 1.2, kernel recurrence"
+      lean: DucciClaims.timeRecurrence
       module: Solution
       status: proved
-    - source: "Theorem 3.2, ordinary contact given the initial list"
-      lean: DucciClaims.ordinaryContact
+    - source: "Corollary 1.2, elimination of time"
+      lean: DucciClaims.gridReturnCount
       module: Solution
       status: proved
-    - source: "Theorem 3.2, finite input lengths and step bound"
-      lean: DucciClaims.finitePrefixes
+    - source: "Corollary 1.2, removal of units"
+      lean: DucciClaims.returnDeletesUnits
       module: Solution
       status: proved
-    - source: "Table 1, exact cells, margins and support"
-      lean: DucciClaims.tableOne
+    - source: "Corollary 1.2, return profile"
+      lean: DucciClaims.returnProfile
       module: Solution
       status: proved
-    - source: "Table 1, factors and adjacent examples"
-      lean: DucciClaims.tableFactors
+    - source: "Corollary 1.2, both diagonal models"
+      lean: DucciClaims.timeSymbolSmith
       module: Solution
       status: proved
-    - source: "Theorem 1.1, compatible matrices"
-      lean: DucciClaims.matrixSmith
+    - source: "Corollary 1.2, signed return list"
+      lean: DucciClaims.globalReturn
       module: Solution
       status: proved
-    - source: "Theorem 1.1, integral input and all precisions"
-      lean: DucciClaims.integralSmith
+    - source: "Corollary 1.2, scalar time symbol"
+      lean: DucciClaims.scalarValue
       module: Solution
       status: proved
-    - source: "Section 4, prescribed signed determinant records"
-      lean: DucciClaims.realizeRecords
+    - source: "Corollary 1.2, logarithmic slope"
+      lean: DucciClaims.scalarTimeSlope
       module: Solution
       status: proved
-    - source: "Section 4, exact counts over all digit sections"
-      lean: DucciClaims.determinantLaw
+    - source: "Corollary 1.2, exclusion of prime-field slopes"
+      lean: DucciClaims.scalarTimeTest
       module: Solution
       status: proved
-    - source: "Section 4, converse from a divisibility event"
-      lean: DucciClaims.determinantTest
+    - source: "Corollary 1.2, Ducci specialization"
+      lean: DucciClaims.ducciReturnCount
       module: Solution
       status: proved
-    - source: "Section 4, congruence-preserving determinant parametrization"
-      lean: DucciClaims.dividedBijection
+    - source: "Theorem 5.1, cubic exception"
+      lean: DucciClaims.binaryDepth
       module: Solution
       status: proved
-    - source: "Section 4, minimum coordinate selection"
-      lean: DucciClaims.minimumCoordinates
+    - source: "Theorem 5.1, size of the zero grid"
+      lean: DucciClaims.binaryGridSize
+      module: Solution
+      status: proved
+    - source: "Theorem 5.1, number of infinite entries"
+      lean: DucciClaims.binaryInfiniteCount
+      module: Solution
+      status: proved
+    - source: "Theorem 5.1, all finite precisions"
+      lean: DucciClaims.binaryReturn
+      module: Solution
+      status: proved
+    - source: "Theorem 5.1, integral return map"
+      lean: DucciClaims.integralBinaryReturn
       module: Solution
       status: proved

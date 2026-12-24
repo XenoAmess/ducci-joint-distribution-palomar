@@ -20,14 +20,12 @@ run is separate from permanent registration.
 
 ## Scope
 
-This is a partial formalization. The numerical criterion for the support
-of the joint distribution holds for all positive lengths and moduli.
-The separate orbit criterion assumes the local fixed-count product.
-For integral input the proof constructs a splitting tower and obtains
-the three-row list and diagonal models at all precisions. The lifting
-and tangency statements specify the input maps and recurrences they
-require. The comparison does not yet include general Ducci return Smith
-forms. It includes the exact cells and margins in Table 1.
+This comparison covers Theorem 1.1, Corollary 1.2 and Theorem 5.1.
+It includes linear coordinates over the inverse limit, time elimination
+and the complete binary return table for positive lengths and times.
+The [preceding set of 60 targets](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/84393e88a4d6d83eea18a2acc7e4fb3233e94893)
+is available at its own revision. The paper has further assertions
+outside these comparisons.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the
 mathematics, formalization and verification setup. The original proof

@@ -9,7 +9,7 @@ rev = "v4.37.1"
 
 [[lean_lib]]
 name = "Ducci"
-roots = ["Ducci", "BaseRecovery", "BinaryReturn", "BoundaryTest", "CoefficientLaw", "CompleteTower", "CountChecks", "Critical", "CyclotomicDepth", "Diagonal", "DiagonalStep", "FiniteStart", "FiveCases", "FourExamples", "FourierSix", "GridTheorem", "GridTower", "IntegerSmith", "IntegralTest", "JointFactors", "LargeExample", "LiftConditions", "LiftParameters", "LiftRealization", "LiftTable", "LinearDiagonal", "LocalAlgebra", "MatrixCases", "MinimalLists", "ObservationA", "OddContact", "OddReturn", "OrbitLift", "OrbitRings", "OrbitSupport", "Recovery", "ReturnGrid", "SampledTables", "SharpPrecision", "Slope", "SlopeTest", "SmallTable", "Splitting", "Support", "SupportCases", "Thresholds", "Torsion", "Totals", "Twist", "UnequalSizes", "Uniform", "UniformReturn", "UnramifiedPeriod", "WendtCases"]
+roots = ["Ducci", "BaseRecovery", "BinaryReturn", "BoundaryTest", "CoefficientLaw", "CompleteTower", "CountChecks", "Critical", "CyclotomicDepth", "Diagonal", "DiagonalStep", "FiniteStart", "FiveCases", "FourExamples", "FourierSix", "GridTheorem", "GridTower", "IntegerSmith", "IntegralTest", "JointFactors", "LargeExample", "LiftConditions", "LiftParameters", "LiftRealization", "LiftTable", "LinearDiagonal", "LocalAlgebra", "MatrixCases", "MinimalLists", "ObservationA", "ObservationB", "OddContact", "OddReturn", "OrbitLift", "OrbitRings", "OrbitSupport", "Recovery", "ReturnGrid", "SampledTables", "SharpPrecision", "Slope", "SlopeTest", "SmallTable", "Splitting", "Support", "SupportCases", "Thresholds", "Torsion", "Totals", "Twist", "UnequalSizes", "Uniform", "UniformReturn", "UnramifiedPeriod", "WendtCases"]
 
 [[lean_lib]]
 name = "Challenge"

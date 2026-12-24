@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the exported grid and contact comparisons in Section 9.
+    shifts to local symbols. This comparison covers the exported odd-prime and rational tangent comparisons in Section 9.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers the exported grid and contact comparisons in Section 9.
+    This comparison covers the exported odd-prime and rational tangent comparisons in Section 9.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,43 +50,67 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Section 9, grid"
-      lean: DucciClaims.observed_grid0
+    - source: "Section 9, odd_ordinary"
+      lean: DucciClaims.observed_odd_ordinary0
       module: Solution
       status: proved
-    - source: "Section 9, grid"
-      lean: DucciClaims.observed_grid1
+    - source: "Section 9, odd_ordinary"
+      lean: DucciClaims.observed_odd_ordinary1
       module: Solution
       status: proved
-    - source: "Section 9, grid"
-      lean: DucciClaims.observed_grid2
+    - source: "Section 9, odd_ordinary"
+      lean: DucciClaims.observed_odd_ordinary2
       module: Solution
       status: proved
-    - source: "Section 9, grid"
-      lean: DucciClaims.observed_grid3
+    - source: "Section 9, odd_ordinary"
+      lean: DucciClaims.observed_odd_ordinary3
       module: Solution
       status: proved
-    - source: "Section 9, grid"
-      lean: DucciClaims.observed_grid4
+    - source: "Section 9, odd_ordinary"
+      lean: DucciClaims.observed_odd_ordinary4
       module: Solution
       status: proved
-    - source: "Section 9, grid"
-      lean: DucciClaims.observed_grid5
+    - source: "Section 9, odd_ordinary"
+      lean: DucciClaims.observed_odd_ordinary5
       module: Solution
       status: proved
-    - source: "Section 9, grid"
-      lean: DucciClaims.observed_grid6
+    - source: "Section 9, odd_critical"
+      lean: DucciClaims.observed_odd_critical0
       module: Solution
       status: proved
-    - source: "Section 9, grid_matrix"
-      lean: DucciClaims.observed_grid_matrix0
+    - source: "Section 9, odd_critical"
+      lean: DucciClaims.observed_odd_critical1
       module: Solution
       status: proved
-    - source: "Section 9, contact"
-      lean: DucciClaims.observed_contact0
+    - source: "Section 9, odd_critical"
+      lean: DucciClaims.observed_odd_critical2
       module: Solution
       status: proved
-    - source: "Section 9, rank"
-      lean: DucciClaims.observed_rank0
+    - source: "Section 9, odd_matrix"
+      lean: DucciClaims.observed_odd_matrix0
+      module: Solution
+      status: proved
+    - source: "Section 9, odd_ducci"
+      lean: DucciClaims.observed_odd_ducci0
+      module: Solution
+      status: proved
+    - source: "Section 9, odd_ducci"
+      lean: DucciClaims.observed_odd_ducci1
+      module: Solution
+      status: proved
+    - source: "Section 9, odd_ducci"
+      lean: DucciClaims.observed_odd_ducci2
+      module: Solution
+      status: proved
+    - source: "Section 9, odd_ducci"
+      lean: DucciClaims.observed_odd_ducci3
+      module: Solution
+      status: proved
+    - source: "Section 9, odd_singular"
+      lean: DucciClaims.observed_odd_singular0
+      module: Solution
+      status: proved
+    - source: "Section 9, odd_singular"
+      lean: DucciClaims.observed_odd_singular1
       module: Solution
       status: proved

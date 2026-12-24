@@ -7,13 +7,19 @@ implementation or prove that every possible experiment was run.
 
 | Source | Comparator target | Lean proof |
 | --- | --- | --- |
-| Section 9, grid | DucciClaims.observed_grid0 | Ducci.ObservedA.certified_grid0 |
-| Section 9, grid | DucciClaims.observed_grid1 | Ducci.ObservedA.certified_grid1 |
-| Section 9, grid | DucciClaims.observed_grid2 | Ducci.ObservedA.certified_grid2 |
-| Section 9, grid | DucciClaims.observed_grid3 | Ducci.ObservedA.certified_grid3 |
-| Section 9, grid | DucciClaims.observed_grid4 | Ducci.ObservedA.certified_grid4 |
-| Section 9, grid | DucciClaims.observed_grid5 | Ducci.ObservedA.certified_grid5 |
-| Section 9, grid | DucciClaims.observed_grid6 | Ducci.ObservedA.certified_grid6 |
-| Section 9, grid_matrix | DucciClaims.observed_grid_matrix0 | Ducci.ObservedA.certified_grid_matrix0 |
-| Section 9, contact | DucciClaims.observed_contact0 | Ducci.ObservedA.certified_contact0 |
-| Section 9, rank | DucciClaims.observed_rank0 | Ducci.ObservedA.certified_rank0 |
+| Section 9, odd_ordinary | DucciClaims.observed_odd_ordinary0 | Ducci.ObservedB.certified_odd_ordinary0 |
+| Section 9, odd_ordinary | DucciClaims.observed_odd_ordinary1 | Ducci.ObservedB.certified_odd_ordinary1 |
+| Section 9, odd_ordinary | DucciClaims.observed_odd_ordinary2 | Ducci.ObservedB.certified_odd_ordinary2 |
+| Section 9, odd_ordinary | DucciClaims.observed_odd_ordinary3 | Ducci.ObservedB.certified_odd_ordinary3 |
+| Section 9, odd_ordinary | DucciClaims.observed_odd_ordinary4 | Ducci.ObservedB.certified_odd_ordinary4 |
+| Section 9, odd_ordinary | DucciClaims.observed_odd_ordinary5 | Ducci.ObservedB.certified_odd_ordinary5 |
+| Section 9, odd_critical | DucciClaims.observed_odd_critical0 | Ducci.ObservedB.certified_odd_critical0 |
+| Section 9, odd_critical | DucciClaims.observed_odd_critical1 | Ducci.ObservedB.certified_odd_critical1 |
+| Section 9, odd_critical | DucciClaims.observed_odd_critical2 | Ducci.ObservedB.certified_odd_critical2 |
+| Section 9, odd_matrix | DucciClaims.observed_odd_matrix0 | Ducci.ObservedB.certified_odd_matrix0 |
+| Section 9, odd_ducci | DucciClaims.observed_odd_ducci0 | Ducci.ObservedB.certified_odd_ducci0 |
+| Section 9, odd_ducci | DucciClaims.observed_odd_ducci1 | Ducci.ObservedB.certified_odd_ducci1 |
+| Section 9, odd_ducci | DucciClaims.observed_odd_ducci2 | Ducci.ObservedB.certified_odd_ducci2 |
+| Section 9, odd_ducci | DucciClaims.observed_odd_ducci3 | Ducci.ObservedB.certified_odd_ducci3 |
+| Section 9, odd_singular | DucciClaims.observed_odd_singular0 | Ducci.ObservedB.certified_odd_singular0 |
+| Section 9, odd_singular | DucciClaims.observed_odd_singular1 | Ducci.ObservedB.certified_odd_singular1 |

@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers the uniform bound and successive exceptional polynomials in Section 5.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/115baed278f5fae851197072545b8db39474a08e)
+This comparison covers Smith list thresholds, coefficient extraction and orbit probabilities in Section 4.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/0f87ba1c2ce853c684fad9d8c140206ccdaced1a)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

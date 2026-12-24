@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the uniform bound and successive exceptional polynomials in Section 5.
+    shifts to local symbols. This comparison covers Smith list thresholds, coefficient extraction and orbit probabilities in Section 4.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers the uniform bound and successive exceptional polynomials in Section 5.
+    This comparison covers Smith list thresholds, coefficient extraction and orbit probabilities in Section 4.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,143 +50,167 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Theorem 5.3, Prime-power annihilation in each tower ring"
-      lean: DucciClaims.urScalarNil
+    - source: "Corollaries 4.3 and 4.6, heights determine capped or complete entries"
+      lean: DucciClaims.heightRecovery
       module: Solution
       status: proved
-    - source: "Theorem 5.3, The prime vanishes in the residue field"
-      lean: DucciClaims.urResidueZero
+    - source: "Corollary 4.6, Smith height as an orbit sum"
+      lean: DucciClaims.orbitHeight
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Kernel of reduction"
-      lean: DucciClaims.urKernel
+    - source: "Corollary 4.6, signed divisibility equals Family.table"
+      lean: DucciClaims.measuredTable
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Separation of the inverse limit"
-      lean: DucciClaims.urSeparated
+    - source: "Corollary 4.6, unique actual record tuple for all orders"
+      lean: DucciClaims.recordTable
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Cardinality of the residue field"
-      lean: DucciClaims.urResidueSize
+    - source: "Corollary 4.6 and Theorem 4.7, integral input through all observed heights"
+      lean: DucciClaims.integralTable
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Characteristic zero of the integral limit"
-      lean: DucciClaims.urLimitChar
+    - source: "Corollary 4.6, single-orbit probabilities"
+      lean: DucciClaims.emptyMass
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Lifting roots of order prime to p"
-      lean: DucciClaims.urRootLift
+    - source: "Corollary 4.6, single-orbit probabilities"
+      lean: DucciClaims.cappedMass
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Preservation of the zero residue under the shift"
-      lean: DucciClaims.urNextDigit
+    - source: "Corollary 4.6, single-orbit probabilities"
+      lean: DucciClaims.interiorMass
       module: Solution
       status: proved
-    - source: "Theorem 5.3, One further divisibility test"
-      lean: DucciClaims.urStepTest
+    - source: "Corollary 4.6, single-orbit probabilities"
+      lean: DucciClaims.totalMass
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Agreement of every divisibility test across towers"
-      lean: DucciClaims.urCompare
+    - source: "Corollary 4.6, single-orbit probabilities"
+      lean: DucciClaims.orbitFactor
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Approximation by a subring surjective modulo p"
-      lean: DucciClaims.urApproximate
+    - source: "Section 4, recovery of signed counts"
+      lean: DucciClaims.readTail
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Extension to compatible inverse limits"
-      lean: DucciClaims.urExtendMap
+    - source: "Section 4, recovery of signed counts"
+      lean: DucciClaims.tailDifference
       module: Solution
       status: proved
-    - source: "Theorem 5.3, The residue multiplicative order is positive and prime to p"
-      lean: DucciClaims.urOrder
+    - source: "Section 4, recovery of signed counts"
+      lean: DucciClaims.tableFit
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Existence of a Teichm\u00fcller section"
-      lean: DucciClaims.urSection
+    - source: "Section 4, recovery of signed counts"
+      lean: DucciClaims.oddInverse
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Uniqueness of torsion lifts"
-      lean: DucciClaims.urUnique
+    - source: "Section 4, recovery of signed counts"
+      lean: DucciClaims.binaryInverse
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Compatibility of the section with p-th powers"
-      lean: DucciClaims.urPower
+    - source: "Section 4, recovery of signed counts"
+      lean: DucciClaims.oddCheck
       module: Solution
       status: proved
-    - source: "Theorem 5.3, A homomorphism is determined by the section"
-      lean: DucciClaims.urDetermine
+    - source: "Section 4, recovery of signed counts"
+      lean: DucciClaims.binaryCheck
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Lifting any residue embedding"
-      lean: DucciClaims.urMap
+    - source: "Section 4, recovery of signed counts"
+      lean: DucciClaims.fitWeights
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Frobenius automorphism on the tower limit"
-      lean: DucciClaims.urFrobenius
+    - source: "Section 4, recovery of signed counts"
+      lean: DucciClaims.fitDifferences
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Frobenius-compatible extension between towers"
-      lean: DucciClaims.urExtension
+    - source: "Section 4, recovery of signed counts"
+      lean: DucciClaims.fitUnique
       module: Solution
       status: proved
-    - source: "Theorem 5.3, A tower splitting the correction polynomial"
-      lean: DucciClaims.urSplit
+    - source: "Section 4, sampling and coefficient extraction"
+      lean: DucciClaims.markedCoefficient
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Upper bound on the two middle rows"
-      lean: DucciClaims.urRowBound
+    - source: "Section 4, sampling and coefficient extraction"
+      lean: DucciClaims.tableCoefficient
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Only finite base entries can reach the threshold"
-      lean: DucciClaims.urFiniteEntries
+    - source: "Section 4, sampling and coefficient extraction"
+      lean: DucciClaims.expandedCoefficient
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Reduction of a Teichm\u00fcller root at each precision"
-      lean: DucciClaims.urProject
+    - source: "Section 4, sampling and coefficient extraction"
+      lean: DucciClaims.positiveCoefficient
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Contact depth agrees with divisibility of the lifted difference"
-      lean: DucciClaims.urDelta
+    - source: "Section 4, sampling and coefficient extraction"
+      lean: DucciClaims.rejectMismatch
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Large finite depth as membership in the level set"
-      lean: DucciClaims.urDepthLevel
+    - source: "Section 4, sampling and coefficient extraction"
+      lean: DucciClaims.rejectNegative
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Large entries equal the number of qualifying grid points"
-      lean: DucciClaims.urGridHits
+    - source: "Section 4, sampling and coefficient extraction"
+      lean: DucciClaims.rejectOdd
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Counting from an arbitrary valid kernel profile"
-      lean: DucciClaims.urProfileCount
+    - source: "Section 4, sampling and coefficient extraction"
+      lean: DucciClaims.binarySeven
       module: Solution
       status: proved
-    - source: "Theorem 5.3, An actual Smith form for every positive length and time"
-      lean: DucciClaims.urTable
+    - source: "Section 4, sampling and coefficient extraction"
+      lean: DucciClaims.binaryThree
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Independence of the large finite count from the chosen list"
-      lean: DucciClaims.urChoice
+    - source: "Section 4, three coefficients over the field of five elements"
+      lean: DucciClaims.cubeFormula
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Reflection of coefficient divisibility"
-      lean: DucciClaims.urReflect
+    - source: "Section 4, three coefficients over the field of five elements"
+      lean: DucciClaims.fiveOrbit
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Compatibility of scalar maps and reduction"
-      lean: DucciClaims.urReduction
+    - source: "Section 4, three coefficients over the field of five elements"
+      lean: DucciClaims.fiveKernel
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Integral numerator and the next polynomial for every monic lift"
-      lean: DucciClaims.urNextIntegral
+    - source: "Section 4, three coefficients over the field of five elements"
+      lean: DucciClaims.fiveDepth
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Existence of a monic lift of the same degree"
-      lean: DucciClaims.urMonicInput
+    - source: "Section 4, three coefficients over the field of five elements"
+      lean: DucciClaims.fiveCounts
       module: Solution
       status: proved
-    - source: "Theorem 5.3, Actual return table, recurrence, extrema and least coordinate periods"
-      lean: DucciClaims.urUniformReturn
+    - source: "Section 4, three coefficients over the field of five elements"
+      lean: DucciClaims.fiveResidueGrid
+      module: Solution
+      status: proved
+    - source: "Section 4, three coefficients over the field of five elements"
+      lean: DucciClaims.fiveSlope
+      module: Solution
+      status: proved
+    - source: "Section 4, three coefficients over the field of five elements"
+      lean: DucciClaims.fiveTableValues
+      module: Solution
+      status: proved
+    - source: "Section 4, three coefficients over the field of five elements"
+      lean: DucciClaims.fiveHistogram
+      module: Solution
+      status: proved
+    - source: "Section 4, probability of determinant heights including all rejection cases"
+      lean: DucciClaims.heightProbability
+      module: Solution
+      status: proved
+    - source: "Section 4, exact coefficient formula on box perturbations"
+      lean: DucciClaims.boxHeightLaw
+      module: Solution
+      status: proved
+    - source: "Section 4, exact coefficient formula on return polynomial perturbations"
+      lean: DucciClaims.stripHeightLaw
       module: Solution
       status: proved

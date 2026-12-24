@@ -9,7 +9,7 @@ rev = "v4.37.1"
 
 [[lean_lib]]
 name = "Ducci"
-roots = ["Ducci", "BinaryReturn", "CompleteTower", "Critical", "CyclotomicDepth", "Diagonal", "FourExamples", "GridTheorem", "GridTower", "JointFactors", "LiftConditions", "LiftRealization", "LinearDiagonal", "OddContact", "OddReturn", "OrbitLift", "OrbitRings", "OrbitSupport", "Recovery", "ReturnGrid", "Slope", "SlopeTest", "SmallTable", "Splitting", "Support", "SupportCases", "Totals", "Twist", "Uniform", "UniformReturn"]
+roots = ["Ducci", "BinaryReturn", "CoefficientLaw", "CompleteTower", "Critical", "CyclotomicDepth", "Diagonal", "FourExamples", "GridTheorem", "GridTower", "JointFactors", "LiftConditions", "LiftRealization", "LinearDiagonal", "OddContact", "OddReturn", "OrbitLift", "OrbitRings", "OrbitSupport", "Recovery", "ReturnGrid", "Slope", "SlopeTest", "SmallTable", "Splitting", "Support", "SupportCases", "Thresholds", "Totals", "Twist", "Uniform", "UniformReturn"]
 
 [[lean_lib]]
 name = "Challenge"

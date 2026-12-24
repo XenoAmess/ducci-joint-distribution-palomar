@@ -7,32 +7,21 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.Ideal.Quotient.Basic
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
-
 /-!
-# Local Smith exponents in explicit cyclic systems
-
-The operator acts on labelled arrays by forward shifts. An exponent of
-zero denotes a unit, and none denotes an infinite exponent. A profile
-specifies the dimension and every prime-power kernel count.
+# Unequal orbit sizes and a six-by-six return array
+The degree is the length of a Frobenius orbit. A signed record specifies
+a sign pair and a further depth. A missing inner index means exact zero.
+The second example compares the integral kernel count with the depths
+of the Fourier eigenvalues.
 -/
 @[expose] public section
-
 namespace Ducci
-open Function
-
-/-- A word of length n modulo m, with sites labelled cyclically. -/
-abbrev Word (m n : ℕ) := ZMod n → ZMod m
-/-- Simultaneous addition of each letter and its right neighbour. -/
-def step {m n : ℕ} (x : Word m n) : Word m n := fun j => x j + x (j+1)
-/-- Number of fixed points of the d-th iterate. -/
-noncomputable def fixedCount (m n d : ℕ) := Nat.card {x : Word m n // IsPeriodicPt step d x}
+open Function PowerSeries
 /-- Sum of exponents cut off at a, with none representing infinity. -/
 def truncMass (a : ℕ) (es : List (Option ℕ)) := (es.map fun e => min a (e.getD a)).sum
 /-- Reduction by one digit in the scalar ring. -/
 noncomputable def primeDrop (p a : ℕ) : ZMod (p^(a+1)) →+* ZMod (p^a) :=
   ZMod.castHom (show p^a ∣ p^(a+1) from pow_dvd_pow p (Nat.le_succ a)) _
-/-- Modular image of a diagonal entry of given exponent. Infinity evaluates to zero. -/
-def diagEntry (p a : ℕ) (e : Option ℕ) : ZMod (p^a) := (p : ZMod (p^a))^(e.getD a)
 namespace Grid
 noncomputable section
 /-- A complete set of b-th roots of unity separated by unit differences. -/
@@ -91,34 +80,10 @@ end Grid
 /-- Rank and kernel sizes prescribed by an exponent list at every precision. -/
 def KernelProfile (p d w : ℕ) (N : ℕ → ℕ) (xs : List (Option ℕ)) : Prop :=
   xs.length = w ∧ ∀ a, N a = p^(d*truncMass a xs)
-
-section
-open PowerSeries
-variable {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
-variable {p a d q w : ℕ} {π : R →+* S} {σ : S →+* T}
-
-/-- A surjection from precision a+1 to a. The target may be the zero ring. -/
-def DigitDrop (p a d : ℕ) (π : R →+* S) : Prop :=
+/-- Reduction by one digit, including ring sizes and the p-annihilator. -/
+def DigitDrop {R S : Type*} [CommRing R] [CommRing S] (p a d : ℕ) (π : R →+* S) : Prop :=
   Function.Surjective π ∧ (∀ z, (p:R)*z = 0 ↔ π z = 0) ∧
   (p:R)^(a+1) = 0 ∧ Nat.card R = (p^(a+1))^d ∧ Nat.card S = (p^a)^d
-
-theorem DigitDrop.nil (r : DigitDrop p a d π) : (p:S)^a = 0 := by
-  rw [← map_natCast π,← map_pow,← r.2.1,← pow_succ']
-  exact r.2.2.1
-end
-
-theorem primeDrop_surj (p a : ℕ) : Function.Surjective (primeDrop p a) :=
-  ZMod.castHom_surjective _
-
-theorem primeDrop_ann {p : ℕ} (hp : 0 < p) (a : ℕ) (x : ZMod (p^(a+1))) :
-    (p:ZMod (p^(a+1)))*x = 0 ↔ primeDrop p a x = 0 := by
-  have : NeZero p := ⟨hp.ne'⟩
-  have key (i : ℕ) : (p:ZMod (p^(a+1)))*i = 0 ↔
-      primeDrop p a (i:ZMod (p^(a+1))) = 0 := by
-    rw [map_natCast,← Nat.cast_mul,ZMod.natCast_eq_zero_iff,ZMod.natCast_eq_zero_iff]
-    rw [pow_succ']
-    exact ⟨Nat.dvd_of_mul_dvd_mul_left hp, Nat.mul_dvd_mul_left _⟩
-  simpa only [ZMod.natCast_zmod_val] using key x.val
 section
 open PowerSeries
 variable {R : ℕ → Type*} [∀ a, CommRing (R a)] {p d : ℕ}
@@ -127,35 +92,6 @@ variable {π : ∀ a, R (a+1) →+* R a}
 def DigitCoordinates (p d : ℕ) (π : ∀ a, R (a+1) →+* R a)
     (e : ∀ a, R a ≃+ (Fin d → ZMod (p^a))) : Prop :=
   ∀ a x j, e a (π a x) j = primeDrop p a (e (a+1) x j)
-
-theorem digit_card (hp : 0 < p) (e : ∀ a, R a ≃+ (Fin d → ZMod (p^a))) (a : ℕ) :
-    Nat.card (R a) = (p^a)^d := by
-  have : NeZero p := ⟨hp.ne'⟩
-  rw [Nat.card_congr (e a).toEquiv,Nat.card_fun,Nat.card_fin,Nat.card_eq_fintype_card,ZMod.card]
-
-theorem DigitCoordinates.drop {e : ∀ a, R a ≃+ (Fin d → ZMod (p^a))}
-    (co : DigitCoordinates p d π e) (hp : 0 < p) (a : ℕ) :
-    DigitDrop p a d (π a) := by
-  refine ⟨?_,?_,?_,digit_card hp e _,digit_card hp e _⟩
-  · intro x
-    choose y hy using fun j => primeDrop_surj p a (e a x j)
-    refine ⟨(e (a+1)).symm y,?_⟩
-    apply (e a).injective
-    funext j
-    rw [co a _ j,AddEquiv.apply_symm_apply,hy]
-  · intro x
-    rw [← (e (a+1)).injective.eq_iff (a := _*x),map_zero,
-      ← (e a).injective.eq_iff (a := π a x),map_zero,funext_iff,funext_iff]
-    apply forall_congr'
-    intro j
-    rw [← nsmul_eq_mul,map_nsmul,Pi.smul_apply,nsmul_eq_mul,co,Pi.zero_apply,Pi.zero_apply]
-    exact primeDrop_ann hp _ _
-  · have z : (↑(p^(a+1)) : ZMod (p^(a+1))) = 0 := ZMod.natCast_self _
-    apply (e (a+1)).injective
-    rw [← Nat.cast_pow,← mul_one (↑(p^(a+1)) : R (a+1)),← nsmul_eq_mul,map_nsmul,map_zero]
-    funext j
-    rw [Pi.smul_apply,nsmul_eq_mul,z,zero_mul]
-    rfl
 end
 
 namespace Grid
@@ -187,179 +123,6 @@ def integralSubring (p : ℕ) : Subring (∀ a, ZMod (p^a)) where
     rw [map_mul,hx a,hy a]
 /-- Ring of p-adic integers represented by compatible residues. -/
 abbrev Integral (p : ℕ) := ↥(integralSubring p)
-/-- Projection to precision a. -/
-def projection (p a : ℕ) : Integral p →+* ZMod (p^a) where
-  toFun x := x.1 a
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-  map_zero' := rfl
-  map_one' := rfl
-/-- Reduce the entries of an integral matrix polynomial at each precision. -/
-def levels {p : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
-    (A : Matrix I I (Symbol2 (Integral p))) (a : ℕ) := (mapSymbol (projection p a)).mapMatrix A
-
-section
-variable {p : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
-
-/-- Projection of the spatial polynomial alone. -/
-def spatialLevels (P : Matrix I I (Polynomial (Integral p))) (a : ℕ) :=
-  (Polynomial.mapRingHom (projection p a)).mapMatrix P
-end
-
-namespace Tower
-variable {p : ℕ} (T : Tower p)
-theorem residue_p_zero (hp : p.Prime) : (p:T.R 1) = 0 := by
-  simpa only [pow_one] using (T.co.drop hp.pos 1).nil
-
-def residueScalar (hp : p.Prime) : ZMod p →+* T.R 1 :=
-  ZMod.castHom (ringChar.dvd (T.residue_p_zero hp)) _
-
-/-- Independence over the prime field stated directly with two scalar coefficients. -/
-def independent (hp : p.Prime) (u v : T.R 1) : Prop :=
-  ∀ a b : ZMod p,
-    T.residueScalar hp a * u + T.residueScalar hp b * v = 0 → a = 0 ∧ b = 0
-
-def logarithmicTest (hp : p.Prime) (b t : ℕ) (G : Symbol2 (T.R 1)) : Prop :=
-  ∀ x y : T.R 1, x^b = 1 → y^t = 1 → value G x y = 0 →
-    T.independent hp (x * (G.eval (Polynomial.C y)).derivative.eval x)
-      (y * value G.derivative x y)
-end Tower
-section
-variable {R : Type*} [CommRing R]
-def scalarIn {p a : ℕ} (nil : (p:R)^a = 0) : ZMod (p^a) →+* R :=
-  ZMod.castHom (ringChar.dvd (by rw [Nat.cast_pow,nil] : ((p^a:ℕ):R) = 0)) R
-end
-section
-open PowerSeries
-variable {R : Type*} [CommRing R] {b q : ℕ}
-
-/-- Substitute X = ζ(1+x) and Y = ηT, keeping T as a polynomial variable. -/
-def normalize (ζ η : R) : Symbol2 R →+* Polynomial (PowerSeries R) :=
-  Polynomial.eval₂RingHom
-    (Polynomial.C.comp (Polynomial.eval₂RingHom PowerSeries.C (PowerSeries.C ζ * (1+X))))
-    (Polynomial.C (PowerSeries.C η) * Polynomial.X)
-section
-variable {t : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
-def chartMatrix (z : Roots R b) (w : Roots R t) (A : Matrix I I (Symbol2 R)) (u : Charts b t) :=
-  (normalize (z.val u.1) (w.val u.2)).mapMatrix A
-end
-
-section Profile
-variable {R : ℕ → Type*} [∀ a, CommRing (R a)] {p f t : ℕ}
-  {π : ∀ a, R (a+1) →+* R a} {e : ∀ a, R a ≃+ (Fin f → ZMod (p^a))}
-  {I : Type*} [Fintype I] [DecidableEq I]
-
-def baseChart {S : Type*} [CommRing S] {a : ℕ} (nil : (p:S)^a = 0)
-    (z : Roots S b) (w : Roots S t) (A : Matrix I I (Symbol2 (ZMod (p^a))))
-    (u : Charts b t) :=
-  chartMatrix z w ((mapSymbol (scalarIn nil)).mapMatrix A) u
-variable (co : DigitCoordinates p f π e) (hp : p.Prime)
-  (z : ∀ a, Roots (R a) b) (w : ∀ a, Roots (R a) t)
-  (A : ∀ a, Matrix I I (Symbol2 (ZMod (p^a))))
-
-def charts (a : ℕ) (u : Charts b t) :=
-  baseChart (co.drop hp.pos a).nil (z a) (w a) (A a) u
-end Profile
-
-section Theorem
-variable {R : ℕ → Type*} [∀ a, CommRing (R a)] {p f t : ℕ}
-  {π : ∀ a, R (a+1) →+* R a} {e : ∀ a, R a ≃+ (Fin f → ZMod (p^a))}
-  {I : Type*} [Fintype I] [DecidableEq I]
-  (co : DigitCoordinates p f π e) (hp : p.Prime)
-  (A : ∀ a, Matrix I I (Symbol2 (ZMod (p^a))))
-
-def detAt (a : ℕ) := mapSymbol (scalarIn (co.drop hp.pos a).nil) (A a).det
-end Theorem
-end
-section
-variable {R : Type*} [CommRing R] {n d : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
-
-def timeSymbol (P : Matrix I I (Polynomial R)) : Matrix I I (Symbol2 R) :=
-  Matrix.diagonal (fun _ => Polynomial.X) - Polynomial.C.mapMatrix P
-
-/-- P evaluated on the forward spatial shift. -/
-def spatialAct (P : Matrix I I (Polynomial R)) (x : I → ZMod n → R) : I → ZMod n → R :=
-  fun i => ∑ j, (P i j).sum fun k c => fun a => c * x j (a+k)
-
-/-- P(S_n)^d - I on the original labelled states. -/
-def returnAct (d : ℕ) (P : Matrix I I (Polynomial R)) (x : I → ZMod n → R) :
-    I → ZMod n → R :=
-  (spatialAct P)^[d] x - x
-
-def returnCount (n d : ℕ) (P : Matrix I I (Polynomial R)) :=
-  Nat.card {x : I → ZMod n → R // returnAct d P x = 0}
-
-/-- The one by one symbol Y-P(X). -/
-def scalarTime (P : Polynomial R) : Symbol2 R := Polynomial.X - Polynomial.C P
-
-def ducciP (R : Type*) [CommRing R] : Matrix (Fin 1) (Fin 1) (Polynomial R) :=
-  Matrix.of fun _ _ => 1 + Polynomial.X
-end
-
-/-- A zero entry is encoded by `none`, including over the inverse limit. -/
-def limitEntry.{u_3} (R : Type u_3) [CommRing R] (p : ℕ) (e : Option ℕ) : R :=
-  match e with
-  | none => 0
-  | some k => p^k
-end
-end Grid
-
-noncomputable section
-def LinearSmithCoordinates {V : Type*} [AddCommGroup V] (p a : ℕ)
-    [Module (ZMod (p^a)) V] (es : List (Option ℕ)) (T : V → V) : Prop :=
-  ∃ u v : V ≃ₗ[ZMod (p^a)] (Fin es.length → ZMod (p^a)),
-    ∀ x i, v (T x) i = diagEntry p a (es.get i) * (u x) i
-
-section Towers
-
-variable {V : ℕ → Type*} [∀ a, AddCommGroup (V a)]
-
-def LinearSmithTower (p : ℕ) [∀ a, Module (ZMod (p^a)) (V a)]
-    (drop : ∀ a, V (a+1) → V a) (es : List (Option ℕ)) (T : ∀ a, V a → V a) : Prop :=
-  ∃ u v : ∀ a, V a ≃ₗ[ZMod (p^a)] (Fin es.length → ZMod (p^a)),
-    (∀ a x i, primeDrop p a (u (a+1) x i) = u a (drop a x) i) ∧
-    (∀ a x i, primeDrop p a (v (a+1) x i) = v a (drop a x) i) ∧
-    ∀ a x i, v a (T a x) i = diagEntry p a (es.get i) * u a x i
-
-end Towers
-
-namespace Diagonal
-abbrev Level (p a : ℕ) := ZMod (p^a)
-end Diagonal
-
-namespace LinearDiagonal
-open Diagonal
-variable {I : Type*}
-def reduce (p : ℕ) (I : Type*) (a : ℕ) (x : I → Level p (a+1)) : I → Level p a :=
-  fun i => primeDrop p a (x i)
-
-abbrev Presentation (p : ℕ) (es : List (Option ℕ))
-    (T : ∀ a, (I → Level p a) → I → Level p a) :=
-  LinearSmithTower (V := fun a => I → Level p a) p (reduce p I) es T
-end LinearDiagonal
-end
-def towerList (p k : ℕ) (e : Option ℕ) : List (Option ℕ) :=
-  (List.range k).flatMap (fun j =>
-    List.replicate ((p-1)*p^(k-(j+1))) (some (2*j+1))) ++ [e.map (fun v => v+2*k)]
-
-def shiftEntries (n : ℕ) (xs : List (Option ℕ)) := xs.map (Option.map fun v => v+n)
-def localEntries (p s r : ℕ) (z : Option ℕ) :=
-  List.replicate (p^s - p^min s r) (some 0) ++
-    shiftEntries (max s r-min s r) (towerList p (min s r) z)
-def aboveLevel (a : ℕ) (es : List (Option ℕ)) : ℕ :=
-  (es.map fun e => if a < e.getD (a+1) then 1 else 0).sum
-abbrev LiftChoice (S : Type*) (m : ℕ) := Option (S × Fin (m+1))
-namespace Grid
-noncomputable section
-section
-variable {R : Type*} [CommRing R] {S : Type*} [CommRing S]
-theorem scalarIn_comp {p a : ℕ} (hp : 0 < p) (src : (p:R)^(a+1) = 0) (dst : (p:S)^a = 0)
-    (f : R →+* S) :
-    f.comp (scalarIn src) = (scalarIn dst).comp (primeDrop p a) := by
-  have _ : NeZero (p^(a+1)) := ⟨pow_ne_zero _ hp.ne'⟩
-  ext1 x
-  rw [← ZMod.natCast_zmod_val x,map_natCast,map_natCast]
-end
 
 namespace Tower
 variable {p : ℕ} (T : Tower p)
@@ -389,19 +152,156 @@ def proj (a : ℕ) : T.Limit →+* T.R a where
   map_one' := rfl
 
 abbrev red : T.Limit →+* T.R 1 := T.proj 1
-theorem limit_ext {x y : T.Limit} (eq : ∀ a, T.proj a x = T.proj a y) : x = y :=
-  Subtype.ext (funext eq)
-
 end Tower
-open Polynomial
-namespace MonicExtension
-variable {R S : Type} [CommRing R] [CommRing S] {n : ℕ}
-
-def low (x : Fin n → R) : R[X] := ∑ i, Polynomial.C (x i) * X ^ i.val
-end MonicExtension
 end
 end Grid
+namespace LiftRealization
+open Polynomial
+noncomputable section
+/-- Reduction of scalars to a field of characteristic p. -/
+def scalarMap.{u_2} (p : ℕ) (L : Type u_2) [CommRing L] [CharP L p] : ZMod p →+* L :=
+  ZMod.castHom (dvd_refl p) L
+/-- Coefficients with spatial degree below b and time degree below t. -/
+abbrev Rectangle.{u_5,u_6} (b t : ℕ) (N : Type u_5) (R : Type u_6) := Matrix N N (Fin b × Fin t → R)
+abbrev Strip.{u_5,u_6} (b : ℕ) (N : Type u_5) (R : Type u_6) := Matrix N N (Fin b → R)
+section
+variable {R K C N : Type*} [CommRing R] [Field K] [CommRing C] [Fintype N] [DecidableEq N]
+def signAt (x : R) (s : Bool) := if s then -x else x
+def asY (φ : C →+* R) (x : R) : Polynomial (Polynomial C) →+* Polynomial R :=
+  mapRingHom (eval₂RingHom φ x)
 
+def asX (φ : C →+* R) (y : R) : Polynomial (Polynomial C) →+* Polynomial R :=
+  eval₂RingHom (mapRingHom φ) (Polynomial.C y)
+
+def atPair (φ : C →+* R) (x y : R) : Polynomial (Polynomial C) →+* R :=
+  (evalRingHom y).comp (asY φ x)
+end
+namespace Signed
+section
+variable {b t : ℕ} {I L S N C : Type*} [CommRing C] [Fintype N] [DecidableEq N]
+/-- The monic time symbol YI-P(X). -/
+def returnSymbol (P : Matrix N N (Polynomial C)) : Matrix N N (Polynomial (Polynomial C)) :=
+  (Polynomial.X : Polynomial (Polynomial C)) • (1 : Matrix N N (Polynomial (Polynomial C))) -
+    (Polynomial.C (R := Polynomial C)).mapMatrix P
+/-- Expand the bounded array using monomials X^i Y^j with i < b and j < t. -/
+def expandBox (B : Rectangle b t N C) : Matrix N N (Polynomial (Polynomial C)) :=
+  Matrix.of fun r u => ∑ e : Fin b × Fin t,
+    monomial e.2.val (monomial e.1.val (B r u e))
+
+def expandLine (B : Strip b N C) : Matrix N N (Polynomial C) :=
+  Matrix.of fun r u => ∑ e : Fin b, monomial e.val (B r u e)
+end
+end Signed
+namespace Family
+/-- A depth of infinity is realized by the actual zero. -/
+def requested.{u_8} {T : Type u_8} [CommRing T] (p : ℕ) (d : Option ℕ) : T :=
+  match d with
+  | none => 0
+  | some n => (p : T)^(2+n)
+/-- The exact target at the selected sign and the exclusions at all other signs. -/
+def matchesRecord.{u_1,u_8} {S : Type u_1} (p : ℕ) {T : Type u_8} [CommRing T] (r : Option (S × Option ℕ)) (D : S → T) :=
+  match r with
+  | none => ∀ s, ¬ (p : T)^2 ∣ D s
+  | some (a,d) => D a = requested p d ∧ ∀ s, s ≠ a → ¬ (p : T)^2 ∣ D s
+end Family
+end
+end LiftRealization
+namespace Grid.Orbit
+open LiftRealization
+noncomputable section
+
+section
+variable {R L : Type} [CommRing R] [Field L] {p : ℕ}
+
+/-- The subring approximable at each p-adic precision by the same generators. -/
+def completed (p : ℕ) (A : Subring R) : Subring R where
+  carrier := {u | ∀ n : ℕ, ∃ v ∈ A, (p:R)^n ∣ u-v}
+  one_mem' n := ⟨1,A.one_mem,by simp⟩
+  zero_mem' n := ⟨0,A.zero_mem,by simp⟩
+  add_mem' := by
+    intro a b ha hb n
+    obtain ⟨x,hx,u⟩ := ha n
+    obtain ⟨y,hy,v⟩ := hb n
+    refine ⟨x+y,A.add_mem hx hy,?_⟩
+    rw [show a+b-(x+y) = a-x+(b-y) by ring]
+    exact dvd_add u v
+  neg_mem' := by
+    intro a ha n
+    obtain ⟨x,hx,u⟩ := ha n
+    refine ⟨-x,A.neg_mem hx,?_⟩
+    rwa [show -a- -x = -(a-x) by ring, dvd_neg]
+  mul_mem' := by
+    intro a b ha hb n
+    obtain ⟨x,hx,u⟩ := ha n
+    obtain ⟨y,hy,v⟩ := hb n
+    refine ⟨x*y,A.mul_mem hx hy,?_⟩
+    rw [show a*b-x*y = (a-x)*b+(b-y)*x by ring]
+    exact dvd_add (dvd_mul_of_dvd_left u _) (dvd_mul_of_dvd_left v _)
+/-- The generated field inside the finite residue field. -/
+def small (x y : L) : Subring L := Subring.closure {x,y}
+/-- The complete ring generated by a lifted pair. -/
+def ring (p : ℕ) (x y : R) : Subring R := completed p (Subring.closure {x,y})
+end
+end
+end Grid.Orbit
+abbrev Word (m n : ℕ) := ZMod n → ZMod m
+/-- Simultaneous addition of each letter and its right neighbour. -/
+def step {m n : ℕ} (x : Word m n) : Word m n := fun j => x j + x (j+1)
+/-- First periodic iterate h, with least positive return time d there. -/
+def HasPair {m n : ℕ} (x : Word m n) (h d : ℕ) : Prop :=
+  0 < d ∧ IsPeriodicPt step d (step^[h] x) ∧
+  (∀ t < h, ∀ e : ℕ, 0 < e → ¬IsPeriodicPt step e (step^[t] x)) ∧
+  (∀ e : ℕ, 0 < e → e < d → ¬IsPeriodicPt step e (step^[h] x))
+/-- Number of labelled starts with the specified pair. -/
+noncomputable def jointCount (m n h d : ℕ) := Nat.card {x : Word m n // HasPair x h d}
+/-- Number of words killed by time h. -/
+noncomputable def kernelCount (m n h : ℕ) := Nat.card {x : Word m n // step^[h] x = 0}
+/-- Number of fixed points of the d-th iterate. -/
+noncomputable def fixedCount (m n d : ℕ) := Nat.card {x : Word m n // IsPeriodicPt step d x}
+inductive ViewKind
+  | common | first | second | total
+/-- Orbit sign sets A and B, and orbits reaching depth j+2 at each level j. -/
+structure SignedLayers (ι : Type*) where
+  A : Finset ι
+  B : Finset ι
+  live : ℕ → Finset ι
+section
+variable {ι : Type*} [DecidableEq ι]
+open ViewKind
+/-- Total weight of a set of orbits. -/
+def orbitMass (w : ι → ℕ) (S : Finset ι) := ∑ i ∈ S, w i
+/-- The sign sets are live at depth two, all weight-two orbits reach it and the sets decrease. -/
+def SignedLayers.valid (x : SignedLayers ι) (w : ι → ℕ) : Prop :=
+  x.A ⊆ x.live 0 ∧ x.B ⊆ x.live 0 ∧
+    (∀ i, w i = 2 → i ∈ x.live 0) ∧ ∀ j k, j ≤ k → x.live k ⊆ x.live j
+/-- Orbits visible at the selected level and observation type. -/
+def SignedLayers.visible (x : SignedLayers ι) (j : ℕ) : ViewKind → Finset ι
+  | common => (x.A ∩ x.live j) ∩ (x.B ∩ x.live j)
+  | first => x.A ∩ x.live j
+  | second => x.B ∩ x.live j
+  | total => x.live j
+/-- Equality of observed weights at the indicated levels and types. -/
+def readLayers (w : ι → ℕ) (J : ℕ → Prop) (M : ViewKind → Prop) (x y : SignedLayers ι) : Prop :=
+  ∀ k, M k → ∀ j, J j → orbitMass w (x.visible j k) = orbitMass w (y.visible j k)
+def determinesLayers (w : ι → ℕ) (J : ℕ → Prop) (M : ViewKind → Prop) : Prop :=
+  ∀ x y : SignedLayers ι, x.valid w → y.valid w →
+    readLayers w J M x y → readLayers w J (fun _ => True) x y
+end
+namespace Grid
+noncomputable section
+section
+variable {R : Type*} [CommRing R] {n d : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
+
+def timeSymbol (P : Matrix I I (Polynomial R)) : Matrix I I (Symbol2 R) :=
+  Matrix.diagonal (fun _ => Polynomial.X) - Polynomial.C.mapMatrix P
+/-- The one by one symbol Y-P(X). -/
+def scalarTime (P : Polynomial R) : Symbol2 R := Polynomial.X - Polynomial.C P
+
+def ducciP (R : Type*) [CommRing R] : Matrix (Fin 1) (Fin 1) (Polynomial R) :=
+  Matrix.of fun _ _ => 1 + Polynomial.X
+end
+end
+end Grid
 namespace BinaryReturn
 open Grid Polynomial
 
@@ -412,451 +312,401 @@ def symbol (R : Type*) [CommRing R] : Symbol2 R :=
 
 def matrix (R : Type*) [CommRing R] : Matrix (Fin 1) (Fin 1) (Symbol2 R) :=
   timeSymbol (ducciP R)
-
 end
 end BinaryReturn
-
+noncomputable def scalarDepth {R : ℕ → Type*} [∀ i, CommRing (R i)] (x : ∀ a, R a) : Option ℕ := by
+  classical
+  exact if h : ∃ n, x (n+1) ≠ 0 then some (Nat.find h) else none
+end Ducci
+namespace Ducci.UnequalSizes
+open Function Polynomial Grid Grid.Orbit LiftRealization
 noncomputable section
-namespace LiftRealization
-def scalarMap.{u_2} (p : ℕ) (L : Type u_2) [CommRing L] [CharP L p] : ZMod p →+* L :=
-  ZMod.castHom (dvd_refl p) L
-namespace Family
-variable {m : ℕ} {S : Type u_1} {I : Type u_5} [Fintype I] {O : Type u_10}
-open scoped Classical in
-def table (w : I → ℕ) (allowed : O → S → Prop) (r : I → LiftChoice S m)
-    (o : O) (n : ℕ) :=
-  ∑ i ∈ Finset.univ.filter (fun i => ∃ s k, r i = some (s,k) ∧ allowed o s ∧ n ≤ k.val), w i
-end Family
-end LiftRealization
-namespace CoefficientLaw
-open LiftRealization
-def allSigns.{u_1,u_3} {S : Type u_1} {O : Type u_3} (_ : O) (_ : S) : Prop := True
+
+
+variable {b : ℕ} {I K : Type} [Field K] {d : I → ℕ}
+
+/-- The degrees, the tame order and the disjointness of the degrees. -/
+structure Orders (b : ℕ) (d : I → ℕ) : Prop where
+  odd : Nat.Coprime b 2
+  prime : ∀ i, (d i).Prime
+  divides : ∀ i, 2^(d i)-1 ∣ b
+  distinct : Injective d
+def square (x : K) := x^2
+structure Choice (K : Type) [Field K] (b : ℕ) (d : I → ℕ) where
+  orders : Orders b d
+  x : I → K
+  root : ∀ i, (x i)^(2^(d i)-1) = 1
+  different : ∀ i, x i ≠ 1
+namespace Choice
+variable (c : Choice K b d)
+abbrev Index (d : I → ℕ) := Σ i, Fin (d i)
+
+def point (q : Index d) : K := c.x q.1 ^ (2^q.2.val)
+variable [Fintype I] [CharP K 2]
+
+/-- Inverse Fourier interpolation on the tame roots gives the Chinese
+remainder idempotent of the union of precisely the selected orbits. -/
+def fourier (e : Fin b) : K :=
+  (∑ q : Index d, ((c.point q)⁻¹)^e.val) / (b:K)
+def Selects (H : (ZMod 2)[X]) : Prop :=
+  ∀ x : K, x^b = 1 →
+    ((x ∈ Set.range c.point → (H.map (scalarMap 2 K)).eval x = 1) ∧
+     (x ∉ Set.range c.point → (H.map (scalarMap 2 K)).eval x = 0))
+end Choice
+def rule (H : (ZMod 2)[X]) : (ZMod 2)[X] := (1+X)*H^2
+def reduction (K : Type) [Field K] [CharP K 2] (H : (ZMod 2)[X]) :=
+  (rule H).map (scalarMap 2 K)
 abbrev Signs := Bool × Bool
-abbrev Triple := ZMod 5 × ZMod 5 × ZMod 5
-
-def diagonal (B : Triple) := B.1 = B.2.2 ∧ B.2.1 = B.2.2
-
-variable {A : Type u_4} [Field A] [CharP A 5]
-
-def evalFive (B : Triple) (z : A) : A :=
-  scalarMap 5 A B.1 + scalarMap 5 A B.2.1 * z + scalarMap 5 A B.2.2 * z^2
-open scoped Classical in
-def fiveRecord (B : Triple) : Unit → LiftChoice Unit 0 :=
-  fun _ => if diagonal B then some ((),0) else none
-
-def fiveTable (B : Triple) (o : Signs) :=
-  Family.table (fun _ => 2) allSigns (fiveRecord B) o 0
-end CoefficientLaw
+abbrev Scalar := Matrix (Fin 1) (Fin 1) (Polynomial (Integral 2))
+def degrees21 (i : Bool) : ℕ := if i then 3 else 2
+def degrees651 (i : Fin 3) : ℕ := ![2,3,5] i
 end
-
-namespace MatrixCases
+end Ducci.UnequalSizes
+namespace Ducci.FourierSix
 noncomputable section
 open Grid Function
+section Wild
+variable {R K : Type*} [CommRing R] [Field K] {n d p : ℕ}
+def integralFourier [NeZero n] [NeZero d] (z : Fin n → R) (w : Fin d → R)
+    (u : Array2 R n d) (c : Charts n d) : R :=
+  ∑ t : ZMod d, w c.2 ^ t.val * ∑ i : ZMod n, z c.1 ^ i.val * u (-t) (-i)
+end Wild
+abbrev Site := Fin 3 × Bool
+abbrev Pair := Charts 3 3 × (Bool × Bool)
 
-def base (R : Type*) [CommRing R] : Symbol2 R :=
-  (1 + Polynomial.C Polynomial.X) * (1 + Polynomial.X^2) +
-    Polynomial.X * (Polynomial.C Polynomial.X)^2
-section Count
-variable {K : Type*} [Field K] (z w : Roots K 3)
-def nontrivialRoots (z : Roots K 3) : Finset (Fin 3) := by
-  classical
-  exact Finset.univ.filter (fun i => z.val i ≠ 1)
+structure System where
+  T : Tower 2
+  z : Roots (T.R 1) 3
+  u : Fin 3 → T.Limit
+  projects : ∀ i, T.red (u i) = z.val i
+  cube : ∀ i, u i ^ 3 = 1
+namespace System
+variable (A : System)
+local instance field (A : System) : Field (A.T.R 1) := A.T.field.toField
+def root (i : Site) : A.T.Limit := if i.2 then -A.u i.1 else A.u i.1
+def exceptional := zeroGrid (BinaryReturn.symbol (A.T.R 1)) A.z A.z
+def valueAt (c : Charts 3 3) (s : Bool × Bool) : A.T.Limit :=
+  A.root (c.2,s.2) - 1 - A.root (c.1,s.1)
 
-end Count
-/-- All orders, including s=0 or r=0. -/
-def table (s r h : ℕ) : List (Option ℕ) :=
-  List.replicate (2*(3*2^s)*(3*2^r) - 4*2^min s r) (some 0) ++
-  middleRow 2 s r 4 (min s r) ++
-  [some (s+r+h),some (s+r+h),none,none]
-
+def depth (c : Charts 3 3) (s : Bool × Bool) :=
+  scalarDepth (fun a => A.T.proj a (A.valueAt c s))
+def multiplicity (v : Option ℕ) :=
+  (Finset.univ.filter (fun i : Pair => A.depth i.1 i.2 = v)).card
+end System
 end
-end MatrixCases
-
-namespace FiveCases
-noncomputable section
-open Grid CoefficientLaw Polynomial Function
-def basic (K : Type*) [CommRing K] : Symbol2 K := scalarTime (1 + Polynomial.X)
-abbrev Ring5 := Integral 5
-
-def poly (B : Ring5[X]) := 1 + X + Polynomial.C (5:Ring5)*B
-
-def rule (B : Ring5[X]) : Matrix (Fin 1) (Fin 1) Ring5[X] :=
-  Matrix.of fun _ _ => poly B
-
-def array (B : Ring5[X]) := timeSymbol (rule B)
-
-def table (w s r : ℕ) (c : Option ℕ) : List (Option ℕ) :=
-  List.replicate (w-2*5^min s r) (some 0) ++ middleRow 5 s r 2 (min s r) ++
-    List.replicate 2 (c.map (fun k => s+r+k))
-
-def GridProfile (B : Ring5[X]) (s r : ℕ) (c : Option ℕ) : Prop :=
-  KernelProfile 5 1 (3*5^s*(6*5^r))
-    (fun a => globalCount (3*5^s) (6*5^r) (levels (array B) a))
-    (table (3*5^s*(6*5^r)) s r c)
-
-def ReturnProfile (B : Ring5[X]) (s r : ℕ) (c : Option ℕ) : Prop :=
-  KernelProfile 5 1 (3*5^s)
-    (fun a => returnCount (3*5^s) (6*5^r) (spatialLevels (rule B) a))
-    (table (3*5^s) s r c)
-def perturb (h : ℕ) : Ring5[X] := Polynomial.C (5^(h-1))
-namespace Scalar
-variable {R K : Type} [CommRing R] [CommRing K] {n : ℕ}
-
-/-- Evaluation on the spatial shift, with unrestricted polynomial support. -/
-def spatial (P : R[X]) : (ZMod n → R) →+ (ZMod n → R) where
-  toFun x i := ∑ k ∈ P.support, P.coeff k * x (i+k)
-  map_zero' := by ext; simp
-  map_add' x y := by ext; simp [mul_add,Finset.sum_add_distrib]
-
-def action (P : R[X]) (d : ℕ) : (ZMod n → R) →+ (ZMod n → R) where
-  toFun x := (spatial P)^[d] x - x
-  map_zero' := by
-    have hz : (spatial P)^[d] (0 : ZMod n → R) = 0 := by
-      induction d with
-      | zero => rfl
-      | succ d ih => rw [iterate_succ_apply',ih,map_zero]
-    rw [hz,sub_self]
-  map_add' x y := by
-    have eq : (spatial P)^[d] (x+y) = (spatial P)^[d] x + (spatial P)^[d] y := by
-      induction d with
-      | zero => rfl
-      | succ d ih => rw [iterate_succ_apply',ih,map_add,iterate_succ_apply',iterate_succ_apply']
-    rw [eq,add_sub_add_comm]
-
-end Scalar
-
-def sample (t : Triple) : Ring5[X] :=
-  MonicExtension.low (n:=3) ![(t.1.val:Ring5),(t.2.1.val:Ring5),(t.2.2.val:Ring5)]
-
-/-- Compute H_sr(2) without referring to a chosen list, by differencing
-the kernel lengths of the original return operators. -/
-def H (B : Ring5[X]) (s r : ℕ) : ℕ :=
-  let N a := returnCount (3*5^s) (6*5^r) (spatialLevels (rule B) a)
-  Nat.log 5 (N (s+r+2)) - Nat.log 5 (N (s+r+1))
-
-end
-end FiveCases
-end Ducci
+end Ducci.FourierSix
 
 namespace DucciClaims
+open Ducci Ducci.Grid Ducci.Grid.Orbit Ducci.LiftRealization Function
 noncomputable section
-open Ducci Ducci.Grid Function
-section MatrixExamples
-open Polynomial
+/-- Projection to precision a. -/
+def scalarProjection (p a : ℕ) : Integral p →+* ZMod (p^a) where
+  toFun x := x.1 a
+  map_add' _ _ := rfl
+  map_mul' _ _ := rfl
+  map_zero' := rfl
+  map_one' := rfl
+/-- Reduce the entries of an integral matrix polynomial at each precision. -/
+def coeffLevels {p : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
+    (A : Matrix I I (Symbol2 (Integral p))) (a : ℕ) := (mapSymbol (scalarProjection p a)).mapMatrix A
+/-- Reduction of the inverse-limit coefficient ring to its first digit. -/
+def residueMap (p : ℕ) : Integral p →+* ZMod p :=
+  (ZMod.castHom (show p ∣ p^1 by simp) (ZMod p)).comp (scalarProjection p 1)
 
-def mxSymbol (R : Type*) [CommRing R] (h : ℕ) : Matrix (Fin 2) (Fin 2) (Symbol2 R) :=
-  !![1 + (1+2^h)*Polynomial.C Polynomial.X - 2^h * Polynomial.X, Polynomial.X;
-     (Polynomial.C Polynomial.X)^2, 1 + Polynomial.X^2]
+/-- A choice of one pair of roots per orbit. Only equations in the ambient
+ring and its residue field are required, with no smaller fields supplied. -/
+structure LiftData (p b t : ℕ) (I R L : Type) [CommRing R] [Field L]
+    [CharP L p] where
+  hb : Nat.Coprime b p
+  ht : Nat.Coprime t p
+  red : R →+* L
+  ker : ∀ z, red z = 0 ↔ (p:R) ∣ z
+  nz : (p:R) ≠ 0
+  sep : ∀ z : R, (∀ a : ℕ, (p:R)^a ∣ z) → z = 0
+  incl : Integral p →+* R
+  residual : ∀ z, red (incl z) = scalarMap p L (residueMap p z)
+  approx : ∀ z a, ∃ n : ℕ, (p:R)^a ∣ incl z - n
+  x : I → R
+  y : I → R
+  hx : ∀ i, x i ^ b = 1
+  hy : ∀ i, y i ^ t = 1
+  d : I → ℕ
+  pos : ∀ i, 0 < d i
+  fx : ∀ i, red (x i) ^ (p^d i) = red (x i)
+  fy : ∀ i, red (y i) ^ (p^d i) = red (y i)
+  distinct : ∀ i j (k : Fin (d j)),
+    red (x i) = red (x j) ^ (p^k.val) →
+    red (y i) = red (y j) ^ (p^k.val) → i = j ∧ k.val = 0
+namespace LiftData
+variable {p b t : ℕ} {I R L : Type} [CommRing R] [Field L] [CharP L p] (g : LiftData p b t I R L)
+abbrev K (i : I) := ↥(small (g.red (g.x i)) (g.red (g.y i)))
+abbrev O (i : I) := ↥(ring p (g.x i) (g.y i))
+variable {N : Type} [Fintype N] [DecidableEq N]
+/-- Zero and slope hypotheses at the selected representatives. -/
 
-def mxDetPoly (R : Type*) [CommRing R] (h : ℕ) : Symbol2 R :=
-  (1 + (1+2^h)*Polynomial.C Polynomial.X - 2^h * Polynomial.X) *
-    (1 + Polynomial.X^2) - Polynomial.X * (Polynomial.C Polynomial.X)^2
-open Ducci.MatrixCases
-theorem mxRationalPoint {K : Type*} [Field K] (h3 : (3:K) = 0) (x y : K) :
-    (x^1 = 1 ∧ y^2 = 1 ∧ value (scalarTime (1 + Polynomial.X)) x y = 0) ↔
-    x = 1 ∧ y = -1 := by sorry
-theorem mxRationalSlope {K : Type*} [Field K] (h3 : (3:K) = 0) :
-    value ((scalarTime (1 + Polynomial.X)).derivative) (1:K) (-1) = 1 ∧
-    (1:K) * ((1 + Polynomial.X : Polynomial K).derivative.eval 1) /
-      ((1 + Polynomial.X : Polynomial K).eval 1) = -1 ∧
-    ¬ independentAt 3 (scalarTime (1 + Polynomial.X)) (1:K) (-1) := by sorry
-theorem mxTernaryDepth (k : ℕ) :
-    value (scalarTime (1 + Polynomial.X)) (1 : ZMod (3^k)) (-1) = 0 ↔ k ≤ 1 := by sorry
-theorem mxTernaryContact {K : Type*} [Field K] (h3 : (3:K) = 0) :
-    (-(1+(1+Polynomial.X)) - (1+Polynomial.X)^2 : Polynomial K) =
-      -(Polynomial.X^2) := by sorry
-theorem mxTernaryCritical {K : Type*} [Field K] (ξ : K) (hc : ξ^3 = 1) (hne : ξ ≠ 1) :
-    -(1 + (1 + (ξ - 1))) / (1 + (ξ - 1))^2 = 1 := by sorry
-theorem mxCyclicIdentity {R : Type*} [CommRing R] (x : R) (hx : x^3 = 1) :
-    (1+x)^6 - 1 = 21*(1+x+x^2) := by sorry
-theorem mxSixSteps {m : ℕ} (x : Word m 3) (i : ZMod 3) :
-    step^[6] x i - x i = 21 * (x i + x (i+1) + x (i+1+1)) := by sorry
-theorem mxTernaryFixed {a : ℕ} (x : Word (3^a) 3) :
-    IsPeriodicPt step 6 x ↔ (3:ZMod (3^a)) * (x 0 + x 1 + x 2) = 0 := by sorry
-theorem mxTernaryProfile :
-    KernelProfile 3 1 3 (fun a => fixedCount (3^a) 3 6) [some 1,none,none] := by sorry
-theorem mxTernaryCounterexample :
-    ¬ KernelProfile 3 1 3 (fun a => fixedCount (3^a) 3 6) [some 1,some 1,some 3] := by sorry
-theorem mxDetSymbol (R : Type*) [CommRing R] (h : ℕ) : (mxSymbol R h).det = mxDetPoly R h := by sorry
-theorem mxMapDet {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S) (h : ℕ) :
-    mapSymbol φ (mxDetPoly R h) = mxDetPoly S h := by sorry
-theorem mxTowerDet (S : Tower 2) (h a : ℕ) :
-    detAt S.co Nat.prime_two (levels (mxSymbol (Integral 2) h)) a = mxDetPoly (S.R a) h := by sorry
-theorem mxReduction {R : Type*} [CommRing R] (h2 : (2:R) = 0) {h : ℕ} (hh : 0 < h) :
-    mxDetPoly R h = base R := by sorry
-theorem mxFixedReduction {h k : ℕ} (hh : 0 < h) (hk : 0 < k) :
-    levels (mxSymbol (Integral 2) h) 1 = levels (mxSymbol (Integral 2) k) 1 := by sorry
-theorem mxEvalDet {R : Type*} [CommRing R] (h : ℕ) (x y : R) :
-    value (mxDetPoly R h) x y =
-      (1+(1+2^h)*x-2^h*y)*(1+y^2) - y*x^2 := by sorry
-theorem mxAtCube {R : Type*} [CommRing R] (h : ℕ) {x y : R}
-    (cx : x^2 + x + 1 = 0) (cy : y^2 + y + 1 = 0) :
-    value (mxDetPoly R h) x y = -(2^h) * y * (x-y) := by sorry
-theorem mxCubeEq {R : Type*} [CommRing R] {x : R} (hx : x^3 = 1)
-    (ux : IsUnit (x-1)) : x^2 + x + 1 = 0 := by sorry
-section Residue
-variable {K : Type*} [Field K]
-theorem mxCubeNe {x : K} (hx : x^3 = 1) : x ≠ 0 := by sorry
-theorem mxCubeEqField {x : K} (hx : x^3 = 1) (ne : x ≠ 1) : x^2 + x + 1 = 0 := by sorry
-theorem mxResidueZeros (h2 : (2:K) = 0) {x y : K} (hx : x^3=1) (hy : y^3=1) :
-    value (base K) x y = 0 ↔ x ≠ 1 ∧ y ≠ 1 := by sorry
-theorem mxPartials (h2 : (2:K) = 0) {x y : K} (cy : y^2 + y + 1 = 0) :
-    x * ((base K).eval (Polynomial.C y)).derivative.eval x = x*y ∧
-    y * value (base K).derivative x y = x^2*y := by sorry
-theorem mxRegular (h2 : (2:K) = 0) {x y : K} (hx : x^3 = 1) (hy : y^3 = 1) :
-    independentAt 2 (base K) x y := by sorry
-end Residue
-theorem mxSignedFactors {R : Type*} [CommRing R] {n h : ℕ} (nil : (2:R)^n = 0)
-    (hh : 2 ≤ h) {x y : R} (ux : IsUnit x) (uy : IsUnit y)
-    (cx : x^2+x+1=0) (cy : y^2+y+1=0) :
-    (∃ a : R, IsUnit a ∧ value (mxDetPoly R h) x (-y) = 2*a) ∧
-    (∃ b : R, IsUnit b ∧ value (mxDetPoly R h) (-x) y = 2*b) ∧
-    (∃ c : R, IsUnit c ∧ value (mxDetPoly R h) (-x) (-y) = 2*c) := by sorry
-theorem mxSignedChanges {R : Type*} [CommRing R] {n h : ℕ} (nil : (2:R)^n = 0)
-    (hh : 2 ≤ h) {x y : R} (ux : IsUnit x) (uy : IsUnit y)
-    (cx : x^2+x+1=0) (cy : y^2+y+1=0) :
-    let D := value (mxDetPoly R h)
-    (∃ a : R, IsUnit a ∧ D x (-y) - D x y = 2*a) ∧
-    (∃ b : R, IsUnit b ∧ D (-x) y - D x y = 2*b) ∧
-    (∃ c : R, IsUnit c ∧ D (-x) (-y) - D x y = 2*c) := by sorry
-theorem mxExactPower (S : Tower 2) (n h : ℕ) :
-    (2 : S.R (n+1))^h = 0 ↔ n+1 ≤ h := by sorry
-theorem mxResolvedDepth (S : Tower 2) {h : ℕ} (hh : 2 ≤ h) (s r : ℕ)
-    (x y : ∀ i, S.R i)
-    (cx : ∀ i, S.π i (x (i+1)) = x i) (cy : ∀ i, S.π i (y (i+1)) = y i)
-    (hx : ∀ i, x i ^ 3 = 1) (hy : ∀ i, y i ^ 3 = 1)
-    (nx : x 1 ≠ 1) (ny : y 1 ≠ 1) (d : Option ℕ)
-    (test : ∀ a : ℕ, signedValueZero 2 s r (mxDetPoly (S.R (a+1)) h)
-      (x (a+1)) (y (a+1)) ↔ a+1 ≤ d.getD (a+1)) :
-    (d = none ↔ x 1 = y 1) ∧ (d = none ∨ d = some h) := by sorry
-section Count
-variable {K : Type*} [Field K] (z w : Roots K 3)
-theorem mxInjectiveRoots : Injective z.val := by sorry
-theorem mxMemNontrivialRoots (i : Fin 3) : i ∈ nontrivialRoots z ↔ z.val i ≠ 1 := by sorry
-theorem mxNontrivialCard : (nontrivialRoots z).card = 2 := by sorry
-theorem mxGridDescription (h2 : (2:K) = 0) :
-    zeroGrid (base K) z w = (nontrivialRoots z) ×ˢ (nontrivialRoots w) := by sorry
-theorem mxGridCard (h2 : (2:K) = 0) : (zeroGrid (base K) z w).card = 4 := by sorry
-theorem mxDiagonalCard (h2 : (2:K) = 0) (depth : Charts 3 3 → Option ℕ)
-    (hd : ∀ u ∈ zeroGrid (base K) z w, depth u = none ↔ z.val u.1 = w.val u.2) :
-    ((zeroGrid (base K) z w).filter (fun u => depth u = none)).card = 2 := by sorry
-end Count
-theorem mxTableMass (s r h a : ℕ) (Z : Finset (Charts 3 3)) (d : Charts 3 3 → Option ℕ)
-    (hz : Z.card = 4) (hn : (Z.filter fun u => d u = none).card = 2)
-    (hd : ∀ u ∈ Z, d u = none ∨ d u = some h) :
-    truncMass a (entries 2 s r 2 Z d) = truncMass a (table s r h) := by sorry
-theorem mxTableLength (s r h : ℕ) (Z : Finset (Charts 3 3)) (d : Charts 3 3 → Option ℕ)
-    (hz : Z.card = 4) :
-    (table s r h).length = (entries 2 s r 2 Z d).length := by sorry
-theorem mxBinaryProfile (s r h : ℕ) (hh : 2 ≤ h) :
-    KernelProfile 2 1 (2*(3*2^s)*(3*2^r))
-      (fun a => globalCount (3*2^s) (3*2^r) (levels (mxSymbol (Integral 2) h) a))
-      (table s r h) := by sorry
-theorem mxBinarySmith (s r h : ℕ) (hh : 2 ≤ h) :
-    ∃ u v : (Fin 2 → Array2 (Integral 2) (3*2^s) (3*2^r)) ≃ₗ[Integral 2]
-        (Fin (table s r h).length → Integral 2),
-      ∀ x i, v (matrixAct (mxSymbol (Integral 2) h) x) i =
-        limitEntry (Integral 2) 2 ((table s r h).get i) * u x i := by sorry
-theorem mxOrder72 (h : ℕ) (hh : 2 ≤ h) :
-    KernelProfile 2 1 72
-      (fun a => globalCount 6 6 (levels (mxSymbol (Integral 2) h) a))
-      (List.replicate 64 (some 0) ++ List.replicate 4 (some 1) ++
-        [some (h+2),some (h+2),none,none]) := by sorry
-theorem mxUnbounded (bound : ℕ) :
-    ∃ h : ℕ, 2 ≤ h ∧ bound < h+2 ∧
-      levels (mxSymbol (Integral 2) h) 1 = levels (mxSymbol (Integral 2) 2) 1 ∧
-      KernelProfile 2 1 72
-        (fun a => globalCount 6 6 (levels (mxSymbol (Integral 2) h) a))
-        (List.replicate 64 (some 0) ++ List.replicate 4 (some 1) ++
-          [some (h+2),some (h+2),none,none]) := by sorry
-theorem mxTernaryPrediction :
-    localEntries 3 1 1 (some 1) = [some 1,some 1,some 3] ∧
-    ¬ KernelProfile 3 1 3 (fun a => fixedCount (3^a) 3 6) (localEntries 3 1 1 (some 1)) := by sorry
-theorem mxTernaryGrid :
-    KernelProfile 3 1 18
-      (fun a => globalCount 3 6 (timeSymbol (ducciP (ZMod (3^a)))))
-      (List.replicate 15 (some 0) ++ [some 1,none,none]) := by sorry
-theorem mxTernaryReturn :
-    KernelProfile 3 1 3 (fun a => returnCount 3 6 (ducciP (ZMod (3^a))))
-      [some 1,none,none] := by sorry
-theorem mxTernarySmith :
-    LinearDiagonal.Presentation 3 [some 1,none,none]
-      (fun a (x : Word (3^a) 3) => step^[6] x - x) := by sorry
-end MatrixExamples
-section FiveExamples
-open Ducci.FiveCases Ducci.CoefficientLaw Polynomial
+def good (A : Matrix N N (Symbol2 (Integral p))) :=
+  ∀ i, let G := mapSymbol (g.red.comp g.incl) A.det
+       value G (g.red (g.x i)) (g.red (g.y i)) = 0 ∧
+       independentAt p G (g.red (g.x i)) (g.red (g.y i))
+end LiftData
 
-/-- Scalar maps and the Ducci operator on compatible systems of residues. -/
-def fvCoordinate (P : Σ p, Tower p) (hp : P.1.Prime) (a : ℕ) : Integral P.1 →+* P.2.R a :=
-  (scalarIn (P.2.co.drop hp.pos a).nil).comp (projection P.1 a)
-
-def fvIncl (P : Σ p, Tower p) (hp : P.1.Prime) : Integral P.1 →+* P.2.Limit where
-  toFun z := ⟨fun a => fvCoordinate P hp a z, by
-    intro a
-    have eq := scalarIn_comp hp.pos (P.2.co.drop hp.pos (a+1)).nil
-      (P.2.co.drop hp.pos a).nil (P.2.π a)
-    have e := DFunLike.congr_fun eq (projection P.1 (a+1) z)
-    rw [RingHom.comp_apply, RingHom.comp_apply, show primeDrop P.1 a (projection P.1 (a+1) z)
-      = projection P.1 a z from z.2 a] at e
-    exact e⟩
-  map_zero' := by apply Subtype.ext; funext a; simp
-  map_one' := by apply Subtype.ext; funext a; simp
-  map_add' x y := by apply Subtype.ext; funext a; simp
-  map_mul' x y := by apply Subtype.ext; funext a; simp
-
-def fvStep (p : {q : ℕ // q.Prime}) {n : ℕ} (x : ZMod n → Integral p.val) :
-    ZMod n → Integral p.val := fun i => x i + x (i+1)
-
-def fvRed (p : {q : ℕ // q.Prime}) : Integral p.val →+* ZMod p.val :=
-  (ZMod.castHom (show p.val ∣ p.val^1 by simp) (ZMod p.val)).comp (projection p.val 1)
-
-def fvResidual (p : {q : ℕ // q.Prime}) (S : Tower p.val) (x : S.Limit)
-    (B : (Integral p.val)[X]) :=
-  (p.val : S.Limit) * B.eval₂ (fvIncl ⟨p.val,S⟩ p.property) x
-
-/-- A depth measured in the integral splitting tower, independently of both shift orders. -/
-def fvReads (p : {q : ℕ // q.Prime}) (B : (Integral p.val)[X]) (c : Option ℕ) : Prop :=
-  ∃ (S : Tower p.val) (x : S.Limit), x^3 = 1 ∧ S.red x ≠ 1 ∧
-    ∀ a, (p.val:S.Limit)^a ∣ fvResidual p S x B ↔ a ≤ c.getD a
-
-def fvDigits (p : {q : ℕ // q.Prime}) (B : (Integral p.val)[X]) :
-    ZMod p.val × ZMod p.val × ZMod p.val :=
-  (fvRed p (B.coeff 0),fvRed p (B.coeff 1),fvRed p (B.coeff 2))
-
-theorem fvExcludesOne {K : Type*} [Field K] [CharP K 5] :
-    (1+(1:K))^6 ≠ 1 := by sorry
-theorem fvSixthOrder {K : Type*} [Field K] [CharP K 5] {x : K} (hx : x^3 = 1)
-    (nx : x ≠ 1) : orderOf (1+x) = 6 := by sorry
-section Residue
-variable {K : Type*} [Field K] [CharP K 5] (z : Roots K 3) (w : Roots K 6)
-theorem fvGoodPoint {y x : K} (hy : y^6=1) (e : value (basic K) x y = 0) :
-    x ≠ 1 ∧ y = 1+x := by sorry
-theorem fvPointCount : (zeroGrid (basic K) z w).card = 2 := by sorry
-theorem fvRegularAt (i : Fin 3) (j : Fin 6) :
-    independentAt 5 (basic K) (z.val i) (w.val j) := by sorry
-theorem fvOneOrbit {u v : Charts 3 6} (hu : u ∈ zeroGrid (basic K) z w)
-    (hv : v ∈ zeroGrid (basic K) z w) :
-    v = u ∨ (z.val u.1)^5 = z.val v.1 ∧ (w.val u.2)^5 = w.val v.2 := by sorry
-end Residue
-theorem fvProjectedDet (S : Tower 5) (B : Ring5[X]) (a : ℕ) :
-    detAt S.co Nat.prime_five (levels (array B)) a =
-      scalarTime ((poly B).map ((S.proj a).comp (fvIncl ⟨5,S⟩ Nat.prime_five))) := by sorry
-theorem fvResidueDet (S : Tower 5) (B : Ring5[X]) :
-    detAt S.co Nat.prime_five (levels (array B)) 1 = basic (S.R 1) := by sorry
-theorem fvRegular (S : Tower 5) (B : Ring5[X]) (z : Roots (S.R 1) 3) (w : Roots (S.R 1) 6) :
-    S.logarithmicTest Nat.prime_five 3 6 (detAt S.co Nat.prime_five (levels (array B)) 1) := by sorry
-theorem fvLiftedPair (S : Tower 5) (x y : S.Limit) (hx : x^3=1) (hy : y^6=1)
-    (nx : S.red x ≠ 1) (e : S.red y = 1+S.red x) : y = 1+x := by sorry
-theorem fvLiftedTest (S : Tower 5) (B : Ring5[X]) (x : S.Limit) (s r a : ℕ) :
-    signedValueZero 5 s r (detAt S.co Nat.prime_five (levels (array B)) a)
-      (S.proj a x) (S.proj a (1+x)) ↔ (5:S.Limit)^a ∣ fvResidual ⟨5,Nat.prime_five⟩ S x B := by sorry
-theorem fvTableEq (s r : ℕ) (U : Finset (Charts 3 6)) (d : Charts 3 6 → Option ℕ)
-    (c : Option ℕ) (card : U.card = 2) (e : ∀ u ∈ U, d u = c) :
-    entries 5 s r 1 U d = table (3*5^s*(6*5^r)) s r c := by sorry
-theorem fvGridData (B : Ring5[X]) : ∃ c, fvReads ⟨5,Nat.prime_five⟩ B c ∧ ∀ s r, GridProfile B s r c := by sorry
-theorem fvTableWidth (s r : ℕ) (c : Option ℕ) :
-    (table (3*5^s) s r c).length = 3*5^s := by sorry
-theorem fvReturnOfGrid {B : Ring5[X]} {s r : ℕ} {c : Option ℕ}
-    (grid : GridProfile B s r c) : ReturnProfile B s r c := by sorry
-theorem fvGridSmith {B : Ring5[X]} {s r : ℕ} {c : Option ℕ} (grid : GridProfile B s r c) :
-    let xs := table (3*5^s*(6*5^r)) s r c
-    ∃ u v : (Fin 1 → Array2 Ring5 (3*5^s) (6*5^r)) ≃ₗ[Ring5] (Fin xs.length → Ring5),
-      ∀ x i, v (matrixAct (array B) x) i = limitEntry Ring5 5 (xs.get i) * u x i := by sorry
-theorem fvLiteralRule (h : ℕ) (hh : 1 ≤ h) : poly (perturb h) = 1+X+5^h := by sorry
-theorem fvDepthZero {c : Option ℕ} (hd : fvReads ⟨5,Nat.prime_five⟩ 0 c) : c = none := by sorry
-theorem fvDepthFinite {c : Option ℕ} {h : ℕ} (hh : 1 ≤ h)
-    (hd : fvReads ⟨5,Nat.prime_five⟩ (perturb h) c) : c = some h := by sorry
-theorem fvBothOrders (s r h : ℕ) (hh : 1 ≤ h) :
-    GridProfile 0 s r none ∧ ReturnProfile 0 s r none ∧
-    GridProfile (perturb h) s r (some h) ∧ ReturnProfile (perturb h) s r (some h) := by sorry
-theorem fvFiveFixed (s r : ℕ) :
-    KernelProfile 5 1 (3*5^s) (fun a => fixedCount (5^a) (3*5^s) (6*5^r))
-      (table (3*5^s) s r none) := by sorry
-theorem fvIntegralDucci (s r : ℕ) :
-    let xs := table (3*5^s) s r none
-    ∃ u v : (ZMod (3*5^s) → Ring5) ≃ₗ[Ring5] (Fin xs.length → Ring5),
-      ∀ x i, v ((fvStep ⟨5,Nat.prime_five⟩)^[6*5^r] x - x) i =
-        limitEntry Ring5 5 (xs.get i) * u x i := by sorry
-theorem fvOrder450 :
-    KernelProfile 5 1 450 (fun a => globalCount 15 30 (levels (array 0) a))
-      (List.replicate 440 (some 0) ++ List.replicate 8 (some 1) ++ [none,none]) ∧
-    KernelProfile 5 1 15 (fun a => fixedCount (5^a) 15 30)
-      (List.replicate 5 (some 0) ++ List.replicate 8 (some 1) ++ [none,none]) := by sorry
-theorem fvFiniteOrder450 (h : ℕ) (hh : 1 ≤ h) :
-    KernelProfile 5 1 450 (fun a => globalCount 15 30 (levels (array (perturb h)) a))
-      (List.replicate 440 (some 0) ++ List.replicate 8 (some 1) ++ [some (2+h),some (2+h)]) ∧
-    KernelProfile 5 1 15 (fun a => returnCount 15 30 (spatialLevels (rule (perturb h)) a))
-      (List.replicate 5 (some 0) ++ List.replicate 8 (some 1) ++ [some (2+h),some (2+h)]) := by sorry
-section ScalarExamples
-open Ducci.FiveCases.Scalar
-variable {R K : Type} [CommRing R] [CommRing K] {n : ℕ}
-theorem fvReduction (φ : R →+* K) (P : R[X]) (d : ℕ) (x : ZMod n → R) (j : ZMod n) :
-    φ (action P d x j) = action (P.map φ) d (fun i => φ (x i)) j := by sorry
-theorem fvScalarCount (Q : Matrix (Fin 1) (Fin 1) R[X]) (n d : ℕ) :
-    returnCount n d Q =
-      Nat.card {x : ZMod n → R // action (Q default default) d x = 0} := by sorry
-theorem fvIntegralOfProfile {p n d : ℕ} [NeZero n] (hp : p.Prime)
-    (Q : Matrix (Fin 1) (Fin 1) (Integral p)[X]) {xs : List (Option ℕ)}
-    (prof : KernelProfile p 1 n (fun a => returnCount n d (spatialLevels Q a)) xs) :
-    ∃ u v : (ZMod n → Integral p) ≃ₗ[Integral p] (Fin xs.length → Integral p),
-      ∀ x i, v (action (Q default default) d x) i =
-        limitEntry (Integral p) p (xs.get i) * u x i := by sorry
-end ScalarExamples
-theorem fvIntegralPerturbed (s r h : ℕ) (hh : 1 ≤ h) :
-    let xs := table (3*5^s) s r (some h)
-    ∃ u v : (ZMod (3*5^s) → Ring5) ≃ₗ[Ring5] (Fin xs.length → Ring5),
-      ∀ x i, v (Scalar.action (1+X+5^h) (6*5^r) x) i =
-        limitEntry Ring5 5 (xs.get i) * u x i := by sorry
-theorem fvSampleSpec (t : Triple) : (sample t).degree < 3 ∧ fvDigits ⟨5,Nat.prime_five⟩ (sample t) = t := by sorry
-theorem fvResidueEvaluation (S : Tower 5) [CharP (S.R 1) 5] (x : S.Limit)
-    (B : Ring5[X]) (hB : B.degree < 3) :
-    let _ := S.field.toField
-    S.red (B.eval₂ (fvIncl ⟨5,S⟩ Nat.prime_five) x) = evalFive (fvDigits ⟨5,Nat.prime_five⟩ B) (S.red x) := by sorry
-theorem fvDepthTwo {B : Ring5[X]} (hB : B.degree < 3) {c : Option ℕ} (hc : fvReads ⟨5,Nat.prime_five⟩ B c) :
-    2 ≤ c.getD 2 ↔ diagonal (fvDigits ⟨5,Nat.prime_five⟩ B) := by sorry
-theorem fvMiddleCapped (s r k : ℕ) :
-    aboveLevel (s+r+1) (middleRow 5 s r 2 k) = 0 := by sorry
-theorem fvTableCapped (w s r : ℕ) (c : Option ℕ) :
-    aboveLevel (s+r+1) (table w s r c) = if 2 ≤ c.getD 2 then 2 else 0 := by sorry
-theorem fvHEq {B : Ring5[X]} {s r : ℕ} {c : Option ℕ} (g : ReturnProfile B s r c) :
-    H B s r = aboveLevel (s+r+1) (table (3*5^s) s r c) := by sorry
-open scoped Classical in
-theorem fvHDigits (B : Ring5[X]) (hB : B.degree < 3) (s r : ℕ) :
-    H B s r = if diagonal (fvDigits ⟨5,Nat.prime_five⟩ B) then 2 else 0 := by sorry
-theorem fvSampleObservation (B : Triple) (s r : ℕ) (o : Signs) :
-    H (sample B) s r = fiveTable B o := by sorry
-theorem fvHistogram :
-    Nat.card {t // ∀ s r, H (sample t) s r = 2} = 5 ∧
-    Nat.card {t // ∀ s r, H (sample t) s r = 0} = 120 ∧
-    Nat.card {t // H (sample t) 0 0 = 2 ∧ H (sample t) 1 0 = 0 ∧
-      H (sample t) 0 1 = 0 ∧ H (sample t) 1 1 = 0} = 0 ∧
-    (Nat.card {t // H (sample t) 0 0 = 2} : ℚ) / Nat.card Triple = 1/25 := by sorry
-section SixExamples
-theorem sxCubeSites {K : Type*} [Field K] (h2 : (2:K)=0) (z : Roots K 3) :
-    (zeroGrid (BinaryReturn.symbol K) z z).card = 2 := by sorry
-theorem sxSixProfile :
-    KernelProfile 2 1 36 (fun a => globalCount 6 6 (BinaryReturn.matrix (ZMod (2^a))))
-      (List.replicate 32 (some 0) ++ [some 1,some 1,none,none]) := by sorry
-theorem sxSixSmith :
-    let xs := List.replicate 32 (some 0) ++ [some 1,some 1,none,none]
-    ∃ u v : (Fin 1 → Array2 (Integral 2) 6 6) ≃ₗ[Integral 2] (Fin xs.length → Integral 2),
-      ∀ x i, v (matrixAct (BinaryReturn.matrix (Integral 2)) x) i =
-        limitEntry (Integral 2) 2 (xs.get i) * u x i := by sorry
-variable {K : Type*} [Field K] {b : ℕ}
-theorem sxTransformShift [NeZero b] (z : Roots K b) :
-    ∃ L : (ZMod b → K) ≃ₗ[K] (Fin b → K),
-      (∀ x j, L x j = ∑ i : ZMod b, z.val j ^ i.val * x (-i)) ∧
-      ∀ x j, L (fun i => x (i+1)) j = z.val j * L x j := by sorry
-theorem sxSpatial (x : Fin 1 → ZMod b → K) :
-    spatialAct (ducciP K) x 0 = x 0 + (fun i => x 0 (i+1)) := by sorry
-theorem sxEigenvalues [NeZero b] (z : Roots K b) :
-    ∃ F : Array2 K b b ≃ₗ[K] (Charts b b → K),
-      (∀ x i j, F x (i,j) = ∑ t : ZMod b, z.val j ^ t.val *
-          ∑ a : ZMod b, z.val i ^ a.val * x (-t) (-a)) ∧
-      ∀ (x : Fin 1 → Array2 K b b) (i j : Fin b),
-        F (matrixAct (BinaryReturn.matrix K) x 0) (i,j) =
-          (z.val j - 1 - z.val i) * F (x 0) (i,j) := by sorry
-end SixExamples
-end FiveExamples
+variable {p b t : ℕ} {I R L : Type} [CommRing R] [Field L] [CharP L p]
+  (g : LiftData p b t I R L)
+/-- Integral scalars in the completed ring of a particular orbit. -/
+def embedAt (i : I) : Integral p →+* g.O i :=
+  g.incl.codRestrict _ fun z a => by
+    obtain ⟨n,hn⟩ := g.approx z a
+    let A := Subring.closure ({g.x i,g.y i} : Set R)
+    exact ⟨n,show (n:R) ∈ A by rw [← A.coe_natCast]; exact Subtype.property _,hn⟩
+/-- Spatial lift as an element of its orbit ring. -/
+def rootX (i : I) : g.O i :=
+  ⟨g.x i,fun _ => ⟨g.x i,Subring.subset_closure (Or.inl rfl),by simp⟩⟩
+/-- Temporal lift as an element of its orbit ring. -/
+def rootY (i : I) : g.O i :=
+  ⟨g.y i,fun _ => ⟨g.y i,Subring.subset_closure (Or.inr rfl),by simp⟩⟩
+/-- Evaluate at the two signed roots and take the determinant. -/
+def pairedDet {N S : Type} [Fintype N] [DecidableEq N] (u v : S → Bool)
+    (A : Matrix N N (Symbol2 (Integral p))) (i : I) (s : S) : g.O i :=
+  ((atPair (embedAt g i) (signAt (rootX g i) (u s))
+    (signAt (rootY g i) (v s))).mapMatrix A).det
 end
+
+/-- The determinant extended to the coefficient ring using its scalar map.
+The additive coordinates imply that the scalar map factors through ZMod (p^a). -/
+noncomputable def gridDet {R : Type*} [CommRing R] {p f a : ℕ} {I : Type*}
+    [Fintype I] [DecidableEq I] (e : R ≃+ (Fin f → ZMod (p^a)))
+    (A : Matrix I I (Symbol2 (ZMod (p^a)))) : Symbol2 R :=
+  mapSymbol (ZMod.castHom (ringChar.dvd (show ((p^a : ℕ) : R) = 0 by
+    have h : (p^a : ℕ) • (1:R) = 0 := by
+      apply e.injective
+      rw [map_nsmul,map_zero]
+      funext i
+      simp only [Pi.smul_apply,nsmul_eq_mul,ZMod.natCast_self,zero_mul,Pi.zero_apply]
+    simpa [nsmul_eq_mul] using h)) R) A.det
+
+
+open Ducci.UnequalSizes Ducci.ViewKind Polynomial
+open Ducci.UnequalSizes.Choice
+open Ducci.FourierSix
+
+theorem nontrivialRoot {K : Type} [Field K] {b : ℕ} [NeZero b] (Z : Roots K b) {m : ℕ} (h : 1 < m) (div : m ∣ b) :
+    ∃ x : K, x^m = 1 ∧ x ≠ 1 := by sorry
+
+theorem choosePrimeOrbits {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} [NeZero b] (Z : Roots K b) (o : Orders b d) :
+    Nonempty (Choice K b d) := by sorry
+
+theorem primeOrbitPeriod {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} (c : Choice K b d) (i : I) : minimalPeriod UnequalSizes.square (c.x i) = d i := by sorry
+
+theorem conjugatePeriod {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} (c : Choice K b d) (q : Choice.Index d) : minimalPeriod UnequalSizes.square (c.point q) = d q.1 := by sorry
+
+theorem conjugatesDistinct {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} (c : Choice K b d) : Injective c.point := by sorry
+
+theorem translatedRoot {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} (c : Choice K b d) [CharP K 2] (q : Choice.Index d) : (1+c.point q)^b = 1 := by sorry
+
+theorem interpolationFixed {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} (c : Choice K b d) [Fintype I] [CharP K 2] (e : Fin b) : c.fourier e ^ 2 = c.fourier e := by sorry
+
+theorem orbitSelector {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} (c : Choice K b d) [Fintype I] [CharP K 2] [NeZero b] : ∃ H : (ZMod 2)[X], c.Selects H := by sorry
+
+theorem selectedDerivative {K : Type} [Field K] [CharP K 2] (H : (ZMod 2)[X]) :
+    (reduction K H).derivative = (H.map (scalarMap 2 K))^2 := by sorry
+
+theorem selectedValue {K : Type} [Field K] [CharP K 2] (H : (ZMod 2)[X]) (x : K) :
+    (reduction K H).eval x = (1+x)*((H.map (scalarMap 2 K)).eval x)^2 := by sorry
+
+theorem slopeNotFixed {K : Type} [Field K] {x : K} (nx : x ≠ 0) (nn : 1+x ≠ 0) :
+    x/(1+x) ≠ (x/(1+x))^2 := by sorry
+
+theorem selectorOnOrbit {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} [CharP K 2] {H : (ZMod 2)[X]}
+    {c : Choice K b d} (sel : c.Selects H) (q : Choice.Index d) :
+    (reduction K H).eval (c.point q) = 1+c.point q ∧
+    (reduction K H).derivative.eval (c.point q) = 1 := by sorry
+
+theorem selectorZeros {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} [CharP K 2] {H : (ZMod 2)[X]}
+    {c : Choice K b d} (sel : c.Selects H) [NeZero b] (x y : K) :
+    (x^b = 1 ∧ y^b = 1 ∧ value (scalarTime (reduction K H)) x y = 0) ↔
+      ∃ q : Choice.Index d, c.point q = x ∧ 1+c.point q = y := by sorry
+
+theorem selectorSlope {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} [CharP K 2] {H : (ZMod 2)[X]}
+    {c : Choice K b d} (sel : c.Selects H) [NeZero b] (q : Choice.Index d) :
+    let x := c.point q
+    let P := reduction K H
+    x * P.derivative.eval x / P.eval x ∉ Set.range (scalarMap 2 K) := by sorry
+
+theorem selectorRegular {I K : Type} [Field K] {b : ℕ} {d : I → ℕ} [CharP K 2] {H : (ZMod 2)[X]}
+    {c : Choice K b d} (sel : c.Selects H) [NeZero b] (x y : K) (hx : x^b = 1) (hy : y^b = 1) :
+    independentAt 2 (scalarTime (reduction K H)) x y := by sorry
+
+theorem liftSelector (H : (ZMod 2)[X]) :
+    ∃ P : Scalar, (P 0 0).map (residueMap 2) = rule H := by sorry
+
+theorem degreeProducts :
+    21 = ∏ i : Bool, (2^degrees21 i - 1) ∧
+    651 = ∏ i : Fin 3, (2^degrees651 i - 1) := by sorry
+
+theorem subsetSums21 : Injective (orbitMass degrees21) := by sorry
+
+theorem subsetSums651 : ¬Injective (orbitMass degrees651) := by sorry
+
+theorem unequalConstruction {I : Type} [Fintype I] {b : ℕ} [NeZero b] {d : I → ℕ} (o : Orders b d) :
+    ∃ T : Tower 2,
+      let _ := T.field.toField
+      ∃ (_ : CharP (T.R 1) 2) (Z : Roots (T.R 1) b) (c : Choice (T.R 1) b d)
+        (H : (ZMod 2)[X]) (P : Scalar) (g : LiftData 2 b b I T.Limit (T.R 1)),
+        let G := gridDet (T.e 1) (coeffLevels (Signed.returnSymbol P) 1)
+        c.Selects H ∧ (P 0 0).map (residueMap 2) = rule H ∧
+        g.red = T.red ∧ (∀ z a, T.proj a (g.incl z) = ((scalarProjection 2 a z).val : T.R a)) ∧
+        g.d = d ∧ (∀ i, g.red (g.x i) = c.x i) ∧ (∀ i, g.red (g.y i) = 1+c.x i) ∧
+        G = scalarTime (reduction (T.R 1) H) ∧
+        (∀ i, value G (g.red (g.x i)) (g.red (g.y i)) = 0) ∧
+        (∀ x y, x^b = 1 → y^b = 1 → value G x y = 0 →
+          ∃ i, ∃ k : Fin (g.d i), g.red (g.x i)^(2^k.val) = x ∧ g.red (g.y i)^(2^k.val) = y) ∧
+        (∀ i j, independentAt 2 G (Z.val i) (Z.val j)) ∧
+        (∀ x y, x^b = 1 → y^b = 1 → independentAt 2 G x y) ∧
+        g.good (Signed.returnSymbol P) ∧
+        ∀ r : I → Option (Signs × Option ℕ),
+          (∃ B : Strip b (Fin 1) (Integral 2), ∀ i, Family.matchesRecord 2 (r i)
+            (pairedDet g Prod.fst Prod.snd (Signed.returnSymbol (P + 2 • Signed.expandLine B)) i)) ↔
+          ∀ i, r i = none → 4 < 2^d i := by sorry
+
+theorem exampleTwentyOne :
+    (∃ T : Tower 2,
+      let _ := T.field.toField
+      ∃ (_ : CharP (T.R 1) 2) (Z : Roots (T.R 1) 21) (c : Choice (T.R 1) 21 degrees21)
+        (H : (ZMod 2)[X]) (P : Scalar) (g : LiftData 2 21 21 Bool T.Limit (T.R 1)),
+        let G := gridDet (T.e 1) (coeffLevels (Signed.returnSymbol P) 1)
+        c.Selects H ∧ (P 0 0).map (residueMap 2) = rule H ∧
+        g.red = T.red ∧ (∀ z a, T.proj a (g.incl z) = ((scalarProjection 2 a z).val : T.R a)) ∧
+        g.d = degrees21 ∧ (∀ i, g.red (g.x i) = c.x i) ∧ (∀ i, g.red (g.y i) = 1+c.x i) ∧
+        G = scalarTime (reduction (T.R 1) H) ∧
+        (∀ i, value G (g.red (g.x i)) (g.red (g.y i)) = 0) ∧
+        (∀ x y, x^21 = 1 → y^21 = 1 → value G x y = 0 →
+          ∃ i, ∃ k : Fin (g.d i), g.red (g.x i)^(2^k.val) = x ∧ g.red (g.y i)^(2^k.val) = y) ∧
+        (∀ i j, independentAt 2 G (Z.val i) (Z.val j)) ∧
+        (∀ x y, x^21 = 1 → y^21 = 1 → independentAt 2 G x y) ∧
+        g.good (Signed.returnSymbol P) ∧
+        ∀ r : Bool → Option (Signs × Option ℕ),
+          (∃ B : Strip 21 (Fin 1) (Integral 2), ∀ i, Family.matchesRecord 2 (r i)
+            (pairedDet g Prod.fst Prod.snd (Signed.returnSymbol (P + 2 • Signed.expandLine B)) i)) ↔
+          ∀ i, r i = none → 4 < 2^degrees21 i) ∧
+    ∀ (J : ℕ → Prop), J 0 → ∀ M, determinesLayers degrees21 J M ↔
+      M first ∧ M second ∧ M total := by sorry
+
+theorem exampleSixFiftyOne :
+    (∃ T : Tower 2,
+      let _ := T.field.toField
+      ∃ (_ : CharP (T.R 1) 2) (Z : Roots (T.R 1) 651) (c : Choice (T.R 1) 651 degrees651)
+        (H : (ZMod 2)[X]) (P : Scalar) (g : LiftData 2 651 651 (Fin 3) T.Limit (T.R 1)),
+        let G := gridDet (T.e 1) (coeffLevels (Signed.returnSymbol P) 1)
+        c.Selects H ∧ (P 0 0).map (residueMap 2) = rule H ∧
+        g.red = T.red ∧ (∀ z a, T.proj a (g.incl z) = ((scalarProjection 2 a z).val : T.R a)) ∧
+        g.d = degrees651 ∧ (∀ i, g.red (g.x i) = c.x i) ∧ (∀ i, g.red (g.y i) = 1+c.x i) ∧
+        G = scalarTime (reduction (T.R 1) H) ∧
+        (∀ i, value G (g.red (g.x i)) (g.red (g.y i)) = 0) ∧
+        (∀ x y, x^651 = 1 → y^651 = 1 → value G x y = 0 →
+          ∃ i, ∃ k : Fin (g.d i), g.red (g.x i)^(2^k.val) = x ∧ g.red (g.y i)^(2^k.val) = y) ∧
+        (∀ i j, independentAt 2 G (Z.val i) (Z.val j)) ∧
+        (∀ x y, x^651 = 1 → y^651 = 1 → independentAt 2 G x y) ∧
+        g.good (Signed.returnSymbol P) ∧
+        ∀ r : (Fin 3) → Option (Signs × Option ℕ),
+          (∃ B : Strip 651 (Fin 1) (Integral 2), ∀ i, Family.matchesRecord 2 (r i)
+            (pairedDet g Prod.fst Prod.snd (Signed.returnSymbol (P + 2 • Signed.expandLine B)) i)) ↔
+          ∀ i, r i = none → 4 < 2^degrees651 i) ∧
+    ∀ (J : ℕ → Prop), J 0 → ∀ M, determinesLayers degrees651 J M ↔
+      M first ∧ M second ∧ M total ∧ M common := by sorry
+
+theorem arrayKernel {m n d : ℕ} (u : Array2 (ZMod m) n d) :
+    matrixAct (BinaryReturn.matrix (ZMod m)) (fun _ => u) = 0 ↔
+      ∀ t, u (t+1) = step (u t) := by sorry
+
+theorem recordTime (m n d : ℕ) [NeZero d] :
+    ∃ E : {x : Word m n // IsPeriodicPt step d x} ≃
+      {u : Array2 (ZMod m) n d // matrixAct (BinaryReturn.matrix (ZMod m)) (fun _ => u) = 0},
+      ∀ x (t : ZMod d), (E x).val t = step^[t.val] x.val := by sorry
+
+theorem wildCollision {R K : Type} [CommRing R] [Field K] {n p : ℕ} (π : R →+* K) (hp : p.Prime) [CharP K p] [NeZero n]
+    (hd : p ∣ n) (z : Fin n → R) (hz : ∀ i, z i ^ n = 1) :
+    ∃ i j, i ≠ j ∧ π (z i) = π (z j) := by sorry
+
+theorem wildFailure {R K : Type} [CommRing R] [Field K] {n d p : ℕ} (π : R →+* K) (hp : p.Prime) [CharP K p] [NeZero n] [NeZero d]
+    (hd : p ∣ n ∨ p ∣ d) (z : Fin n → R) (w : Fin d → R)
+    (hz : ∀ i, z i ^ n = 1) (hw : ∀ j, w j ^ d = 1) :
+    ¬ Surjective (integralFourier z w) := by sorry
+
+theorem tameOrders {n d p : ℕ} [NeZero n] [NeZero d] (hp : p.Prime) (hn : Nat.Coprime n p) (hd : Nat.Coprime d p) :
+    ∃ (T : Tower p) (z : Roots T.Limit n) (w : Roots T.Limit d)
+      (L : Array2 T.Limit n d ≃ₗ[T.Limit] (Charts n d → T.Limit)),
+      (∀ u, L u = integralFourier z.val w.val u) ∧
+      ∀ u i j, L (fun t a => u t (a+1)) (i,j) = z.val i * L u (i,j) ∧
+        L (fun t => u (t+1)) (i,j) = w.val j * L u (i,j) := by sorry
+
+theorem sixVanishing {K : Type} [Field K] [CharZero K] {x : K} (hx : x^6 = 1) :
+    (∃ y : K, y^6 = 1 ∧ y-1-x = 0) ↔ x^3 = 1 ∧ x ≠ 1 := by sorry
+
+theorem sixSystemExists : Nonempty FourierSix.System := by sorry
+
+theorem sixRootResidue (A : FourierSix.System) (i : Site) : A.T.red (A.root i) = A.z.val i.1 := by sorry
+
+theorem sixRoots (A : FourierSix.System) (i : Site) : A.root i ^ 6 = 1 := by sorry
+
+theorem sixDistinct (A : FourierSix.System) : Injective A.root := by sorry
+
+theorem sixExceptions (A : FourierSix.System) : A.exceptional.card = 2 := by sorry
+
+theorem sixLiftPair (A : FourierSix.System) {c : Charts 3 3} (h : c ∈ A.exceptional) : A.u c.2 = -(1+A.u c.1) := by sorry
+
+theorem sixUnitDepth (A : FourierSix.System) {x : A.T.Limit} (hx : IsUnit x) :
+    scalarDepth (fun a => A.T.proj a x) = some 0 := by sorry
+
+theorem sixTwiceDepth (A : FourierSix.System) {x : A.T.Limit} (hx : IsUnit x) :
+    scalarDepth (fun a => A.T.proj a (2*x)) = some 1 := by sorry
+
+theorem sixDepths (A : FourierSix.System) (c : Charts 3 3) (s : Bool × Bool) :
+    A.depth c s = if c ∈ A.exceptional then
+      (if s = (false,true) then none else some 1) else some 0 := by sorry
+
+theorem sixSpectrum (A : FourierSix.System) :
+    A.multiplicity (some 0) = 28 ∧ A.multiplicity (some 1) = 6 ∧ A.multiplicity none = 2 := by sorry
+
+theorem sixComparison (A : FourierSix.System) :
+    let smith := List.replicate 32 (some 0) ++ [some 1,some 1,none,none]
+    let spectrum := List.replicate (A.multiplicity (some 0)) (some 0) ++
+      List.replicate (A.multiplicity (some 1)) (some 1) ++ List.replicate (A.multiplicity none) none
+    globalCount 6 6 (BinaryReturn.matrix (ZMod 4)) = 2^(truncMass 2 smith) ∧
+      2^(truncMass 2 smith) = 64 ∧ 2^(truncMass 2 spectrum) = 1024 ∧
+      fixedCount 4 6 6 = 64 ∧ jointCount 4 6 2 6 = 192 := by sorry
+
+theorem sixDiagonal (A : FourierSix.System) :
+    ∃ (K : Type) (_ : Field K) (ι : A.T.Limit →+* K) (z : Roots K 6)
+      (e : Fin 6 ≃ FourierSix.Site) (L : Array2 K 6 6 ≃ₗ[K] (Charts 6 6 → K)),
+      Injective ι ∧ (∀ j, z.val j = ι (A.root (e j))) ∧
+      (∀ u, L u = integralFourier z.val z.val u) ∧
+      (∀ (x : Fin 1 → Array2 K 6 6) (c : Charts 3 3) (s : Bool × Bool),
+        let j : Charts 6 6 := (e.symm (c.1,s.1), e.symm (c.2,s.2))
+        L (matrixAct (BinaryReturn.matrix K) x 0) j =
+          ι (A.valueAt c s) * L (x 0) j) ∧
+      ∀ (c : Charts 3 3) (s : Bool × Bool),
+        ι (A.valueAt c s) = 0 ↔ c ∈ A.exceptional ∧ s = (false,true) := by sorry
+
+theorem sixWitness :
+    ∃ A : FourierSix.System,
+      (∀ e : Fin 6 ≃ FourierSix.Site,
+        ¬Surjective (integralFourier (A.root ∘ e) (A.root ∘ e))) ∧
+      (∃ (K : Type) (_ : Field K) (ι : A.T.Limit →+* K) (z : Roots K 6)
+          (e : Fin 6 ≃ FourierSix.Site) (L : Array2 K 6 6 ≃ₗ[K] (Charts 6 6 → K)),
+          Injective ι ∧ (∀ j, z.val j = ι (A.root (e j))) ∧
+          (∀ u, L u = integralFourier z.val z.val u) ∧
+          (∀ (x : Fin 1 → Array2 K 6 6) (c : Charts 3 3) (s : Bool × Bool),
+            let j : Charts 6 6 := (e.symm (c.1,s.1), e.symm (c.2,s.2))
+            L (matrixAct (BinaryReturn.matrix K) x 0) j =
+              ι (A.valueAt c s) * L (x 0) j) ∧
+          ∀ (c : Charts 3 3) (s : Bool × Bool),
+            ι (A.valueAt c s) = 0 ↔ c ∈ A.exceptional ∧ s = (false,true)) ∧
+      (A.multiplicity (some 0) = 28 ∧ A.multiplicity (some 1) = 6 ∧ A.multiplicity none = 2) ∧
+      let smith := List.replicate 32 (some 0) ++ [some 1,some 1,none,none]
+      let spectrum := List.replicate (A.multiplicity (some 0)) (some 0) ++
+        List.replicate (A.multiplicity (some 1)) (some 1) ++ List.replicate (A.multiplicity none) none
+      KernelProfile 2 1 36 (fun a => globalCount 6 6 (BinaryReturn.matrix (ZMod (2^a)))) smith ∧
+      globalCount 6 6 (BinaryReturn.matrix (ZMod 4)) = 2^(truncMass 2 smith) ∧
+        2^(truncMass 2 smith) = 64 ∧ 2^(truncMass 2 spectrum) = 1024 ∧
+        fixedCount 4 6 6 = 64 ∧ jointCount 4 6 2 6 = 192 := by sorry
 end DucciClaims

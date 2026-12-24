@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers examples over two, three and five and the perturbation at five.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/106ccab7d33f0cb951fa39aefce476e8cbd2749f)
+This comparison covers unequal orbit sizes, return arrays and the sixth-root spectrum.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/a7351a24144b7ea0ddc43369f4768af34aea91cd)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

@@ -7,12 +7,18 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.Ideal.Quotient.Basic
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
+
 /-!
-# Sharp precision of simultaneous lifts
-The two lists compared here are defined by their rank and their kernel
-counts on the original matrices over every prime power. The criterion
-uses signed determinant tests only at the given input precision.
+# Computing the initial list at finite precision
+
+Fix an unramified tower with residue degree f and two integral series h and z.
+The first series has finite order w in the residue field. The profile specifies
+the rank and all kernel counts, with none representing an infinite exponent.
+An integral run records the short remainder at each step. A finite trace
+operates in the ring of precision a. The last two indices record the normalized
+kernel logarithm and the number of recursive steps.
 -/
+
 @[expose] public section
 namespace Ducci
 open Function PowerSeries
@@ -21,46 +27,6 @@ def truncMass (a : ℕ) (es : List (Option ℕ)) := (es.map fun e => min a (e.ge
 /-- Reduction by one digit in the scalar ring. -/
 noncomputable def primeDrop (p a : ℕ) : ZMod (p^(a+1)) →+* ZMod (p^a) :=
   ZMod.castHom (show p^a ∣ p^(a+1) from pow_dvd_pow p (Nat.le_succ a)) _
-namespace Grid
-noncomputable section
-/-- A complete set of b-th roots of unity separated by unit differences. -/
-structure Roots (R : Type*) [CommRing R] (b : ℕ) where
-  val : Fin b → R
-  pow_eq_one : ∀ i, val i ^ b = 1
-  separated : ∀ i j, i ≠ j → IsUnit (val i - val j)
-/-- Two cyclic coordinates, time followed by space. -/
-abbrev Array2.{u_2} (R : Type u_2) (n d : ℕ) := ZMod d → ZMod n → R
-/-- Inner polynomial in space, outer polynomial in time. -/
-abbrev Symbol2.{u_2} (R : Type u_2) [CommRing R] := Polynomial (Polynomial R)
-variable {R : Type*} [CommRing R] {b t : ℕ}
-/-- Forward translation by the two exponents of each monomial. -/
-def act {n d : ℕ} (P : Symbol2 R) (x : Array2 R n d) : Array2 R n d :=
-  P.sum fun j f => f.sum fun i c => fun t a => c * x (t+j) (a+i)
-/-- Apply a coefficient homomorphism in both polynomial variables. -/
-def mapSymbol {S : Type*} [CommRing S] (φ : R →+* S) : Symbol2 R →+* Symbol2 S :=
-  Polynomial.mapRingHom (Polynomial.mapRingHom φ)
-variable {I : Type*} [Fintype I]
-/-- Matrix polynomial acting on an array for each component. -/
-def matrixAct {n d : ℕ} (A : Matrix I I (Symbol2 R)) (x : I → Array2 R n d) :
-    I → Array2 R n d := fun i => ∑ j, act (A i j) (x j)
-/-- Number of arrays killed by the original matrix action. -/
-def globalCount (n d : ℕ) (A : Matrix I I (Symbol2 R)) :=
-  Nat.card {x : I → Array2 R n d // matrixAct A x = 0}
-/-- Evaluate at the spatial root ζ and time root η. -/
-def value (P : Symbol2 R) (ζ η : R) := (P.eval (Polynomial.C η)).eval ζ
-/-- Test the admissible sign pairs at precision a, allowing a minus sign
-only at two and only along an axis with positive valuation. -/
-def signedValueZero (p s r : ℕ) (P : Symbol2 R) (ζ η : R) : Prop :=
-  (value P ζ η = 0) ∨ (p = 2 ∧ 0 < r ∧ value P ζ (-η) = 0) ∨
-    (p = 2 ∧ 0 < s ∧ value P (-ζ) η = 0) ∨ (p = 2 ∧ 0 < s ∧ 0 < r ∧ value P (-ζ) (-η) = 0)
-/-- At each zero the logarithmic derivatives are independent over the prime field. -/
-def independentAt (p : ℕ) (P : Symbol2 R) (ζ η : R) : Prop :=
-  value P ζ η = 0 →
-    η * value P.derivative ζ η ≠ 0 ∧ ∀ c : R, c = c^p →
-      ζ * (P.eval (Polynomial.C η)).derivative.eval ζ + c * (η * value P.derivative ζ η) ≠ 0
-end
-end Grid
-
 /-- Rank and kernel sizes prescribed by an exponent list at every precision. -/
 def KernelProfile (p d w : ℕ) (N : ℕ → ℕ) (xs : List (Option ℕ)) : Prop :=
   xs.length = w ∧ ∀ a, N a = p^(d*truncMass a xs)
@@ -87,23 +53,6 @@ structure Tower (p : ℕ) where
   co : DigitCoordinates p f π e
   field : IsField (R 1)
 attribute [instance] Tower.ring
-/-- The inverse limit of the prime power residue rings. -/
-def integralSubring (p : ℕ) : Subring (∀ a, ZMod (p^a)) where
-  carrier := {x | ∀ a, primeDrop p a (x (a+1)) = x a}
-  zero_mem' _ := map_zero _
-  one_mem' _ := map_one _
-  add_mem' {x y} hx hy a := by
-    change primeDrop p a (x (a+1) + y (a+1)) = x a + y a
-    rw [map_add,hx a,hy a]
-  neg_mem' {x} hx a := by
-    change primeDrop p a (-x (a+1)) = -x a
-    rw [map_neg,hx a]
-  mul_mem' {x y} hx hy a := by
-    change primeDrop p a (x (a+1) * y (a+1)) = x a * y a
-    rw [map_mul,hx a,hy a]
-/-- Ring of p-adic integers represented by compatible residues. -/
-abbrev Integral (p : ℕ) := ↥(integralSubring p)
-
 namespace Tower
 variable {p : ℕ} (T : Tower p)
 
@@ -123,216 +72,301 @@ def limitSubring : Subring (∀ a, T.R a) where
     rw [map_mul,hx a,hy a]
 
 abbrev Limit := ↥T.limitSubring
-
-end Tower
-end
-end Grid
-namespace LiftRealization
-open Polynomial
-noncomputable section
-/-- Coefficients with spatial degree below b and time degree below t. -/
-abbrev Rectangle.{u_5,u_6} (b t : ℕ) (N : Type u_5) (R : Type u_6) := Matrix N N (Fin b × Fin t → R)
-abbrev Strip.{u_5,u_6} (b : ℕ) (N : Type u_5) (R : Type u_6) := Matrix N N (Fin b → R)
-namespace Signed
-section
-variable {b t : ℕ} {I L S N C : Type*} [CommRing C] [Fintype N] [DecidableEq N]
-/-- Expand the bounded array using monomials X^i Y^j with i < b and j < t. -/
-def expandBox (B : Rectangle b t N C) : Matrix N N (Polynomial (Polynomial C)) :=
-  Matrix.of fun r u => ∑ e : Fin b × Fin t,
-    monomial e.2.val (monomial e.1.val (B r u e))
-
-def expandLine (B : Strip b N C) : Matrix N N (Polynomial C) :=
-  Matrix.of fun r u => ∑ e : Fin b, monomial e.val (B r u e)
-end
-end Signed
-end
-end LiftRealization
-end Ducci
-namespace Ducci
-
-noncomputable section
-
-namespace Grid
-
-open Function Finset
-
-/-! Eliminate the time shift in the matrix YI-P(X). We first work
-over an arbitrary commutative ring, without a slope hypothesis. -/
-
-variable {R : Type*} [CommRing R] {n d : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
-
-def timeSymbol (P : Matrix I I (Polynomial R)) : Matrix I I (Symbol2 R) :=
-  Matrix.diagonal (fun _ => Polynomial.X) - Polynomial.C.mapMatrix P
-
-/-- P evaluated on the forward spatial shift. -/
-def spatialAct (P : Matrix I I (Polynomial R)) (x : I → ZMod n → R) : I → ZMod n → R :=
-  fun i => ∑ j, (P i j).sum fun k c => fun a => c * x j (a+k)
-
-/-- P(S_n)^d - I on the original labelled states. -/
-def returnAct (d : ℕ) (P : Matrix I I (Polynomial R)) (x : I → ZMod n → R) :
-    I → ZMod n → R :=
-  (spatialAct P)^[d] x - x
-
-def returnCount (n d : ℕ) (P : Matrix I I (Polynomial R)) :=
-  Nat.card {x : I → ZMod n → R // returnAct d P x = 0}
-end Grid
-end
-end Ducci
-
-namespace DucciClaims
-open Ducci Ducci.Grid Ducci.LiftRealization Function
-open scoped Classical
-noncomputable section
-/-- Projection to precision a. -/
-def scalarProjection (p a : ℕ) : Integral p →+* ZMod (p^a) where
+def proj (a : ℕ) : T.Limit →+* T.R a where
   toFun x := x.1 a
   map_add' _ _ := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
   map_one' := rfl
-/-- Reduce the entries of an integral matrix polynomial at each precision. -/
-def coeffLevels {p : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
-    (A : Matrix I I (Symbol2 (Integral p))) (a : ℕ) := (mapSymbol (scalarProjection p a)).mapMatrix A
 
-/-- Coefficient reduction for the one-variable return family. -/
-def lineLevels {p : ℕ} {J : Type} [Fintype J] [DecidableEq J]
-    (P : Matrix J J (Polynomial (Integral p))) (a : ℕ) :=
-  (Polynomial.mapRingHom (scalarProjection p a)).mapMatrix P
+abbrev red : T.Limit →+* T.R 1 := T.proj 1
+end Tower
 end
-/-- The determinant extended to the coefficient ring using its scalar map.
-The additive coordinates imply that the scalar map factors through ZMod (p^a). -/
-noncomputable def gridDet {R : Type*} [CommRing R] {p f a : ℕ} {I : Type*}
-    [Fintype I] [DecidableEq I] (e : R ≃+ (Fin f → ZMod (p^a)))
-    (A : Matrix I I (Symbol2 (ZMod (p^a)))) : Symbol2 R :=
-  mapSymbol (ZMod.castHom (ringChar.dvd (show ((p^a : ℕ) : R) = 0 by
-    have h : (p^a : ℕ) • (1:R) = 0 := by
-      apply e.injective
-      rw [map_nsmul,map_zero]
-      funext i
-      simp only [Pi.smul_apply,nsmul_eq_mul,ZMod.natCast_self,zero_mul,Pi.zero_apply]
-    simpa [nsmul_eq_mul] using h)) R) A.det
+end Grid
 
-/-- N is the cap on the terminal depth. None keeps the full list. -/
-def cap (shift : ℕ) (N e : Option ℕ) : Option ℕ :=
-  N.elim e (fun k => some (min (shift+k) (e.getD (shift+k))))
-/-- Equality up to permutation after truncation at s+r+N. -/
-def agree (s r : ℕ) (N : Option ℕ) (xs ys : List (Option ℕ)) : Prop :=
-  (xs.map (cap (s+r) N)).Perm (ys.map (cap (s+r) N))
+section
+variable {R : Type*} [CommRing R]
+/-- Quotient by the principal ideal generated by h. -/
+abbrev SeriesBlock (h : PowerSeries R) := PowerSeries R ⧸ Ideal.span {h}
+/-- Canonical projection to the power series quotient. -/
+noncomputable def blockMap (h : PowerSeries R) : PowerSeries R →+* SeriesBlock h :=
+  Ideal.Quotient.mk (Ideal.span {h})
+end
+/-- Kernel size of multiplication by z modulo h. -/
+noncomputable def blockCount {R : Type*} [CommRing R] (h z : PowerSeries R) :=
+  Nat.card {x : SeriesBlock h // blockMap h z*x = 0}
+/-- Add one to each finite exponent and retain infinite exponents. -/
+def raiseEntries (xs : List (Option ℕ)) := xs.map (Option.map Nat.succ)
+section
+variable {R : Type*} [CommRing R]
+/-- The reduction has order w over a local ring with maximal ideal (c). -/
+def InitialOrder (c : R) (w : ℕ) (h : PowerSeries R) : Prop :=
+  IsUnit (coeff w h) ∧ ∀ j < w, c ∣ coeff j h
 
+noncomputable def shortSeries (w : ℕ) : (Fin w → R) →ₗ[R] PowerSeries R where
+  toFun x := PowerSeries.mk fun j => if hj : j < w then x ⟨j,hj⟩ else 0
+  map_add' x y := by
+    apply PowerSeries.ext
+    intro i
+    rw [map_add,coeff_mk,coeff_mk,coeff_mk]
+    split <;> simp
+  map_smul' r x := by
+    apply PowerSeries.ext
+    intro i
+    simp only [RingHom.id_apply,coeff_smul,coeff_mk]
+    split <;> simp
+noncomputable def shortMap (w : ℕ) (h : PowerSeries R) :
+    (Fin w → R) →ₗ[R] SeriesBlock h :=
+  (Ideal.Quotient.mkₐ R (Ideal.span {h})).toLinearMap.comp (shortSeries w)
+end
+/-- Trace of precision drops and exchanges of smaller order.
+The final two indices record the accumulated order and step count. -/
+inductive KernelTrace {R : ℕ → Type*} [∀ a, CommRing (R a)]
+    (p : ℕ) (π : ∀ a, R (a+1) →+* R a) :
+    (a w : ℕ) → PowerSeries (R a) → PowerSeries (R a) → ℕ → ℕ → Prop
+  | done {w} {h z : PowerSeries (R 0)} : KernelTrace p π 0 w h z 0 0
+  | drop {a w m n} {h z D : PowerSeries (R (a+1))}
+      (dvd : h ∣ z-(p:PowerSeries (R (a+1)))*D)
+      (tail : KernelTrace p π a w (PowerSeries.map (π a) h) (PowerSeries.map (π a) D) m n) :
+      KernelTrace p π (a+1) w h z (w+m) (n+1)
+  | swap {a w v m n} {h z T : PowerSeries (R (a+1))}
+      (lt : v < w) (dvd : h ∣ z-T) (ord : InitialOrder (p:R (a+1)) v T)
+      (tail : KernelTrace p π (a+1) v T h m n) :
+      KernelTrace p π (a+1) w h z m (n+1)
+/-- Truncate a series before degree n. -/
+noncomputable def seriesPrefix {R : Type*} [CommRing R] (n : ℕ) (z : PowerSeries R) :=
+  PowerSeries.mk fun i => if i < n then coeff i z else 0
+/-- Number of exponents strictly greater than a. -/
+def aboveLevel (a : ℕ) (es : List (Option ℕ)) : ℕ :=
+  (es.map fun e => if a < e.getD (a+1) then 1 else 0).sum
 
-variable {p b t : ℕ} {J I : Type} [Fintype J] [DecidableEq J]
+/-- Cap every exponent, including infinity, at the requested precision. -/
+def capEntries (a : ℕ) (xs : List (Option ℕ)) :=
+  xs.map fun x => some (min a (x.getD a))
+end Ducci
 
-/-- Project a compatible tower element directly to its a-th component. -/
-noncomputable def projectionAt (T : Tower p) (a : ℕ) : T.Limit →+* T.R a where
-  toFun z := z.val a
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-  map_zero' := rfl
-  map_one' := rfl
+namespace Ducci.DiagonalStep
+noncomputable section
+open PowerSeries Grid Function
+variable {p : ℕ} (T : Tower p) (hp : p.Prime)
 
-/-- The representative lifts must follow all Frobenius orbits, with exact
-periods, and include only zeros on the specified residue grid. -/
-def zeroOrbits (T : Tower p) (b t : ℕ) (G : Symbol2 (T.R 1))
-    (x y : I → T.Limit) (d : I → ℕ) : Prop :=
-  (∀ i, x i ^ b = 1 ∧ y i ^ t = 1 ∧ value G (projectionAt T 1 (x i)) (projectionAt T 1 (y i)) = 0) ∧
-  (∀ i, 0 < d i ∧ projectionAt T 1 (x i) ^ (p^d i) = projectionAt T 1 (x i) ∧
-      projectionAt T 1 (y i) ^ (p^d i) = projectionAt T 1 (y i)) ∧
-  (∀ i j (k : Fin (d j)), projectionAt T 1 (x i) = projectionAt T 1 (x j) ^ (p^k.val) →
-      projectionAt T 1 (y i) = projectionAt T 1 (y j) ^ (p^k.val) → i = j ∧ k.val = 0) ∧
-  (∀ a c, a^b = 1 → c^t = 1 → value G a c = 0 →
-      ∃ i, ∃ k : Fin (d i), projectionAt T 1 (x i)^(p^k.val) = a ∧ projectionAt T 1 (y i)^(p^k.val) = c)
+def profile (w : ℕ) (h g : ∀ a, PowerSeries (T.R a)) (xs : List (Option ℕ)) :=
+  KernelProfile p T.f w (fun a => blockCount (h a) (g a)) xs
+end
+end Ducci.DiagonalStep
 
-/-- A missing cap exceeds every finite bound. -/
-def within (N : Option ℕ) (k : ℕ) := N.getD (k+1) ≤ k
+namespace Ducci.FiniteStart
+noncomputable section
 
-/-- At h=1 the nonempty all-size-two grid at positive dyadic orders
-forces the second digit. At h≥2 a finite restriction is needed precisely
-when an admitted determinant vanishes at precision h. -/
-def sharpBound (T : Tower p) (A : Matrix J J (Symbol2 (Integral p)))
-    (x y : I → T.Limit) (d : I → ℕ) (h s r : ℕ) (N : Option ℕ) : Prop :=
-  (h = 1 → Nonempty I →
-    within N (if p = 2 ∧ 0 < s ∧ 0 < r ∧ ∀ i, d i = 2 then 2 else 1)) ∧
-  (2 ≤ h → (∃ i, signedValueZero p s r (gridDet (T.e h) (coeffLevels A h))
-    (projectionAt T h (x i)) (projectionAt T h (y i))) → within N h)
+open Grid PowerSeries Function
+variable {p : ℕ} (T : Tower p) (hp : Nat.Prime p)
 
-/-- Compare the kernel profiles on all pairs of symbols in C. -/
-def matrixAgreement (b t s r : ℕ) (C : Matrix J J (Symbol2 (Integral p)) → Prop)
-    (N : Option ℕ) :=
-  ∀ A, C A → ∀ B, C B → ∀ xs ys,
-    KernelProfile p 1 (Fintype.card J * (b*p^s) * (t*p^r))
-      (fun a => globalCount (b*p^s) (t*p^r) (coeffLevels A a)) xs →
-    KernelProfile p 1 (Fintype.card J * (b*p^s) * (t*p^r))
-      (fun a => globalCount (b*p^s) (t*p^r) (coeffLevels B a)) ys →
-    agree s r N xs ys
+/-! The two inputs are unrestricted integral power series. A width is
+    required only for the first one. Counts use the residue degree of T. -/
 
-/-- Compare the profiles on the actual spatial return matrices. -/
-def lineAgreement (b t s r : ℕ) (C : Matrix J J (Polynomial (Integral p)) → Prop)
-    (N : Option ℕ) :=
-  ∀ P, C P → ∀ Q, C Q → ∀ xs ys,
-    KernelProfile p 1 (Fintype.card J * (b*p^s))
-      (fun a => returnCount (b*p^s) (t*p^r) (lineLevels P a)) xs →
-    KernelProfile p 1 (Fintype.card J * (b*p^s))
-      (fun a => returnCount (b*p^s) (t*p^r) (lineLevels Q a)) ys →
-    agree s r N xs ys
+/- The single file also contains Tower.proj. Name the subsemiring witness
+    of the second module explicitly to keep both projections independent. -/
+set_option linter.auxLemma false in
+theorem atLevel._proof_1 :
+    @SubsemiringClass (Subring (∀ a, T.R a)) (∀ a, T.R a)
+      (@NonAssocRing.toNonAssocSemiring _ Pi.nonAssocRing) _ :=
+  SubringClass.toSubsemiringClass
 
-/-- Intermediate families may contain any lifts within the class, provided
-they contain all bounded perturbations of the base polynomial. -/
-def allPrecisionFamilies (T : Tower p) (b t : ℕ) (A : Matrix J J (Symbol2 (Integral p)))
-    (x y : I → T.Limit) (d : I → ℕ) :=
-  ∀ h, 0 < h → ∀ s r N,
-    let bound := sharpBound T A x y d h s r N
-    (∀ C : Matrix J J (Symbol2 (Integral p)) → Prop,
-      (∀ B, C B → coeffLevels B h = coeffLevels A h) →
-      (∀ B : Rectangle b t J (Integral p), C (A + (p^h:ℕ) • Signed.expandBox B)) →
-      (matrixAgreement b t s r C N ↔ bound)) ∧
-    (∀ P : Matrix J J (Polynomial (Integral p)), A = timeSymbol P →
-      ∀ C : Matrix J J (Polynomial (Integral p)) → Prop,
-      (∀ Q, C Q → lineLevels Q h = lineLevels P h) →
-      (∀ B : Strip b J (Integral p), C (P + (p^h:ℕ) • Signed.expandLine B)) →
-      (lineAgreement b t s r C N ↔ bound))
+set_option linter.auxLemma false in
+abbrev atLevel (h : PowerSeries T.Limit) (a : ℕ) :=
+  @PowerSeries.map T.Limit
+    (@CommSemiring.toSemiring _ (@SubsemiringClass.toCommSemiring _ T.limitSubring _ _ _
+      (atLevel._proof_1 T))) (T.R a) _ (T.proj a) h
 
-/-- The splitting-grid statement includes existence of actual profiles,
-so comparisons at suppressed and at unrestricted caps use the same lists. -/
-def precisionOnGrid (T : Tower p) (b t : ℕ) :=
-  ∀ {K : Type} [Fintype K] [DecidableEq K] [Nonempty K]
-      (A : Matrix K K (Symbol2 (Integral p))),
-    let G := gridDet (T.e 1) (coeffLevels A 1)
-    (∀ a c : T.R 1, a^b = 1 → c^t = 1 → independentAt p G a c) →
-    (∀ s r, ∃ xs, KernelProfile p 1 (Fintype.card K * (b*p^s) * (t*p^r))
-      (fun j => globalCount (b*p^s) (t*p^r) (coeffLevels A j)) xs) ∧
-    (∀ P : Matrix K K (Polynomial (Integral p)), A = timeSymbol P →
-      ∀ s r, ∃ xs, KernelProfile p 1 (Fintype.card K * (b*p^s))
-        (fun j => returnCount (b*p^s) (t*p^r) (lineLevels P j)) xs) ∧
-    ∃ (I : Type) (_ : Fintype I) (x y : I → T.Limit) (d : I → ℕ),
-      zeroOrbits T b t G x y d ∧ allPrecisionFamilies T b t A x y d
+abbrev Profile (w : ℕ) (h z : PowerSeries T.Limit) (xs : List (Option ℕ)) :=
+  DiagonalStep.profile T w (atLevel T h) (atLevel T z) xs
 
-/-- Uniform criterion for both complete congruence classes. -/
-theorem sharpPrecision [Nonempty J] (hp : p.Prime) [NeZero b] [NeZero t]
-    (hb : b.Coprime p) (ht : t.Coprime p) :
-    ∃ T : Tower p, ∀ A : Matrix J J (Symbol2 (Integral p)),
-      let G := gridDet (T.e 1) (coeffLevels A 1)
-      (∀ a c : T.R 1, a^b = 1 → c^t = 1 → independentAt p G a c) →
-      ∃ (I : Type) (_ : Fintype I) (x y : I → T.Limit) (d : I → ℕ),
-        zeroOrbits T b t G x y d ∧
-        ∀ h, 0 < h → ∀ s r N,
-          let bound := sharpBound T A x y d h s r N
-          (matrixAgreement b t s r (fun B => coeffLevels B h = coeffLevels A h) N ↔ bound) ∧
-          (∀ P : Matrix J J (Polynomial (Integral p)), A = timeSymbol P →
-            (lineAgreement b t s r (fun Q => lineLevels Q h = lineLevels P h) N ↔ bound)) := by sorry
+variable {a w m n : ℕ} {h z : PowerSeries T.Limit} {xs ys : List (Option ℕ)}
+/-- Every step records the exact quotient and the unique degree < w
+    remainder before passing to the smaller pair of indices. -/
+inductive Run (T : Tower p) :
+    ℕ → ℕ → PowerSeries T.Limit → PowerSeries T.Limit → ℕ → ℕ → Prop
+  | done {w : ℕ} {h z : PowerSeries T.Limit} : Run T 0 w h z 0 0
+  | drop {a w m n : ℕ} {h z q : PowerSeries T.Limit} {r u : Fin w → T.Limit}
+      (eq : z = h*q + shortSeries w r)
+      (zero : PowerSeries.map T.red (shortSeries w r) = 0)
+      (divide : shortSeries w r = (p:PowerSeries T.Limit)*shortSeries w u)
+      (tail : Run T a w h (shortSeries w u) m n) :
+      Run T (a+1) w h z (w+m) (n+1)
+  | swap {a w v m n : ℕ} {h z q : PowerSeries T.Limit} {r : Fin w → T.Limit}
+      (eq : z = h*q + shortSeries w r)
+      (nonzero : PowerSeries.map T.red (shortSeries w r) ≠ 0)
+      (lt : v < w) (ord : InitialOrder (p:T.Limit) v (shortSeries w r))
+      (tail : Run T (a+1) v (shortSeries w r) h m n) :
+      Run T (a+1) w h z m (n+1)
 
-/-- At every splitting grid, all intermediate families have the sharp
-criterion at every cap and the full profiles exist. -/
-theorem precisionAt (hp : p.Prime) [NeZero b] [NeZero t]
-    (hb : b.Coprime p) (ht : t.Coprime p) (T : Tower p)
-    (Z : Roots (T.R 1) b) (W : Roots (T.R 1) t) :
-    precisionOnGrid T b t := by sorry
+abbrev InputTrace (a w : ℕ) (h z : PowerSeries T.Limit) (m n : ℕ) :=
+  KernelTrace p T.π a w (seriesPrefix (a*w+1) (atLevel T h a))
+    (seriesPrefix (a*w) (atLevel T z a)) m n
+end
+end Ducci.FiniteStart
 
-/-- Supply a single splitting tower, independent of the matrix size and
-of the polynomial, witnessing the full intermediate-family result. -/
-theorem precisionSplit (hp : p.Prime) [NeZero b] [NeZero t]
-    (hb : b.Coprime p) (ht : t.Coprime p) :
-    ∃ (T : Tower p) (Z : Roots (T.R 1) b) (W : Roots (T.R 1) t),
-      (∀ a, a^b = 1 ↔ ∃ i, Z.val i = a) ∧
-      (∀ c, c^t = 1 ↔ ∃ j, W.val j = c) ∧ precisionOnGrid T b t := by sorry
+namespace DucciClaims
+noncomputable section
+open Ducci Ducci.Grid Ducci.FiniteStart PowerSeries Function
+variable {p : ℕ} (T : Tower p) (hp : Nat.Prime p)
+variable {a w m n : ℕ} {h z : PowerSeries T.Limit} {xs ys : List (Option ℕ)}
+variable {u t : PowerSeries T.Limit} {v : ℕ}
 
+include hp in
+theorem finiteStartWidthIff (h : PowerSeries T.Limit) (w : ℕ) :
+    InitialOrder (p:T.Limit) w h ↔ (PowerSeries.map T.red h).order = w := by sorry
+
+include hp in
+theorem finiteStartInitialWidth (hn : (PowerSeries.map T.red h).order < ⊤) :
+    ∃! w : ℕ, InitialOrder (p:T.Limit) w h := by sorry
+
+include hp in
+theorem finiteStartProfileExists (oh : InitialOrder (p:T.Limit) w h) (z : PowerSeries T.Limit) :
+    ∃ xs, Profile T w h z xs := by sorry
+
+include hp in
+theorem finiteStartMassOfCount (pr : Profile T w h z xs)
+    (e : blockCount (atLevel T h a) (atLevel T z a) = p^(T.f*m)) :
+    m = truncMass a xs := by sorry
+
+include hp in
+theorem finiteStartRemainderTest (r : Fin w → T.Limit) :
+    ((PowerSeries.map T.red (shortSeries w r) = 0) ∧
+      ∃ u : Fin w → T.Limit, shortSeries w r = (p:PowerSeries T.Limit)*shortSeries w u) ∨
+    ((PowerSeries.map T.red (shortSeries w r) ≠ 0) ∧
+      ∃ v < w, InitialOrder (p:T.Limit) v (shortSeries w r)) := by sorry
+
+include hp in
+theorem finiteStartRunExists (oh : InitialOrder (p:T.Limit) w h) (z : PowerSeries T.Limit) (a : ℕ) :
+    ∃ m n, Run T a w h z m n := by sorry
+
+theorem finiteStartRunProject (tr : Run T a w h z m n) :
+    KernelTrace p T.π a w (atLevel T h a) (atLevel T z a) m n := by sorry
+
+include hp in
+theorem finiteStartRunSound (tr : Run T a w h z m n) (oh : InitialOrder (p:T.Limit) w h)
+    (pr : Profile T w h z xs) : m = truncMass a xs ∧ n ≤ a+w ∧ m ≤ a*w := by sorry
+
+include hp in
+theorem finiteStartDropProfile (oh : InitialOrder (p:T.Limit) w h)
+    (div : h ∣ z - (p:PowerSeries T.Limit)*u) (py : Profile T w h u ys) :
+    Profile T w h z (raiseEntries ys) := by sorry
+
+include hp in
+theorem finiteStartContentStep (oh : InitialOrder (p:T.Limit) w h)
+    (div : h ∣ z - (p:PowerSeries T.Limit)*u)
+    (px : Profile T w h z xs) (py : Profile T w h u ys) :
+    xs.Perm (raiseEntries ys) ∧ ∀ i, truncMass (i+1) xs = w + truncMass i ys := by sorry
+
+include hp in
+theorem finiteStartExchangeStep (oh : InitialOrder (p:T.Limit) w h)
+    (dv : h ∣ z - t) (ord : InitialOrder (p:T.Limit) v t)
+    (px : Profile T w h z xs) (py : Profile T v t h ys) :
+    ∀ i, truncMass i xs = truncMass i ys := by sorry
+
+include hp in
+theorem finiteStartQuotientPrecision (a : ℕ) (u t : PowerSeries T.Limit) :
+    atLevel T ((p:PowerSeries T.Limit)*u) (a+1) =
+      atLevel T ((p:PowerSeries T.Limit)*t) (a+1) ↔ atLevel T u a = atLevel T t a := by sorry
+
+include hp in
+theorem finiteStartResidueMass (oh : InitialOrder (p:T.Limit) w h)
+    (px : Profile T w h z xs) :
+    (truncMass 1 xs : ℕ∞) = min (w : ℕ∞) (PowerSeries.map T.red z).order := by sorry
+
+theorem finiteStartPrincipalQuotientCard {R : Type*} [CommRing R] (pos : 0 < Nat.card R) (z : R) :
+    Nat.card (R ⧸ Ideal.span {z}) = Nat.card {x : R // z*x = 0} := by sorry
+
+include hp in
+theorem finiteStartSeriesKernel (a : ℕ) (f : PowerSeries T.Limit) :
+    atLevel T f a = 0 ↔ (p:PowerSeries T.Limit)^a ∣ f := by sorry
+
+include hp in
+theorem finiteStartCommonQuotientCard (oh : InitialOrder (p:T.Limit) w h) (pr : Profile T w h z xs)
+    (a : ℕ) :
+    Nat.card (PowerSeries T.Limit ⧸ Ideal.span {(p:PowerSeries T.Limit)^a,h,z}) =
+      p^(T.f*truncMass a xs) := by sorry
+
+theorem finiteStartProjectionPrefix (a n : ℕ) (h : PowerSeries T.Limit) :
+    atLevel T (seriesPrefix n h) a = seriesPrefix n (atLevel T h a) := by sorry
+
+include hp in
+theorem finiteStartTruncateRelations (oh : InitialOrder (p:T.Limit) w h) (z : PowerSeries T.Limit)
+    (ha : 0 < a) :
+    InitialOrder (p:T.Limit) w (seriesPrefix (a*w+1) h) ∧
+    (atLevel T h a ∣ X^(a*w)) ∧
+    Ideal.span {atLevel T h a} = Ideal.span {seriesPrefix (a*w+1) (atLevel T h a)} ∧
+    blockCount (atLevel T h a) (atLevel T z a) =
+      blockCount (seriesPrefix (a*w+1) (atLevel T h a))
+        (seriesPrefix (a*w) (atLevel T z a)) := by sorry
+
+include hp in
+theorem finiteStartFiniteTraceSound (oh : InitialOrder (p:T.Limit) w h) (pr : Profile T w h z xs)
+    (tr : InputTrace T a w h z m n) :
+    m = truncMass a xs ∧ n ≤ a+w ∧ m ≤ a*w := by sorry
+
+include hp in
+theorem finiteStartFiniteTrace (oh : InitialOrder (p:T.Limit) w h) (pr : Profile T w h z xs) (a : ℕ) :
+    ∃ n, Run T a w (seriesPrefix (a*w+1) h) (seriesPrefix (a*w) z) (truncMass a xs) n ∧
+      InputTrace T a w h z (truncMass a xs) n ∧ n ≤ a+w ∧ truncMass a xs ≤ a*w := by sorry
+
+theorem finiteStartXInP (oh : InitialOrder (p:T.Limit) w h) :
+    (p:SeriesBlock h) ∣ blockMap h (X^w) := by sorry
+
+theorem finiteStartRankSplit (xs : List (Option ℕ)) :
+    truncMass 1 xs + xs.count (some 0) = xs.length := by sorry
+
+include hp in
+theorem finiteStartResidueRank (oh : InitialOrder (p:T.Limit) w h) (px : Profile T w h z xs) :
+    xs.count (some 0) =
+      w - (min (w : ℕ∞) (PowerSeries.map T.red z).order).toNat ∧
+    Nat.card (Set.range fun x : SeriesBlock (atLevel T h 1) =>
+      x * blockMap (atLevel T h 1) (atLevel T z 1)) = p^(T.f*xs.count (some 0)) := by sorry
+
+theorem finiteStartFirstDifference (j : ℕ) (xs : List (Option ℕ)) :
+    truncMass (j+1) xs - truncMass j xs = aboveLevel j xs := by sorry
+
+theorem finiteStartRecoverDifferences (len : xs.length = ys.length)
+    (diff : ∀ j < a, aboveLevel j xs = aboveLevel j ys) :
+    (capEntries a xs).Perm (capEntries a ys) := by sorry
+
+include hp in
+theorem finiteStartRecoverRuns (oh : InitialOrder (p:T.Limit) w h) (pr : Profile T w h z xs)
+    (mass : ℕ → ℕ) (runs : ∀ j ≤ a, ∃ n, InputTrace T j w h z (mass j) n) :
+    mass 0 = 0 ∧
+    (∀ j < a, mass (j+1) - mass j = aboveLevel j xs) ∧
+    (∀ ys : List (Option ℕ), ys.length = w →
+      (∀ j < a, mass (j+1) - mass j = aboveLevel j ys) →
+      (capEntries a xs).Perm (capEntries a ys)) := by sorry
+
+include hp in
+theorem finiteStartFromSeries (hn : (PowerSeries.map T.red h).order < ⊤) (z : PowerSeries T.Limit) :
+    ∃ (w : ℕ) (xs : List (Option ℕ)),
+      (PowerSeries.map T.red h).order = w ∧ InitialOrder (p:T.Limit) w h ∧
+      Bijective (shortMap w h) ∧ Profile T w h z xs ∧
+      (∀ ys, Profile T w h z ys → xs.Perm ys) ∧
+      (∀ a, ∃ n, Run T a w h z (truncMass a xs) n ∧
+        KernelTrace p T.π a w (atLevel T h a) (atLevel T z a) (truncMass a xs) n ∧ n ≤ a+w) ∧
+      (∀ a, ∃ n, InputTrace T a w h z (truncMass a xs) n) ∧
+      (∀ a m n, InputTrace T a w h z m n →
+        m = truncMass a xs ∧ n ≤ a+w ∧ m ≤ a*w) := by sorry
+
+include hp in
+theorem finiteStartPrefixMonotone {a j k l : ℕ} (hj : j ≤ a) (hk : k ≤ l)
+    (eq : seriesPrefix l (atLevel T h a) = seriesPrefix l (atLevel T t a)) :
+    seriesPrefix k (atLevel T h j) = seriesPrefix k (atLevel T t j) := by sorry
+
+include hp in
+theorem finiteStartFiniteInputDetermines (oh : InitialOrder (p:T.Limit) w h)
+    (ot : InitialOrder (p:T.Limit) w t) (px : Profile T w h z xs) (py : Profile T w t u ys)
+    (eh : seriesPrefix (a*w+1) (atLevel T h a) = seriesPrefix (a*w+1) (atLevel T t a))
+    (ez : seriesPrefix (a*w) (atLevel T z a) = seriesPrefix (a*w) (atLevel T u a)) :
+    (capEntries a xs).Perm (capEntries a ys) := by sorry
+
+include hp in
+theorem finiteStartWidthZero (oh : InitialOrder (p:T.Limit) 0 h) (z : PowerSeries T.Limit) :
+    Profile T 0 h z [] ∧ ∀ a, ∃ n ≤ a, InputTrace T a 0 h z 0 n := by sorry
+
+end
 end DucciClaims

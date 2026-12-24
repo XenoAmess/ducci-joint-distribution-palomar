@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers the sharp truncation and all exceptional cases in Corollary 4.2.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/7fc816c643b11d6209c771855a8177790a2a9acd)
+This comparison covers finite initial lists, precisions and the exchange algorithm in Section 3.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/b599c98c1203a4e04f592a5325f9ac39c52be105)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

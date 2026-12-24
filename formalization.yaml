@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the sharp truncation and all exceptional cases in Corollary 4.2.
+    shifts to local symbols. This comparison covers finite initial lists, precisions and the exchange algorithm in Section 3.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers the sharp truncation and all exceptional cases in Corollary 4.2.
+    This comparison covers finite initial lists, precisions and the exchange algorithm in Section 3.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,15 +50,123 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Complete congruence classes for the two-variable matrix polynomial and for spatial return matrices"
-      lean: DucciClaims.sharpPrecision
+    - source: "Section 3, lines 755\u2013758, residue order criterion"
+      lean: DucciClaims.finiteStartWidthIff
       module: Solution
       status: proved
-    - source: "Every splitting grid, every matrix size, every intermediate family, and existence of the actual kernel profiles"
-      lean: DucciClaims.precisionAt
+    - source: "Section 3, lines 755\u2013758, existence and uniqueness of the width"
+      lean: DucciClaims.finiteStartInitialWidth
       module: Solution
       status: proved
-    - source: "A single splitting tower with complete sets of both root systems for all matrix sizes and all these families"
-      lean: DucciClaims.precisionSplit
+    - source: "Section 3, lines 755\u2013759, profiles at all precisions"
+      lean: DucciClaims.finiteStartProfileExists
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 755\u2013759, normalized kernel logarithm"
+      lean: DucciClaims.finiteStartMassOfCount
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 760\u2013776, tests on a short remainder"
+      lean: DucciClaims.finiteStartRemainderTest
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 760\u2013779, construction of exact integral runs"
+      lean: DucciClaims.finiteStartRunExists
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 760\u2013779, projection to the residue tower"
+      lean: DucciClaims.finiteStartRunProject
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 760\u2013779, correctness and bounds for all integral runs"
+      lean: DucciClaims.finiteStartRunSound
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 762\u2013772, effect of multiplication by p"
+      lean: DucciClaims.finiteStartDropProfile
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 762\u2013772, content recurrence"
+      lean: DucciClaims.finiteStartContentStep
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 762\u2013774, exchange recurrence"
+      lean: DucciClaims.finiteStartExchangeStep
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 771\u2013773, precision needed for the divided remainder"
+      lean: DucciClaims.finiteStartQuotientPrecision
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 755\u2013759, residue nullity"
+      lean: DucciClaims.finiteStartResidueMass
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 769\u2013770, cardinal of a principal quotient"
+      lean: DucciClaims.finiteStartPrincipalQuotientCard
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 769\u2013770, coefficient reduction kernel"
+      lean: DucciClaims.finiteStartSeriesKernel
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 769\u2013770, quotient by the three relations"
+      lean: DucciClaims.finiteStartCommonQuotientCard
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 779\u2013784, series and coefficient truncations commute"
+      lean: DucciClaims.finiteStartProjectionPrefix
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 779\u2013784, preservation of the ideal and kernel size"
+      lean: DucciClaims.finiteStartTruncateRelations
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 779\u2013784, bounds for every finite trace"
+      lean: DucciClaims.finiteStartFiniteTraceSound
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 779\u2013784, existence of a trace on finite input"
+      lean: DucciClaims.finiteStartFiniteTrace
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 780\u2013781, divisibility in the integral quotient"
+      lean: DucciClaims.finiteStartXInP
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 784\u2013787, unit entries from the rank"
+      lean: DucciClaims.finiteStartRankSplit
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 784\u2013787, residue image cardinal and unit multiplicity"
+      lean: DucciClaims.finiteStartResidueRank
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 784\u2013787, layer counts from first differences"
+      lean: DucciClaims.finiteStartFirstDifference
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 784\u2013787, uniqueness from layer counts and rank"
+      lean: DucciClaims.finiteStartRecoverDifferences
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 784\u2013787, recovery from arbitrary traces"
+      lean: DucciClaims.finiteStartRecoverRuns
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 752\u2013787, complete construction from the raw pair"
+      lean: DucciClaims.finiteStartFromSeries
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 779\u2013787, passage to lower precision"
+      lean: DucciClaims.finiteStartPrefixMonotone
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 779\u2013787, one finite input determines the capped list"
+      lean: DucciClaims.finiteStartFiniteInputDetermines
+      module: Solution
+      status: proved
+    - source: "Section 3, lines 752\u2013787, width zero and arbitrary precision"
+      lean: DucciClaims.finiteStartWidthZero
       module: Solution
       status: proved

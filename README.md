@@ -20,12 +20,12 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers Theorem 1.1, Corollary 1.2 and Theorem 5.1.
-It includes linear coordinates over the inverse limit, time elimination
-and the complete binary return table for positive lengths and times.
-The [preceding set of 60 targets](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/84393e88a4d6d83eea18a2acc7e4fb3233e94893)
-is available at its own revision. The paper has further assertions
-outside these comparisons.
+This comparison covers Theorem 5.2, including the local contact
+calculation, the correction at three and the sum over orbits. The
+comparison for [Theorems 1.1 and 5.1 and Corollary 1.2](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/65f4dd9ae49b24456904209090f30b77dda67fdd)
+and the [first 60 targets](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/84393e88a4d6d83eea18a2acc7e4fb3233e94893)
+remain available at their respective revisions. Further assertions in
+the paper are outside these comparisons.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the
 mathematics, formalization and verification setup. The original proof

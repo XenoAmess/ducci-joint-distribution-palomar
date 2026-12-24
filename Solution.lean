@@ -1,307 +1,553 @@
 module
 
-public import GridTheorem
-public import BinaryReturn
+public import OddReturn
 
 @[expose] public section
 
 namespace DucciClaims
-open Ducci Ducci.Grid Function
+open Ducci Ducci.Grid
 
-/-- Theorem 1.1, integral Smith form. -/
-theorem integralLinearSmith {p b t : ℕ} (hp : p.Prime) [NeZero b] [NeZero t]
-    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p) :
-    ∃ (S : Tower p) (z : Roots (S.R 1) b) (w : Roots (S.R 1) t),
-      (∀ x : S.R 1, x^b = 1 ↔ ∃ i, z.val i = x) ∧
-      (∀ y : S.R 1, y^t = 1 ↔ ∃ j, w.val j = y) ∧
-      ∀ {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
-        (A : Matrix I I (Symbol2 (Integral p))),
-        S.logarithmicTest hp b t (detAt S.co hp (levels A) 1) →
-        ∃ (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t),
-          Z 1 = z ∧ W 1 = w ∧
-          (∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i) ∧
-          (∀ a i, S.π a ((W (a+1)).val i) = (W a).val i) ∧
-          ∀ s r, ∃ depth : Charts b t → Option ℕ,
-            let G := detAt S.co hp (levels A)
-            let zeros := zeroGrid (G 1) z w
-            let xs := entries p s r (Fintype.card I) zeros depth
-            (∀ u ∈ zeros, ∀ a : ℕ,
-              signedValueZero p s r (G (a+1)) ((Z (a+1)).val u.1) ((W (a+1)).val u.2)
-                ↔ a+1 ≤ (depth u).getD (a+1)) ∧
-            KernelProfile p 1 (Fintype.card I * (b*p^s) * (t*p^r))
-              (fun a => globalCount (b*p^s) (t*p^r) (levels A a)) xs ∧
-            ∃ u v : (I → Array2 (Integral p) (b*p^s) (t*p^r)) ≃ₗ[Integral p]
-                (Fin xs.length → Integral p),
-              ∀ x i, v (matrixAct A x) i = limitEntry (Integral p) p (xs.get i) * u x i :=
-  Ducci.Grid.integral_smith hp hb ht
+section Return
+open OddReturn
 
-/-- Theorem 1.1, compatible linear coordinates. -/
-theorem linearMatrixTower {I : Type*} [Fintype I] {p : ℕ} (hp : p.Prime)
-    (A : ∀ a, Matrix I I (ZMod (p^a)))
-    (comp : ∀ a i j, primeDrop p a (A (a+1) i j) = A a i j) :
-    ∃ es : List (Option ℕ), es.length = Fintype.card I ∧
-      LinearDiagonal.Presentation p es (fun a => (A a).mulVec) :=
-  Ducci.matrix_linear_smith_tower hp A comp
+/-- Theorem 5.2, integral return at all positive lengths and times. -/
+theorem integralOddReturn {p n d : ℕ} (hp : p.Prime) (odd : p ≠ 2)
+    (hn : 0 < n) (hd : 0 < d) :
+    let s := n.factorization p
+    let r := d.factorization p
+    let b := n / p^s
+    let t := d / p^r
+    (∃ C, IsBase p b t C) ∧
+    ∀ C, IsBase p b t C →
+      let xs := OddReturn.entries p b t s r (M hp b t) (R hp b t) C
+      C.length = M hp b t ∧
+      KernelProfile p 1 n (fun a => fixedCount (p^a) n d) xs ∧
+      ∃ u v : (ZMod n → Integral p) ≃ₗ[Integral p] (Fin xs.length → Integral p),
+        ∀ x i, v (BinaryReturn.integralStep^[d] x - x) i =
+          limitEntry (Integral p) p (xs.get i) * u x i :=
+  Ducci.OddReturn.integral_odd_return hp odd hn hd
 
-/-- Theorem 1.1, prescribed list. -/
-theorem linearGridProfile {I : Type*} [Fintype I] {p : ℕ} (hp : p.Prime)
-    (A : ∀ a, Matrix I I (Symbol2 (ZMod (p^a))))
-    (compatible : ∀ a i j, mapSymbol (primeDrop p a) (A (a+1) i j) = A a i j)
-    [DecidableEq I] {n d : ℕ} [NeZero n] [NeZero d]
-    {xs : List (Option ℕ)}
-    (profile : KernelProfile p 1 (Fintype.card I * n * d)
-      (fun a => globalCount n d (A a)) xs) :
-    GridLinearSmith p n d A xs :=
-  Ducci.Grid.matrixAct_linear_smith_profile hp A compatible profile
+/-- Theorem 5.2, compatible linear coordinates at every precision. -/
+theorem oddSmith {p b t : ℕ} [NeZero b] [NeZero t]
+    (hp : p.Prime) (odd : p ≠ 2) (hb : Nat.Coprime b p) (ht : Nat.Coprime t p) :
+    (∃ C, IsBase p b t C) ∧
+    ∀ C, IsBase p b t C → C.length = M hp b t ∧
+      ∀ s r,
+        let xs := OddReturn.entries p b t s r (M hp b t) (R hp b t) C
+        KernelProfile p 1 (b*p^s) (fun a => fixedCount (p^a) (b*p^s) (t*p^r)) xs ∧
+        LinearDiagonal.Presentation p xs
+          (fun a (x : Word (p^a) (b*p^s)) => step^[t*p^r] x - x) :=
+  Ducci.OddReturn.odd_smith hp odd hb ht
 
-/-- Theorem 1.1, splitting extension. -/
-theorem splitRoots {p : ℕ} (hp : p.Prime) {b t : ℕ} [NeZero b] [NeZero t]
-    (hb : Nat.Coprime b p) (ht : Nat.Coprime t p) :
-    ∃ S : Tower p, Nonempty (Roots (S.R 1) b) ∧ Nonempty (Roots (S.R 1) t) :=
-  Ducci.Grid.Tower.exists_grid hp hb ht
+/-- Theorem 5.2, positive Smith list at the base orders. -/
+theorem oddPositiveBase {p b t : ℕ} (hp : p.Prime) {xs : Exponents}
+    (h : LinearDiagonal.Presentation p xs (fun a (x : Word (p^a) b) => step^[t] x - x)) :
+    IsBase p b t (xs.filter (· != some 0)) :=
+  Ducci.OddReturn.base_of_smith hp h
 
-/-- Theorem 1.1, exhaustion of residue roots. -/
-theorem fullRootList {p : ℕ} (T : Tower p) {b : ℕ} [NeZero b] (z : Roots (T.R 1) b) (x : T.R 1) :
-    x^b = 1 ↔ ∃ i, z.val i = x :=
-  Ducci.Grid.Tower.complete T z x
+/-- Theorem 5.2, uniqueness of the positive multiset. -/
+theorem oddBaseUnique {p b t : ℕ} (hp : p.Prime) {C D : Exponents}
+    (h : IsBase p b t C) (g : IsBase p b t D) : C.Perm D :=
+  Ducci.OddReturn.IsBase.perm hp h g
 
-/-- Theorem 1.1, one-step lifting. -/
-theorem liftOneRoot {b : ℕ} {R : ℕ → Type*} [∀ a, CommRing (R a)] {p f : ℕ}
-    {π : ∀ a, R (a+1) →+* R a} (dr : ∀ a, DigitDrop p a f (π a)) (hp : p.Prime)
-    (hf : 0 < f) (field : ∀ x : R 1, x ≠ 0 → IsUnit x)
-    {a : ℕ} (hb : Nat.Coprime b p) (x : R (a+1)) (hx : x^b = 1) :
-    ∃ y : R (a+2), π (a+1) y = x ∧ y^b = 1 :=
-  Ducci.Grid.lift_root dr hp hf field hb x hx
+/-- Theorem 5.2, independence of the ordering of the base list. -/
+theorem oddTablePermutation {C D : Exponents} (h : C.Perm D) (p b t s r M R : ℕ) :
+    (OddReturn.entries p b t s r M R C).Perm (OddReturn.entries p b t s r M R D) :=
+  Ducci.OddReturn.entries_perm h p b t s r M R
 
-/-- Theorem 1.1, root lifting. -/
-theorem liftRootSystems {b : ℕ} {R : ℕ → Type*} [∀ a, CommRing (R a)] {p f : ℕ}
-    {π : ∀ a, R (a+1) →+* R a} (dr : ∀ a, DigitDrop p a f (π a)) (hp : p.Prime)
-    (hf : 0 < f) (field : ∀ x : R 1, x ≠ 0 → IsUnit x)
-    (hb : Nat.Coprime b p) (z : Roots (R 1) b) :
-    ∃ w : ∀ a, Roots (R a) b, w 1 = z ∧ ∀ a i, π a ((w (a+1)).val i) = (w a).val i :=
-  Ducci.Grid.lift_roots dr hp hf field hb z
-
-/-- Theorem 1.1, one-step uniqueness. -/
-theorem uniqueRootStep {p b : ℕ} (S : Tower p) (hp : p.Prime) {a : ℕ} [NeZero b] (hb : Nat.Coprime b p)
-    {x y : S.R (a+2)} (hx : x^b = 1) (hy : y^b = 1)
-    (e : S.π (a+1) x = S.π (a+1) y) : x = y :=
-  Ducci.Grid.Tower.root_unique_step S hp hb hx hy e
-
-/-- Theorem 1.1, uniqueness of compatible lifts. -/
-theorem uniqueRootLift {p b : ℕ} (S : Tower p) (hp : p.Prime) [NeZero b] (hb : Nat.Coprime b p) (x y : ∀ a, S.R a)
-    (cx : ∀ a, S.π a (x (a+1)) = x a) (cy : ∀ a, S.π a (y (a+1)) = y a)
-    (hx : ∀ a, x a ^ b = 1) (hy : ∀ a, y a ^ b = 1)
-    (e : x 1 = y 1) : x = y :=
-  Ducci.Grid.Tower.root_unique S hp hb x y cx cy hx hy e
-
-/-- Theorem 1.1, lifted Frobenius action. -/
-theorem liftConjugate {p b : ℕ} (S : Tower p) (hp : p.Prime) [NeZero b] (hb : Nat.Coprime b p)
-    (Z : ∀ a, Roots (S.R a) b)
+/-- Theorem 5.2, base list from the lifted pairs. -/
+theorem oddBaseFromRoots {p b t : ℕ} [NeZero b] [NeZero t] (S : Tower p)
+    (hp : p.Prime) (odd : p ≠ 2) (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
+    (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t)
     (cz : ∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i)
-    {i j : Fin b} (e : (Z 1).val i ^ p = (Z 1).val j) (a : ℕ) :
-    (Z a).val i ^ p = (Z a).val j :=
-  Ducci.Grid.Tower.conjugate S hp hb Z cz e a
+    (cw : ∀ a j, S.π a ((W (a+1)).val j) = (W a).val j) :
+    IsBase p b t (base S Z W) :=
+  Ducci.OddReturn.base_isBase S hp odd hb ht Z W cz cw
 
-/-- Theorem 1.1, signed evaluations. -/
-theorem signedFrobenius {p b t : ℕ} (S : Tower p) (hp : p.Prime) [NeZero b] [NeZero t] (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
-    {a : ℕ} (s r : ℕ) (P : Symbol2 (ZMod (p^(a+1)))) (x y : S.R (a+1))
-    (hx : x^b = 1) (hy : y^t = 1) :
-    let G := mapSymbol (scalarIn (S.co.drop hp.pos (a+1)).nil) P
-    signedValueZero p s r G x y ↔ signedValueZero p s r G (x^p) (y^p) :=
-  Ducci.Grid.Tower.signed_frobenius S hp hb ht s r P x y hx hy
+section Counting
+open Polynomial
+variable {p b t : ℕ} {K : Type} [Field K] (z : Roots K b) (w : Roots K t)
 
-/-- Theorem 1.1, Frobenius orbits. -/
-theorem orbitDepth {p b t : ℕ} (S : Tower p) (hp : p.Prime) [NeZero b] [NeZero t] (hb : Nat.Coprime b p)
-    (ht : Nat.Coprime t p) (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t)
+/-- Theorem 5.2, equation for a residue pair. -/
+theorem oddZeroPair (u : Charts b t) : u ∈ pairs z w ↔ w.val u.2 = 1+z.val u.1 :=
+  Ducci.OddReturn.pair_iff z w u
+
+/-- Theorem 5.2, distinctness of the listed roots. -/
+theorem oddRootInjective (z : Roots K b) : Function.Injective z.val :=
+  Ducci.OddReturn.inject z
+
+/-- Theorem 5.2, uniqueness above a shared root. -/
+theorem oddPairProjection {u v : Charts b t} (hu : u ∈ pairs z w) (hv : v ∈ pairs z w)
+    (h : z.val u.1 = z.val v.1) : u = v :=
+  Ducci.OddReturn.proj_inj z w hu hv h
+
+/-- Theorem 5.2, bound on the number of shared roots. -/
+theorem oddZeroBound : (pairs z w).card ≤ b :=
+  Ducci.OddReturn.bounded z w
+
+variable [NeZero b] [NeZero t]
+
+/-- Theorem 5.2, degree of a selected divisor. -/
+theorem oddCountGcd (hp : p.Prime) (φ : ZMod p →+* K)
+    (P : Polynomial (ZMod p)) (dv : P ∣ X^b-1) (Q : K → Prop) [DecidablePred Q]
+    (test : ∀ x, P.eval₂ φ x = 0 ↔ x^b = 1 ∧ (1+x)^t = 1 ∧ Q x) :
+    ((pairs z w).filter fun u => Q (z.val u.1)).card = P.natDegree :=
+  Ducci.OddReturn.count_gcd z w hp φ P dv Q test
+
+/-- Theorem 5.2, degree formula for all shared roots. -/
+theorem oddSharedRoots (hp : p.Prime) (φ : ZMod p →+* K) : (pairs z w).card = M hp b t :=
+  Ducci.OddReturn.count_M z w hp φ
+
+/-- Theorem 5.2, degree formula for the rational roots. -/
+theorem oddRationalRoots (hp : p.Prime) (φ : ZMod p →+* K) [DecidableEq K] :
+    ((pairs z w).filter fun u => z.val u.1 = z.val u.1 ^ p).card = R hp b t :=
+  Ducci.OddReturn.count_R z w hp φ
+
+end Counting
+
+section Third
+variable {b t : ℕ} [NeZero b] [NeZero t]
+
+/-- Theorem 5.2, nonvanishing of the listed roots. -/
+theorem oddRootNonzero {K : Type} [CommRing K] [Nontrivial K] (z : Roots K b) (i : Fin b) :
+    z.val i ≠ 0 :=
+  Ducci.OddReturn.root_ne z i
+
+/-- Theorem 5.2, the only possible rational pair at three. -/
+theorem ternaryPair {K : Type} [Field K] (three : (3:K) = 0)
+    (z : Roots K b) (w : Roots K t) (u : Charts b t)
+    (hu : u ∈ pairs z w) (fixed : z.val u.1 = z.val u.1 ^ 3) :
+    z.val u.1 = 1 ∧ w.val u.2 = -1 ∧ Even t :=
+  Ducci.OddReturn.third_pair three z w u hu fixed
+
+/-- Theorem 5.2, parity test at three. -/
+theorem ternaryPairCount {K : Type} [Field K] [DecidableEq K] (three : (3:K) = 0)
+    (z : Roots K b) (w : Roots K t) :
+    ((pairs z w).filter fun u => z.val u.1 = z.val u.1 ^ 3).card =
+      if Even t then 1 else 0 :=
+  Ducci.OddReturn.third_count three z w
+
+/-- Theorem 5.2, base depth one at the ternary pair. -/
+theorem ternaryBaseDepth (S : Tower 3) (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t)
+    (hb : Nat.Coprime b 3) (ht : Nat.Coprime t 3)
     (cz : ∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i)
     (cw : ∀ a j, S.π a ((W (a+1)).val j) = (W a).val j)
-    {I : Type*} [Fintype I] [DecidableEq I]
-    (A : ∀ a, Matrix I I (Symbol2 (ZMod (p^a)))) (s r : ℕ)
-    (depth : Charts b t → Option ℕ)
-    (test : ∀ u ∈ zeroGrid (detAt S.co hp A 1) (Z 1) (W 1), ∀ a : ℕ,
-      signedValueZero p s r (detAt S.co hp A (a+1))
-        ((Z (a+1)).val u.1) ((W (a+1)).val u.2) ↔ a+1 ≤ (depth u).getD (a+1))
-    {u v : Charts b t} (hu : u ∈ zeroGrid (detAt S.co hp A 1) (Z 1) (W 1))
-    (x : (Z 1).val u.1 ^ p = (Z 1).val v.1)
-    (y : (W 1).val u.2 ^ p = (W 1).val v.2) :
-    v ∈ zeroGrid (detAt S.co hp A 1) (Z 1) (W 1) ∧ depth u = depth v :=
-  Ducci.Grid.Tower.depth_conjugate S hp hb ht Z W cz cw A s r depth test hu x y
+    (u : Charts b t) (hu : u ∈ pairs (Z 1) (W 1))
+    (fixed : (Z 1).val u.1 = (Z 1).val u.1 ^ 3)
+    (c : Option ℕ) (hd : ∀ a : ℕ, (W (a+1)).val u.2 = 1+(Z (a+1)).val u.1 ↔
+      a+1 ≤ c.getD (a+1)) : c = some 1 :=
+  Ducci.OddReturn.third_depth S Z W hb ht cz cw u hu fixed c hd
 
-/-- Theorem 1.1, prime-field fixed points. -/
-theorem residueFrobenius {p : ℕ} (T : Tower p) (hp : p.Prime) (x : T.R 1) :
-    x = x^p ↔ ∃ a : ZMod p, T.residueScalar hp a = x :=
-  Ducci.Grid.Tower.frobenius_fixed T hp x
+end Third
 
-/-- Theorem 1.1, logarithmic derivatives. -/
-theorem towerSlope {p : ℕ} (T : Tower p) (hp : p.Prime) (u v : T.R 1) :
-    T.independent hp u v ↔ v ≠ 0 ∧ ∀ c : T.R 1, c = c^p → u + c*v ≠ 0 :=
-  Ducci.Grid.Tower.slope_iff T hp u v
+section Geometry
+variable {p b t : ℕ}
 
-/-- Corollary 1.2, integral return. -/
-theorem integralReturn {p n d : ℕ} (hp : p.Prime) [NeZero n] [NeZero d]
-    {I : Type*} [Fintype I] [DecidableEq I] (P : Matrix I I (Polynomial (Integral p)))
-    {xs : List (Option ℕ)}
-    (grid : KernelProfile p 1 (Fintype.card I*n*d)
-      (fun a => globalCount n d (levels (timeSymbol P) a)) xs) :
-    ∃ ys, KernelProfile p 1 (Fintype.card I*n)
-        (fun a => returnCount n d (spatialLevels P a)) ys ∧
-      xs.Perm (List.replicate (Fintype.card I*n*(d-1)) (some 0) ++ ys) :=
-  Ducci.Grid.integral_return hp P grid
+/-- Theorem 5.2, change of coefficients for the time symbol. -/
+theorem oddMapSymbol {K L : Type} [CommRing K] [CommRing L] (φ : K →+* L) :
+    (mapSymbol φ).mapMatrix (A K) = A L :=
+  Ducci.OddReturn.map_A φ
 
-/-- Corollary 1.2, kernel recurrence. -/
-theorem timeRecurrence {R : Type*} [CommRing R] {n d : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
-    (P : Matrix I I (Polynomial R)) (x : I → Array2 R n d) :
-    matrixAct (timeSymbol P) x = 0 ↔
-      ∀ t, (fun j => x j (t+1)) = spatialAct P (fun j => x j t) :=
-  Ducci.Grid.timeSymbol_kernel P x
+/-- Theorem 5.2, determinant of the return symbol. -/
+theorem oddSymbolDet (K : Type) [CommRing K] : (A K).det = OddReturn.symbol K :=
+  Ducci.OddReturn.det_A K
 
-/-- Corollary 1.2, elimination of time. -/
-theorem gridReturnCount {R : Type*} [CommRing R] {I : Type*} [Fintype I] [DecidableEq I]
-    (n d : ℕ) [NeZero d] (P : Matrix I I (Polynomial R)) :
-    globalCount n d (timeSymbol P) = returnCount n d P :=
-  Ducci.Grid.return_count n d P
+/-- Theorem 5.2, independence at nonrational zeros. -/
+theorem oddRegular {K : Type} [Field K] (hp : p.Prime) (hzero : (p:K) = 0)
+    {x y : K} (hy : y ≠ 0) (hx : y = 1+x → x ≠ x^p) :
+    independentAt p (OddReturn.symbol K) x y :=
+  Ducci.OddReturn.regular hp hzero hy hx
 
-/-- Corollary 1.2, removal of units. -/
-theorem returnDeletesUnits {n d : ℕ} {I : Type*} [Fintype I] [DecidableEq I] {p : ℕ}
-    [NeZero d] (hp : p.Prime)
-    (P : ∀ a, Matrix I I (Polynomial (ZMod (p^a)))) {xs ys : List (Option ℕ)}
-    (x : KernelProfile p 1 (Fintype.card I*n*d)
-      (fun a => globalCount n d (timeSymbol (P a))) xs)
-    (y : KernelProfile p 1 (Fintype.card I*n)
-      (fun a => returnCount n d (P a)) ys) :
-    xs.Perm (List.replicate (Fintype.card I*n*(d-1)) (some 0) ++ ys) :=
-  Ducci.Grid.return_deletes_units hp P x y
+variable (S : Tower p)
+  (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t)
+  (cz : ∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i)
+  (cw : ∀ a j, S.π a ((W (a+1)).val j) = (W a).val j)
 
-/-- Corollary 1.2, return profile. -/
-theorem returnProfile {n d : ℕ} {I : Type*} [Fintype I] [DecidableEq I] {p : ℕ}
-    [NeZero n] [NeZero d] (hp : p.Prime)
-    (P : ∀ a, Matrix I I (Polynomial (ZMod (p^a)))) {xs : List (Option ℕ)}
-    (x : KernelProfile p 1 (Fintype.card I*n*d)
-      (fun a => globalCount n d (timeSymbol (P a))) xs) :
-    KernelProfile p 1 (Fintype.card I*n) (fun a => returnCount n d (P a))
-      (returnEntries (Fintype.card I*n) xs) ∧
-    xs.Perm (List.replicate (Fintype.card I*n*(d-1)) (some 0) ++
-      returnEntries (Fintype.card I*n) xs) :=
-  Ducci.Grid.return_profile hp P x
+include cz cw in
+/-- Theorem 5.2, zero test for the base depth. -/
+theorem oddDepthTest (hp : p.Prime) (u : Charts b t) (a : ℕ) :
+    (W a).val u.2 = 1 + (Z a).val u.1 ↔ a ≤ (depth S Z W u).getD a :=
+  Ducci.OddReturn.depth_spec S Z W cz cw hp u a
 
-/-- Corollary 1.2, both diagonal models. -/
-theorem timeSymbolSmith {n d : ℕ} {I : Type*} [Fintype I] [DecidableEq I] {p : ℕ}
-    [NeZero n] [NeZero d] (hp : p.Prime)
-    (P : ∀ a, Matrix I I (Polynomial (ZMod (p^a)))) {xs ys : List (Option ℕ)}
-    (grid : ∀ a, SmithCoordinates p (a+1) xs
-      (matrixAct (n := n) (d := d) (timeSymbol (P (a+1)))))
-    (ret : ∀ a, SmithCoordinates p (a+1) ys (returnAct (n := n) d (P (a+1)))) :
-    xs.Perm (List.replicate (Fintype.card I*n*(d-1)) (some 0) ++ ys) :=
-  Ducci.Grid.timeSymbol_smith hp P grid ret
+/-- Theorem 5.2, determinant at a lifted pair. -/
+theorem oddChartDet (u : Charts b t) (a : ℕ) :
+    (atChart S Z W u a).det =
+      Grid.normalize ((Z a).val u.1) ((W a).val u.2) (OddReturn.symbol (S.R a)) :=
+  Ducci.OddReturn.chart_det S Z W u a
 
-/-- Corollary 1.2, signed return list. -/
-theorem globalReturn {I : Type*} [Fintype I] [DecidableEq I] {p b t f : ℕ}
-    [NeZero b] [NeZero t] [Nonempty I] {A : ℕ → Type*} [∀ a, CommRing (A a)]
-    {π : ∀ a, A (a+1) →+* A a} {e : ∀ a, A a ≃+ (Fin f → ZMod (p^a))}
-    (co : DigitCoordinates p f π e) (hp : p.Prime)
-    (P : ∀ a, Matrix I I (Polynomial (ZMod (p^a))))
-    (hf : 0 < f) (field : ∀ x : A 1, x ≠ 0 → IsUnit x)
+include cz cw in
+/-- Theorem 5.2, reduction of the chart determinants. -/
+theorem oddChartCompatibility (u : Charts b t) (a : ℕ) :
+    (atChart S Z W u (a+1)).det.map (PowerSeries.map (S.π a)) =
+      (atChart S Z W u a).det :=
+  Ducci.OddReturn.compat S Z W cz cw u a
+
+/-- Theorem 5.2, vanishing at the origin. -/
+theorem oddChartOrigin (u : Charts b t) :
+    PowerSeries.constantCoeff ((atChart S Z W u 1).det.eval 1) = 0 ↔
+      u ∈ pairs (Z 1) (W 1) :=
+  Ducci.OddReturn.origin S Z W u
+
+variable [NeZero t]
+
+include cz cw in
+/-- Theorem 5.2, local count away from rational zeros. -/
+theorem oddNonrational (hp : p.Prime) (odd : p ≠ 2) (s r a : ℕ) (u : Charts b t)
+    (limit : u ∈ pairs (Z 1) (W 1) → (Z 1).val u.1 ≠ (Z 1).val u.1 ^ p) :
+    shiftBlockCount (p^s) (p^r) (atChart S Z W u (a+1)) =
+      p^(S.f * (if u ∈ pairs (Z 1) (W 1) then
+        truncMass (a+1) (localEntries p s r (depth S Z W u)) else 0)) :=
+  Ducci.OddReturn.nonrational S Z W cz cw hp odd s r a u limit
+
+end Geometry
+
+section Assembly
+variable {p b t : ℕ} [NeZero b] [NeZero t] (S : Tower p)
+  (hp : p.Prime) (odd : p ≠ 2) (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
+  (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t)
+  (cz : ∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i)
+  (cw : ∀ a j, S.π a ((W (a+1)).val j) = (W a).val j)
+include hp odd hb ht cz cw
+
+/-- Theorem 5.2, all local counts. -/
+theorem oddChartMass (s r a : ℕ) (u : Charts b t) :
+    shiftBlockCount (p^s) (p^r) (atChart S Z W u (a+1)) =
+    p^(S.f * (if u ∈ pairs (Z 1) (W 1) then localMass S Z W s r (a+1) u else 0)) :=
+  Ducci.OddReturn.local_mass S hp odd hb ht Z W cz cw s r a u
+
+/-- Theorem 5.2, fixed points from the sum over pairs. -/
+theorem oddFixedPerPair (s r a : ℕ) :
+    fixedCount (p^(a+1)) (b*p^s) (t*p^r) =
+      p^(∑ u ∈ pairs (Z 1) (W 1), localMass S Z W s r (a+1) u) :=
+  Ducci.OddReturn.fixed_per_root S hp odd hb ht Z W cz cw s r a
+
+/-- Theorem 5.2, complete list on a given splitting tower. -/
+theorem oddSplitProfile (s r : ℕ) :
+    KernelProfile p 1 (b*p^s)
+      (fun a => fixedCount (p^a) (b*p^s) (t*p^r))
+      (OddReturn.entries p b t s r (M hp b t) (R hp b t) (base S Z W)) :=
+  Ducci.OddReturn.odd_profile S hp odd hb ht Z W cz cw s r
+
+end Assembly
+
+section Orbits
+variable {p b t : ℕ} [NeZero b] [NeZero t] (S : Tower p)
+  (hp : p.Prime) (odd : p ≠ 2) (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
+  (Z : ∀ a, Roots (S.R a) b) (W : ∀ a, Roots (S.R a) t)
+  (cz : ∀ a i, S.π a ((Z (a+1)).val i) = (Z a).val i)
+  (cw : ∀ a j, S.π a ((W (a+1)).val j) = (W a).val j)
+include hp hb ht cz cw
+
+/-- Theorem 5.2, constancy of the local contribution under Frobenius. -/
+theorem oddOrbitMassConstant (s r a : ℕ) {u v : ↥(pairs (Z 1) (W 1))}
+    (h : adjacent S Z W u v) :
+    localMass S Z W s r a u.val = localMass S Z W s r a v.val :=
+  Ducci.OddReturn.adjacent_mass S hp hb ht Z W cz cw s r a h
+
+include odd in
+/-- Theorem 5.2, sum over Frobenius orbits with multiplicity. -/
+theorem oddFixedPerOrbit (s r a : ℕ) :
+    fixedCount (p^(a+1)) (b*p^s) (t*p^r) = p^(orbitMass S Z W s r (a+1)) :=
+  Ducci.OddReturn.fixed_per_orbit S hp odd hb ht Z W cz cw s r a
+
+end Orbits
+
+/-- Theorem 5.2, one quadratic contact step. -/
+theorem oddStepMass (a u i p : ℕ) (xs : Exponents) :
+    truncMass a (shiftEntries u (contactStep (1*p^i) (2*p^i) (1*p^(i+1)) xs)) =
+      ((p-2)*p^i)*min a (1+u) + p^i*min a (2+u) + truncMass a (shiftEntries (u+2) xs) :=
+  Ducci.OddReturn.step_mass a u i p xs
+
+/-- Theorem 5.2, ordinary contact layers. -/
+theorem oddContactMass (a u p k : ℕ) (c : Option ℕ) :
+    truncMass a (shiftEntries u (contactIterations p 1 2 0 [c] k)) =
+      (p-2) * weight p (u+2*k) a 1 k + weight p (u+2*k) a 2 k + term (u+2*k) a c :=
+  Ducci.OddReturn.contact_mass a u p k c
+
+/-- Theorem 5.2, correction propagated through later layers. -/
+theorem ternaryMass (a u k : ℕ) :
+    truncMass a (shiftEntries u (contactIterations 3 1 2 1 [some 1,none,none] k)) +
+      min a (u+2*(k+1)) + min a (u+2*(k+1)+1) =
+    truncMass a (shiftEntries u (contactIterations 3 1 2 0 [some 1] (k+1))) + 2*a :=
+  Ducci.OddReturn.exceptional_mass a u k
+
+/-- Theorem 5.2, rational contribution outside the ternary case. -/
+theorem oddRationalMass (p s r a : ℕ) (c : Option ℕ) (h : ¬(p=3 ∧ 0<min s r)) :
+    truncMass a (localRat p s r c) =
+      (p-2) * weight p (s+r) a 1 (min s r) + weight p (s+r) a 2 (min s r) +
+      term (s+r) a c :=
+  Ducci.OddReturn.ordinary_rat p s r a c h
+
+/-- Theorem 5.2, the two infinite entries at three. -/
+theorem ternaryReplacement (s r a : ℕ) (h : 0<min s r) :
+    truncMass a (localRat 3 s r (some 1)) + min a (s+r) + min a (s+r+1) =
+      (3-2) * weight 3 (s+r) a 1 (min s r) + weight 3 (s+r) a 2 (min s r) +
+      term (s+r) a (some 1) + 2*a :=
+  Ducci.OddReturn.extraordinary_rat s r a h
+
+/-- Theorem 5.2, nonrational contribution. -/
+theorem oddNonrationalMass (p s r a : ℕ) (c : Option ℕ) :
+    truncMass a (localEntries p s r c) =
+      (p-1) * weight p (s+r) a 1 (min s r) + term (s+r) a c :=
+  Ducci.OddReturn.nrat_mass p s r a c
+
+/-- Theorem 5.2, truncated sum for a middle row. -/
+theorem oddRowMass (p s r a h count : ℕ) :
+    truncMass a (row p s r h count) = count * weight p (s+r) a h (min s r) :=
+  Ducci.OddReturn.row_mass p s r a h count
+
+/-- Theorem 5.2, sum for the four rows before correction. -/
+theorem oddOrdinaryMass (p b s r a M R : ℕ) (C : Exponents) :
+    truncMass a (ordinary p b s r M R C) =
+      ((p-1)*M-R)*weight p (s+r) a 1 (min s r) + R*weight p (s+r) a 2 (min s r) +
+      truncMass a (shiftEntries (s+r) C) :=
+  Ducci.OddReturn.ordinary_mass p b s r a M R C
+
+/-- Theorem 5.2, multiplicity in a middle row. -/
+theorem oddRowLength (p s r h count : ℕ) :
+    (row p s r h count).length = count * ∑ i ∈ Finset.range (min s r), p^i :=
+  Ducci.OddReturn.row_length p s r h count
+
+/-- Theorem 5.2, geometric sum for the multiplicities. -/
+theorem oddRowsSum {p : ℕ} (hp : 0 < p) (k : ℕ) :
+    (p-1) * (∑ i ∈ Finset.range k, p^i) + 1 = p^k :=
+  Ducci.OddReturn.geometric hp k
+
+/-- Theorem 5.2, return width before correction. -/
+theorem oddTableLength {p b s r M R : ℕ} {C : Exponents} (hp : 2 ≤ p)
+    (low : R ≤ M) (high : M ≤ b) (len : C.length = M) :
+    (ordinary p b s r M R C).length = b*p^s :=
+  Ducci.OddReturn.ordinary_length hp low high len
+
+/-- Theorem 5.2, width and truncated sum after correction. -/
+theorem ternaryTable {p b t s r M R : ℕ} {C : Exponents}
+    (has : p=3 → 0<min s r → Even t → 0<R ∧ some 1 ∈ C) :
+    let xs := ordinary p b s r M R C
+    let ys := OddReturn.entries p b t s r M R C
+    ys.length = xs.length ∧ ∀ a, truncMass a ys +
+      exceptionCount p t s r * (min a (s+r)+min a (s+r+1)) =
+      truncMass a xs + exceptionCount p t s r * (2*a) :=
+  Ducci.OddReturn.exceptional_entries has
+
+section Gathering
+variable {ι : Type*} (Z : Finset ι) (rat : ι → Prop) [DecidablePred rat] (c : ι → Option ℕ)
+
+/-- Theorem 5.2, one base exponent per root. -/
+theorem oddBaseCard : (baseList Z c).length = Z.card :=
+  Ducci.OddReturn.base_length Z c
+
+/-- Theorem 5.2, shifted sum over the base list. -/
+theorem oddBaseMass (u a : ℕ) :
+    truncMass a (shiftEntries u (baseList Z c)) = ∑ i ∈ Z, term u a (c i) :=
+  Ducci.OddReturn.base_mass Z c u a
+
+/-- Theorem 5.2, aggregation without labels. -/
+theorem oddGather {p b t : ℕ} (hp : 2 ≤ p) (s r a : ℕ)
+    (third : p=3 → (Z.filter rat).card = if Even t then 1 else 0)
+    (one : p=3 → ∀ i ∈ Z, rat i → c i = some 1) :
+    (∑ i ∈ Z, mass p s r a (c i) (rat i)) =
+      truncMass a (OddReturn.entries p b t s r Z.card (Z.filter rat).card (baseList Z c)) :=
+  Ducci.OddReturn.gather Z rat c hp s r a third one
+
+end Gathering
+end Return
+
+section Contact
+open PowerSeries OddContact
+section Series
+variable {R : Type*} [CommRing R] {p a : ℕ}
+
+/-- Theorem 5.2, affine equation in the normalized coordinates. -/
+theorem oddNormalize (x y : R) :
+    ((normalize x y).mapMatrix (timeSymbol (ducciP R))).det =
+      Polynomial.C (PowerSeries.C y) * Polynomial.X -
+        Polynomial.C (1+PowerSeries.C x * (1+X)) :=
+  Ducci.Grid.OddContact.normalized x y
+
+/-- Theorem 5.2, solution of the affine equation. -/
+theorem oddBranchRoot (x y v : R) (inv : y*v = 1) :
+    ((normalize x y).mapMatrix (timeSymbol (ducciP R))).det.IsRoot (branch x v) :=
+  Ducci.Grid.OddContact.branch_root x y v inv
+
+/-- Theorem 5.2, unit derivative of the equation. -/
+theorem oddBranchSimple (x y : R) (hy : IsUnit y) :
+    IsUnit (constantCoeff
+      (((normalize x y).mapMatrix (timeSymbol (ducciP R))).det.derivative.eval 1)) :=
+  Ducci.Grid.OddContact.branch_simple x y hy
+
+/-- Theorem 5.2, constant term of the branch. -/
+theorem oddBranchOrigin (x v : R) : constantCoeff (branch x v) = (1+x)*v :=
+  Ducci.Grid.OddContact.branch_origin x v
+
+/-- Theorem 5.2, removal of the matching power. -/
+theorem oddContactFactor (U : PowerSeries R) (k : ℕ) :
+    (1+X)^k * (1 + contact U k) = U :=
+  Ducci.Grid.OddContact.contact_eq U k
+
+/-- Theorem 5.2, difference after clearing the unit. -/
+theorem oddContactDifference (U : PowerSeries R) (k : ℕ) :
+    (1+X)^k * contact U k = U - (1+X)^k :=
+  Ducci.Grid.OddContact.contact_diff U k
+
+/-- Theorem 5.2, constant term after removing the power. -/
+theorem oddContactOrigin (U : PowerSeries R) (k : ℕ) :
+    constantCoeff (contact U k) = constantCoeff U - 1 :=
+  Ducci.Grid.OddContact.contact_origin U k
+
+/-- Theorem 5.2, reduction of the contact series. -/
+theorem oddContactReduction {T : Type*} [CommRing T] (π : R →+* T) (U : PowerSeries R) (k : ℕ) :
+    PowerSeries.map π (contact U k) = contact (PowerSeries.map π U) k :=
+  Ducci.Grid.OddContact.contact_map π U k
+
+/-- Theorem 5.2, linear coefficient of the matching power. -/
+theorem oddLinearTerm (k : ℕ) :
+    coeff 1 ((1+X : PowerSeries R)^k) = (k : R) :=
+  Ducci.Grid.OddContact.coefficient_one (R := R) k
+
+/-- Theorem 5.2, twice the quadratic coefficient of the matching power. -/
+theorem oddQuadraticTerm (k : ℕ) :
+    2 * coeff 2 ((1+X : PowerSeries R)^k) = (k : R) * (k-1) :=
+  Ducci.Grid.OddContact.coefficient_two (R := R) k
+
+/-- Theorem 5.2, exact order two at a rational tangent. -/
+theorem oddQuadraticContact [IsDomain R] (x v : R) (k : ℕ)
+    (h0 : (1+x)*v = 1) (h1 : (k:R) = x*v) (nz : x*v ≠ 0) (ne : x*v ≠ 1) :
+    coeff 2 (contact (branch x v) k) ≠ 0 ∧
+    ∀ i < 2, coeff i (contact (branch x v) k) = 0 :=
+  Ducci.Grid.OddContact.quadratic x v k h0 h1 nz ne
+
+/-- Theorem 5.2, divisibility of the first cycle relation. -/
+theorem ternaryDivisor :
+    contact (branch (1 : R) (-1)) 2 ∣ iterLift 3 X 1 :=
+  Ducci.Grid.OddContact.ternary_divisor (R := R)
+
+/-- Theorem 5.2, uniqueness from all precision tests. -/
+theorem oddDepthUnique {c d : Option ℕ} (h : ∀ a : ℕ, a+1 ≤ c.getD (a+1) ↔ a+1 ≤ d.getD (a+1)) :
+    c = d :=
+  Ducci.Grid.OddContact.depth_eq h
+
+/-- Theorem 5.2, exceptional first layer and subsequent layers. -/
+theorem ternaryLayers {S : Tower 3} (hp : Nat.Prime 3)
+    (h : ∀ a, PowerSeries (S.R a))
+    (coh : ∀ a, PowerSeries.map (S.π a) (h (a+1)) = h a)
+    (top : coeff 2 (h 1) ≠ 0) (small : ∀ i < 2, coeff i (h 1) = 0)
+    (div : ∀ a, h a ∣ iterLift 3 X 1)
+    (s j : ℕ) (le : s+1 ≤ j) :
+    KernelProfile 3 S.f (3^(s+1))
+      (fun i => blockCount (iterLift 3 X (s+1)) (((1+X)^2*(1+h i))^(3^j)-1))
+      (shiftEntries (j-(s+1)) (contactIterations 3 1 2 1 [some 1,none,none] s)) :=
+  Ducci.Grid.OddContact.ternary_profile hp h coh top small div s j le
+
+/-- Theorem 5.2, one-root realization of the local symbol. -/
+theorem oddWeightedChart (x y : R) (u : Charts 1 1) :
+    chartMatrix (oneRoot R) (oneRoot R) (weighted x y) u =
+      (normalize x y).mapMatrix (timeSymbol (ducciP R)) :=
+  Ducci.Grid.OddContact.weighted_normalized x y u
+
+/-- Theorem 5.2, local count on the one-root grid. -/
+theorem oddWeightedCount [Finite R] (hp : p.Prime) (nil : (p:R)^a = 0) (s r : ℕ) (x y : R) :
+    globalCount (p^s) (p^r) (weighted x y) =
+      shiftBlockCount (p^s) (p^r) ((normalize x y).mapMatrix (timeSymbol (ducciP R))) :=
+  Ducci.Grid.OddContact.weighted_count hp nil s r x y
+
+/-- Theorem 5.2, weighted action on the labelled array. -/
+theorem oddWeightedAction {q l : ℕ} (x y : R) (u : Fin 1 → Array2 R q l)
+    (i : Fin 1) (t : ZMod l) (j : ZMod q) :
+    matrixAct (weighted x y) u i t j = y * u i (t+1) j - (u i t j + x * u i t (j+1)) :=
+  Ducci.Grid.OddContact.weighted_apply x y u i t j
+
+/-- Theorem 5.2, interchange of spatial and time coordinates. -/
+theorem oddWeightedSwap (q l : ℕ) (x y : R) :
+    globalCount q l (weighted x y) = globalCount l q (weighted (-y) (-x)) :=
+  Ducci.Grid.OddContact.weighted_swap q l x y
+
+/-- Theorem 5.2, interchange of local block counts. -/
+theorem oddShiftSwap [Finite R] (hp : p.Prime) (nil : (p:R)^a = 0) (s r : ℕ) (x y : R) :
+    shiftBlockCount (p^s) (p^r) ((normalize x y).mapMatrix (timeSymbol (ducciP R))) =
+      shiftBlockCount (p^r) (p^s) ((normalize (-y) (-x)).mapMatrix (timeSymbol (ducciP R))) :=
+  Ducci.Grid.OddContact.shift_swap hp nil s r x y
+
+end Series
+
+section Lifts
+variable {p : ℕ} (S : Tower p) (hp : p.Prime)
+include hp
+
+/-- Theorem 5.2, unique compatible lifts of the ternary pair. -/
+theorem ternaryLifts {b t : ℕ} [NeZero b] [NeZero t]
     (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
-    (z : Roots (A 1) b) (w : Roots (A 1) t)
-    (comp : ∀ a, (Polynomial.mapRingHom (primeDrop p a)).mapMatrix (P (a+1)) = P a)
-    (reg : ∀ i j, independentAt p (detAt co hp (fun a => timeSymbol (P a)) 1)
-      (z.val i) (w.val j)) :
-    ∃ (Z : ∀ a, Roots (A a) b) (W : ∀ a, Roots (A a) t),
-      Z 1 = z ∧ W 1 = w ∧
-      (∀ a i, π a ((Z (a+1)).val i) = (Z a).val i) ∧
-      (∀ a i, π a ((W (a+1)).val i) = (W a).val i) ∧
-      ∀ s r, ∃ depth : Charts b t → Option ℕ,
-        let G := detAt co hp (fun a => timeSymbol (P a))
-        let zeros := zeroGrid (G 1) z w
-        let xs := entries p s r (Fintype.card I) zeros depth
-        let width := Fintype.card I * (b*p^s)
-        (∀ u ∈ zeros, ∀ a : ℕ,
-          signedValueZero p s r (G (a+1)) ((Z (a+1)).val u.1) ((W (a+1)).val u.2) ↔
-            a+1 ≤ (depth u).getD (a+1)) ∧
-        KernelProfile p 1 width (fun a => returnCount (b*p^s) (t*p^r) (P a))
-          (returnEntries width xs) ∧
-        xs.Perm (List.replicate (width*(t*p^r-1)) (some 0) ++ returnEntries width xs) :=
-  Ducci.Grid.global_return_profile co hp P hf field hb ht z w comp reg
+    (x y : ∀ a, S.R a)
+    (cx : ∀ a, S.π a (x (a+1)) = x a) (cy : ∀ a, S.π a (y (a+1)) = y a)
+    (hx : ∀ a, x a ^ b = 1) (hy : ∀ a, y a ^ t = 1)
+    (fixed : x 1 = x 1 ^ p) (res : y 1 = 1+x 1) (three : p = 3) :
+    ∀ a, x a = 1 ∧ y a = -1 :=
+  Ducci.Grid.Tower.ternary_roots S hp hb ht x y cx cy hx hy fixed res three
 
-/-- Corollary 1.2, scalar time symbol. -/
-theorem scalarValue {R : Type*} [CommRing R] (P : Polynomial R) (ζ η : R) :
-    value (scalarTime P) ζ η = 0 ↔ η = P.eval ζ :=
-  Ducci.Grid.scalarTime_zero P ζ η
+/-- Theorem 5.2, nonzero matching slope different from one. -/
+theorem oddAffineDigit
+    (x y v : S.R 1) (nx : IsUnit x) (inv : y*v = 1)
+    (fixed : x = x^p) (res : y = 1+x) :
+    ∃ k : ℕ, (k:S.R 1) = x*v ∧ x*v ≠ 0 ∧ x*v ≠ 1 :=
+  Ducci.Grid.Tower.affine_digit S hp x y v nx inv fixed res
 
-/-- Corollary 1.2, logarithmic slope. -/
-theorem scalarTimeSlope {K : Type*} [Field K] (P : Polynomial K) (p : ℕ)
-    (ζ η : K) (hη : η ≠ 0) :
-    independentAt p (scalarTime P) ζ η ↔
-      (η = P.eval ζ →
-        ζ * P.derivative.eval ζ / P.eval ζ ≠ (ζ * P.derivative.eval ζ / P.eval ζ)^p) :=
-  Ducci.Grid.scalarTime_slope P p ζ η hη
+/-- Theorem 5.2, initial layer at the base depth. -/
+theorem oddContactSeed (h : ∀ a, PowerSeries (S.R a))
+    (coh : ∀ i, PowerSeries.map (S.π i) (h (i+1)) = h i)
+    (c : Option ℕ) (hd : ∀ a : ℕ, constantCoeff (h (a+1)) = 0 ↔ a+1 ≤ c.getD (a+1)) :
+    KernelProfile p S.f (p^0) (fun i => blockCount (iterLift p X 0) (h i)) [c] :=
+  Ducci.Grid.Tower.contact_seed S hp h coh c hd
 
-/-- Corollary 1.2, exclusion of prime-field slopes. -/
-theorem scalarTimeTest {p : ℕ} {K : Type*} [Field K] {b t : ℕ} [NeZero b] [NeZero t]
-    (hp : p.Prime) (φ : ZMod p →+* K) (z : Roots K b) (w : Roots K t)
-    (P : Polynomial K) :
-    (∀ i j, independentAt p (scalarTime P) (z.val i) (w.val j)) ↔
-      ∀ ζ : K, ζ^b = 1 → (P.eval ζ)^t = 1 →
-        ζ * P.derivative.eval ζ / P.eval ζ ∉ Set.range φ :=
-  Ducci.Grid.scalarTime_test hp φ z w P
+/-- Theorem 5.2, rational branch with ordered lengths. -/
+theorem oddBranchProfile (odd : p ≠ 2) (x y v : ∀ a, S.R a)
+    (cx : ∀ a, S.π a (x (a+1)) = x a) (cv : ∀ a, S.π a (v (a+1)) = v a)
+    (nx : IsUnit (x 1)) (inv : ∀ a, y a * v a = 1)
+    (fixed : x 1 = x 1 ^ p) (res : y 1 = 1+x 1)
+    (three : p = 3 → ∀ a, x a = 1 ∧ y a = -1)
+    (c : Option ℕ) (hd : ∀ a : ℕ, y (a+1) = 1+x (a+1) ↔ a+1 ≤ c.getD (a+1))
+    (s j : ℕ) (le : s ≤ j) :
+    KernelProfile p S.f (p^s)
+      (fun i => blockCount (iterLift p X s) ((branch (x i) (v i))^(p^j)-1))
+      (shiftEntries (j-s) (if p = 3 ∧ 0 < s then
+        contactIterations p 1 2 1 [some 1,none,none] (s-1)
+        else contactIterations p 1 2 0 [c] s)) :=
+  Ducci.Grid.Tower.branch_profile S hp odd x y v cx cv nx inv fixed res three c hd s j le
 
-/-- Corollary 1.2, Ducci specialization. -/
-theorem ducciReturnCount (m n d : ℕ) [NeZero d] :
-    globalCount n d (timeSymbol (ducciP (ZMod m))) = fixedCount m n d :=
-  Ducci.Grid.ducci_fixed_count m n d
+/-- Theorem 5.2, rational local count in one orientation. -/
+theorem oddOrderedContact (odd : p ≠ 2)
+    (x y : ∀ a, S.R a)
+    (cx : ∀ a, S.π a (x (a+1)) = x a) (cy : ∀ a, S.π a (y (a+1)) = y a)
+    (nx : IsUnit (x 1)) (ny : ∀ i, IsUnit (y i))
+    (fixed : x 1 = x 1 ^ p) (res : y 1 = 1+x 1)
+    (three : p = 3 → ∀ a, x a = 1 ∧ y a = -1)
+    (c : Option ℕ) (hd : ∀ a : ℕ, y (a+1) = 1+x (a+1) ↔ a+1 ≤ c.getD (a+1))
+    (s j a : ℕ) (le : s ≤ j) :
+    shiftBlockCount (p^s) (p^j) ((normalize (x (a+1)) (y (a+1))).mapMatrix
+      (timeSymbol (ducciP (S.R (a+1))))) =
+    p^(S.f * truncMass (a+1)
+      (shiftEntries (j-s) (if p = 3 ∧ 0 < s then
+        contactIterations p 1 2 1 [some 1,none,none] (s-1)
+        else contactIterations p 1 2 0 [c] s))) :=
+  Ducci.Grid.Tower.odd_contact_le S hp odd x y cx cy nx ny fixed res three c hd s j a le
 
-/-- Theorem 5.1, cubic exception. -/
-theorem binaryDepth {R : ℕ → Type*} [∀ a, CommRing (R a)] {b t f : ℕ}
-    {π : ∀ a, R (a+1) →+* R a} (dr : ∀ a, DigitDrop 2 a f (π a)) (hf : 0 < f)
-    (field : ∀ x : R 1, x ≠ 0 → IsUnit x)
-    (Z : ∀ a, Roots (R a) b) (W : ∀ a, Roots (R a) t)
-    (cz : ∀ a i, π a ((Z (a+1)).val i) = (Z a).val i)
-    (cw : ∀ a i, π a ((W (a+1)).val i) = (W a).val i)
-    (hb : Odd b) (ht : Odd t) (u : Charts b t) [NeZero b] [NeZero t]
-    (he : (W 1).val u.2 = 1 + (Z 1).val u.1)
-    {s r : ℕ} {z : Option ℕ}
-    (test : ∀ a : ℕ, signedValueZero 2 s r (BinaryReturn.symbol (R (a+1)))
-      ((Z (a+1)).val u.1) ((W (a+1)).val u.2) ↔ a+1 ≤ z.getD (a+1)) :
-    (z = none ↔ 0 < r ∧ (Z 1).val u.1 ^ 2 + (Z 1).val u.1 + 1 = 0) ∧
-      (z = none ∨ z = some 1) :=
-  Ducci.BinaryReturn.depth_iff dr hf field Z W cz cw hb ht u he test
+end Lifts
 
-/-- Theorem 5.1, size of the zero grid. -/
-theorem binaryGridSize {K : Type*} [Field K] {b t : ℕ}
-    (z : Roots K b) (w : Roots K t) [NeZero b] [NeZero t] (h2 : (2:K) = 0) : (zeroGrid (BinaryReturn.symbol K) z w).card = BinaryReturn.M b t :=
-  Ducci.BinaryReturn.grid_card z w h2
+/-- Theorem 5.2, rational local count in either orientation. -/
+theorem oddLocalContact {p : ℕ} (S : Tower p) (hp : p.Prime) (odd : p ≠ 2)
+    {b t : ℕ} [NeZero b] [NeZero t] (hb : Nat.Coprime b p) (ht : Nat.Coprime t p)
+    (x y : ∀ a, S.R a)
+    (cx : ∀ a, S.π a (x (a+1)) = x a) (cy : ∀ a, S.π a (y (a+1)) = y a)
+    (hx : ∀ a, x a ^ b = 1) (hy : ∀ a, y a ^ t = 1)
+    (fixed : x 1 = x 1 ^ p) (res : y 1 = 1+x 1)
+    (c : Option ℕ) (hd : ∀ a : ℕ, y (a+1) = 1+x (a+1) ↔ a+1 ≤ c.getD (a+1))
+    (s r a : ℕ) :
+    shiftBlockCount (p^s) (p^r) ((normalize (x (a+1)) (y (a+1))).mapMatrix
+      (timeSymbol (ducciP (S.R (a+1))))) =
+    p^(S.f * truncMass (a+1)
+      (shiftEntries (max s r-min s r) (if p = 3 ∧ 0 < min s r then
+        contactIterations p 1 2 1 [some 1,none,none] (min s r-1)
+        else contactIterations p 1 2 0 [c] (min s r)))) :=
+  Ducci.Grid.Tower.odd_contact S hp odd hb ht x y cx cy hx hy fixed res c hd s r a
 
-/-- Theorem 5.1, number of infinite entries. -/
-theorem binaryInfiniteCount {K : Type*} [Field K] {b t : ℕ}
-    (z : Roots K b) (w : Roots K t) [NeZero b] [NeZero t] (h2 : (2:K) = 0) (r : ℕ) (depth : Charts b t → Option ℕ)
-    (h : ∀ u ∈ zeroGrid (BinaryReturn.symbol K) z w,
-      depth u = none ↔ 0 < r ∧ z.val u.1 ^ 2 + z.val u.1 + 1 = 0) :
-    ((zeroGrid (BinaryReturn.symbol K) z w).filter fun u => depth u = none).card = BinaryReturn.E b t r :=
-  Ducci.BinaryReturn.exceptional_card z w h2 r depth h
-
-/-- Theorem 5.1, all finite precisions. -/
-theorem binaryReturn {n d : ℕ} (hn : 0 < n) (hd : 0 < d) :
-    let s := n.factorization 2
-    let r := d.factorization 2
-    let b := n / 2^s
-    let t := d / 2^r
-    (BinaryReturn.entries b t s r).length = n ∧
-    LinearDiagonal.Presentation 2 (BinaryReturn.entries b t s r)
-      (fun a (x : Word (2^a) n) => step^[d] x - x) ∧
-    ∀ a, fixedCount (2^a) n d = 2 ^ BinaryReturn.exponent a b t s r :=
-  Ducci.BinaryReturn.binary_return hn hd
-
-/-- Theorem 5.1, integral return map. -/
-theorem integralBinaryReturn {n d : ℕ} (hn : 0 < n) (hd : 0 < d) :
-    let s := n.factorization 2
-    let r := d.factorization 2
-    let b := n / 2^s
-    let t := d / 2^r
-    let xs := BinaryReturn.entries b t s r
-    xs.length = n ∧
-    (∃ u v : (ZMod n → Integral 2) ≃ₗ[Integral 2] (Fin xs.length → Integral 2),
-      ∀ x i, v ((fun (x : ZMod n → Integral 2) i => x i + x (i+1))^[d] x - x) i = limitEntry (Integral 2) 2 (xs.get i) * u x i) ∧
-    ∀ a, fixedCount (2^a) n d = 2 ^ BinaryReturn.exponent a b t s r :=
-  Ducci.BinaryReturn.integral_binary_return hn hd
+end Contact
 
 end DucciClaims

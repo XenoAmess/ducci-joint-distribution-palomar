@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers finite initial lists, precisions and the exchange algorithm in Section 3.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/b599c98c1203a4e04f592a5325f9ac39c52be105)
+This comparison covers the two-variable local algebra, maximal ideal and matrix reduction in Section 2.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/794b5de0e25518d6f4ba68ebce4cb59ef01ffeec)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the

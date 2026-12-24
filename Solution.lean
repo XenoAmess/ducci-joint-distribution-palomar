@@ -1,198 +1,336 @@
 module
-public import FiniteStart
+public import LocalAlgebra
 @[expose] public section
 
 namespace DucciClaims
 noncomputable section
-open Ducci Ducci.Grid Ducci.FiniteStart PowerSeries Function
-variable {p : ℕ} (T : Tower p) (hp : Nat.Prime p)
-variable {a w m n : ℕ} {h z : PowerSeries T.Limit} {xs ys : List (Option ℕ)}
-variable {u t : PowerSeries T.Limit} {v : ℕ}
+open Ducci Ducci.Grid Ducci.LocalAlgebra PowerSeries Function
+variable {p : ℕ} {A B : Type} [CommRing A] [CommRing B]
+
+theorem localShiftParameters (q l : ℕ) (z w : A) :
+    localX q l z = localC A q l z * (1+x A q l) ∧
+    localY q l w = localC A q l w * (1+y A q l) := by
+  exact Ducci.LocalAlgebra.shift_parameters q l z w
+
+theorem localAugC (q l : ℕ) (c : A) : aug A q l (localC A q l c) = c := by
+  exact Ducci.LocalAlgebra.aug_C q l c
+
+theorem localAugX (q l : ℕ) : aug A q l (x A q l) = 0 := by
+  exact Ducci.LocalAlgebra.aug_x (A := A) q l
+
+theorem localAugY (q l : ℕ) : aug A q l (y A q l) = 0 := by
+  exact Ducci.LocalAlgebra.aug_y (A := A) q l
+
+theorem localAugUnit (q l : ℕ) (z : Block A q l) : IsUnit z ↔ IsUnit (aug A q l z) := by
+  exact Ducci.LocalAlgebra.aug_unit q l z
+
+theorem localAugDecomposition (q : ℕ) (z : CyclicBlock A q) :
+    ∃ v, z = intoX A q (cycleAug A q z) + coord A q * v := by
+  exact Ducci.LocalAlgebra.aug_decomposition q z
+
+theorem localDecomposition (q l : ℕ) (z : Block A q l) :
+    ∃ u v, z = localC A q l (aug A q l z) + (u*x A q l + v*y A q l) := by
+  exact Ducci.LocalAlgebra.decomposition q l z
+
+section
+variable (T : Tower p) (hp : p.Prime)
 
 include hp in
-theorem finiteStartWidthIff (h : PowerSeries T.Limit) (w : ℕ) :
-    InitialOrder (p:T.Limit) w h ↔ (PowerSeries.map T.red h).order = w :=
-  Ducci.FiniteStart.width_iff T hp h w
+theorem localResidueSurj (q l : ℕ) : Surjective (T.red.comp (aug T.Limit q l)) := by
+  exact Ducci.LocalAlgebra.residue_surj T hp q l
 
 include hp in
-theorem finiteStartInitialWidth (hn : (PowerSeries.map T.red h).order < ⊤) :
-    ∃! w : ℕ, InitialOrder (p:T.Limit) w h :=
-  Ducci.FiniteStart.initial_width T hp hn
+theorem localUnitIff (q l : ℕ) (z : Block T.Limit q l) :
+    IsUnit z ↔ T.red.comp (aug T.Limit q l) z ≠ 0 := by
+  exact Ducci.LocalAlgebra.unit_iff T hp q l z
 
 include hp in
-theorem finiteStartProfileExists (oh : InitialOrder (p:T.Limit) w h) (z : PowerSeries T.Limit) :
-    ∃ xs, Profile T w h z xs :=
-  Ducci.FiniteStart.profile_exists T hp oh z
+theorem localBlockLocal (q l : ℕ) : IsLocalRing (Block T.Limit q l) := by
+  exact Ducci.LocalAlgebra.block_local T hp q l
 
 include hp in
-theorem finiteStartMassOfCount (pr : Profile T w h z xs)
-    (e : blockCount (atLevel T h a) (atLevel T z a) = p^(T.f*m)) :
-    m = truncMass a xs :=
-  Ducci.FiniteStart.mass_of_count T hp pr e
+theorem localResidueKernel (q l : ℕ) :
+    (T.red.comp (aug T.Limit q l)).ker =
+      Ideal.span {(p:Block T.Limit q l),x T.Limit q l,y T.Limit q l} := by
+  exact Ducci.LocalAlgebra.residue_kernel T hp q l
 
 include hp in
-theorem finiteStartRemainderTest (r : Fin w → T.Limit) :
-    ((PowerSeries.map T.red (shortSeries w r) = 0) ∧
-      ∃ u : Fin w → T.Limit, shortSeries w r = (p:PowerSeries T.Limit)*shortSeries w u) ∨
-    ((PowerSeries.map T.red (shortSeries w r) ≠ 0) ∧
-      ∃ v < w, InitialOrder (p:T.Limit) v (shortSeries w r)) :=
-  Ducci.FiniteStart.remainder_test T hp r
+theorem localMaximalIdeal (q l : ℕ) :
+    ∃ h : IsLocalRing (Block T.Limit q l),
+      letI := h
+      IsLocalRing.maximalIdeal (Block T.Limit q l) =
+        Ideal.span {(p:Block T.Limit q l),x T.Limit q l,y T.Limit q l} := by
+  exact ⟨block_local T hp q l,maximal_ideal T hp q l⟩
+
+end
+
+theorem localCoordPower (hp : p.Prime) (s : ℕ) :
+    (p:CyclicBlock A (p^s)) ∣ coord A (p^s) ^ (p^s) := by
+  exact Ducci.LocalAlgebra.coord_power (A := A) hp s
+
+theorem localPowBound {b c : A} {i : ℕ} (h : b ∣ c^i) (a n : ℕ) (hn : i*a ≤ n) :
+    b^a ∣ c^n := by
+  exact Ducci.LocalAlgebra.pow_bound h a n hn
+
+theorem localTopologicalNilpotence (hp : p.Prime) (s r a : ℕ) :
+    (∀ n, p^s*a ≤ n → (p:Block A (p^s) (p^r))^a ∣ x A (p^s) (p^r)^n) ∧
+    (∀ n, p^r*a ≤ n → (p:Block A (p^s) (p^r))^a ∣ y A (p^s) (p^r)^n) := by
+  exact Ducci.LocalAlgebra.topological_nilpotence (A := A) hp s r a
+
+theorem localEvaluatePrefix (hp : p.Prime) (s a : ℕ) (f : PowerSeries A) :
+    (p:CyclicBlock A (p^s))^a ∣ blockMap (cycleRel A (p^s)) f -
+      ∑ j : Fin (p^s*a), intoX A (p^s) (coeff j.val f) * coord A (p^s)^j.val := by
+  exact Ducci.LocalAlgebra.evaluate_prefix hp s a f
+
+theorem localMapCycleMk (f : A →+* B) (q : ℕ) (z : PowerSeries A) :
+    mapCycle f q (blockMap (cycleRel A q) z) =
+      blockMap (cycleRel B q) (PowerSeries.map f z) := by
+  exact Ducci.LocalAlgebra.mapCycle_mk f q z
+
+theorem localMapCycleShort (f : A →+* B) (q : ℕ) (v : Fin q → A) :
+    mapCycle f q (shortMap q (cycleRel A q) v) =
+      shortMap q (cycleRel B q) (fun j => f (v j)) := by
+  exact Ducci.LocalAlgebra.mapCycle_short f q v
+
+theorem localMapCycleOnto {f : A →+* B} (h : Surjective f) (q : ℕ) :
+    Surjective (mapCycle f q) := by
+  exact Ducci.LocalAlgebra.mapCycle_onto h q
+
+section
+variable (L : Levels p A) (hp : p.Prime) (s : ℕ)
+
+theorem localSeriesExt (u v : PowerSeries A)
+    (h : ∀ a, PowerSeries.map (L.proj a) u = PowerSeries.map (L.proj a) v) : u = v := by
+  exact Ducci.LocalAlgebra.Levels.series_ext L u v h
+
+theorem localSeriesComp (z : PowerSeries A) (a : ℕ) :
+    PowerSeries.map (L.down a) (PowerSeries.map (L.proj (a+1)) z) =
+      PowerSeries.map (L.proj a) z := by
+  exact Ducci.LocalAlgebra.Levels.series_comp L z a
+
+theorem localSeriesComplete (z : ∀ a, PowerSeries (L.R a))
+    (co : ∀ a, PowerSeries.map (L.down a) (z (a+1)) = z a) :
+    ∃ w, ∀ a, PowerSeries.map (L.proj a) w = z a := by
+  exact Ducci.LocalAlgebra.Levels.series_complete L z co
 
 include hp in
-theorem finiteStartRunExists (oh : InitialOrder (p:T.Limit) w h) (z : PowerSeries T.Limit) (a : ℕ) :
-    ∃ m n, Run T a w h z m n :=
-  Ducci.FiniteStart.run_exists T hp oh z a
+theorem localFiniteBasis (a : ℕ) :
+    Bijective (shortMap (p^s) (cycleRel (L.R a) (p^s))) := by
+  exact Ducci.LocalAlgebra.Levels.finite_basis L hp s a
 
-theorem finiteStartRunProject (tr : Run T a w h z m n) :
-    KernelTrace p T.π a w (atLevel T h a) (atLevel T z a) m n :=
-  Ducci.FiniteStart.Run.project T tr
+include L hp in
+theorem localDivision (z : PowerSeries A) :
+    ∃ v, highPart (p^s) (cycleRel A (p^s)*v) = highPart (p^s) z := by
+  exact Ducci.LocalAlgebra.Levels.division L hp s z
 
-include hp in
-theorem finiteStartRunSound (tr : Run T a w h z m n) (oh : InitialOrder (p:T.Limit) w h)
-    (pr : Profile T w h z xs) : m = truncMass a xs ∧ n ≤ a+w ∧ m ≤ a*w :=
-  Ducci.FiniteStart.Run.sound T hp tr oh pr
+include L hp in
+theorem localBasis : Bijective (shortMap (p^s) (cycleRel A (p^s))) := by
+  exact Ducci.LocalAlgebra.Levels.basis L hp s
 
-include hp in
-theorem finiteStartDropProfile (oh : InitialOrder (p:T.Limit) w h)
-    (div : h ∣ z - (p:PowerSeries T.Limit)*u) (py : Profile T w h u ys) :
-    Profile T w h z (raiseEntries ys) :=
-  Ducci.FiniteStart.drop_profile T hp oh div py
+include L hp in
+theorem localCycleLevels :
+    ∃ V : Levels p (CyclicBlock A (p^s)),
+      ∀ a, ∃ e : V.R a ≃+* CyclicBlock (L.R a) (p^s),
+        ∀ z, e (V.proj a z) = mapCycle (L.proj a) (p^s) z := by
+  exact ⟨L.cycle hp s,fun _ => ⟨RingEquiv.refl _,fun _ => rfl⟩⟩
 
-include hp in
-theorem finiteStartContentStep (oh : InitialOrder (p:T.Limit) w h)
-    (div : h ∣ z - (p:PowerSeries T.Limit)*u)
-    (px : Profile T w h z xs) (py : Profile T w h u ys) :
-    xs.Perm (raiseEntries ys) ∧ ∀ i, truncMass (i+1) xs = w + truncMass i ys :=
-  Ducci.FiniteStart.content_step T hp oh div px py
+end
 
-include hp in
-theorem finiteStartExchangeStep (oh : InitialOrder (p:T.Limit) w h)
-    (dv : h ∣ z - t) (ord : InitialOrder (p:T.Limit) v t)
-    (px : Profile T w h z xs) (py : Profile T v t h ys) :
-    ∀ i, truncMass i xs = truncMass i ys :=
-  Ducci.FiniteStart.exchange_step T hp oh dv ord px py
+theorem localPairKer {D : Type} [CommRing D] (f : A →+* B) (g : B →+* D)
+    (u v : A) (sur : Surjective f) (hf : ∀ z, f z = 0 ↔ u ∣ z)
+    (hg : ∀ z, g z = 0 ↔ f v ∣ z) (z : A) :
+    g (f z) = 0 ↔ z ∈ Ideal.span {u,v} := by
+  exact Ducci.LocalAlgebra.pair_ker f g u v sur hf hg z
 
-include hp in
-theorem finiteStartQuotientPrecision (a : ℕ) (u t : PowerSeries T.Limit) :
-    atLevel T ((p:PowerSeries T.Limit)*u) (a+1) =
-      atLevel T ((p:PowerSeries T.Limit)*t) (a+1) ↔ atLevel T u a = atLevel T t a :=
-  Ducci.FiniteStart.quotient_precision T hp a u t
+section
+open Polynomial
+local notation "Z" => Polynomial.X
 
-include hp in
-theorem finiteStartResidueMass (oh : InitialOrder (p:T.Limit) w h)
-    (px : Profile T w h z xs) :
-    (truncMass 1 xs : ℕ∞) = min (w : ℕ∞) (PowerSeries.map T.red z).order :=
-  Ducci.FiniteStart.residue_mass T hp oh px
+theorem localShiftedMonic [Nontrivial A] {q : ℕ} (hq : q ≠ 0) :
+    (shifted A q).Monic ∧ (shifted A q).degree = q := by
+  exact Ducci.LocalAlgebra.shifted_monic (A := A) hq
 
-theorem finiteStartPrincipalQuotientCard {R : Type*} [CommRing R] (pos : 0 < Nat.card R) (z : R) :
-    Nat.card (R ⧸ Ideal.span {z}) = Nat.card {x : R // z*x = 0} :=
-  Ducci.FiniteStart.principal_quotient_card pos z
+theorem localPolyLow {q : ℕ} (v : Fin q → A) :
+    poly A q (MonicExtension.low v) = shortMap q (cycleRel A q) v := by
+  exact Ducci.LocalAlgebra.poly_low v
 
-include hp in
-theorem finiteStartSeriesKernel (a : ℕ) (f : PowerSeries T.Limit) :
-    atLevel T f a = 0 ↔ (p:PowerSeries T.Limit)^a ∣ f :=
-  Ducci.FiniteStart.series_kernel T hp a f
+theorem localPolyOnto {q : ℕ} (basis : Bijective (shortMap q (cycleRel A q))) :
+    Surjective (poly A q) := by
+  exact Ducci.LocalAlgebra.poly_onto basis
 
-include hp in
-theorem finiteStartCommonQuotientCard (oh : InitialOrder (p:T.Limit) w h) (pr : Profile T w h z xs)
-    (a : ℕ) :
-    Nat.card (PowerSeries T.Limit ⧸ Ideal.span {(p:PowerSeries T.Limit)^a,h,z}) =
-      p^(T.f*truncMass a xs) :=
-  Ducci.FiniteStart.common_quotient_card T hp oh pr a
+theorem localPolyKer [Nontrivial A] {q : ℕ} (hq : q ≠ 0)
+    (basis : Bijective (shortMap q (cycleRel A q))) (P : Polynomial A) :
+    poly A q P = 0 ↔ shifted A q ∣ P := by
+  exact Ducci.LocalAlgebra.poly_ker hq basis P
 
-theorem finiteStartProjectionPrefix (a n : ℕ) (h : PowerSeries T.Limit) :
-    atLevel T (seriesPrefix n h) a = seriesPrefix n (atLevel T h a) :=
-  Ducci.FiniteStart.projection_prefix T a n h
+theorem localTwoPolyKernel [Nontrivial A] {q l : ℕ} (hq : q ≠ 0) (hl : l ≠ 0)
+    (b : Bijective (shortMap q (cycleRel A q)))
+    (c : Bijective (shortMap l (cycleRel (CyclicBlock A q) l))) :
+    Surjective (twoPoly A q l) ∧ ∀ P, twoPoly A q l P = 0 ↔
+      P ∈ Ideal.span {Polynomial.C (shifted A q),shifted (Polynomial A) l} := by
+  exact Ducci.LocalAlgebra.twoPoly_kernel hq hl b c
 
-include hp in
-theorem finiteStartTruncateRelations (oh : InitialOrder (p:T.Limit) w h) (z : PowerSeries T.Limit)
-    (ha : 0 < a) :
-    InitialOrder (p:T.Limit) w (seriesPrefix (a*w+1) h) ∧
-    (atLevel T h a ∣ X^(a*w)) ∧
-    Ideal.span {atLevel T h a} = Ideal.span {seriesPrefix (a*w+1) (atLevel T h a)} ∧
-    blockCount (atLevel T h a) (atLevel T z a) =
-      blockCount (seriesPrefix (a*w+1) (atLevel T h a))
-        (seriesPrefix (a*w) (atLevel T z a)) :=
-  Ducci.FiniteStart.truncate_relations T hp oh z ha
+theorem localShiftedChar (hp : p.Prime) (hz : (p:A) = 0) (s : ℕ) :
+    shifted A (p^s) = Z^(p^s) := by
+  exact Ducci.LocalAlgebra.shifted_char hp hz s
 
-include hp in
-theorem finiteStartFiniteTraceSound (oh : InitialOrder (p:T.Limit) w h) (pr : Profile T w h z xs)
-    (tr : InputTrace T a w h z m n) :
-    m = truncMass a xs ∧ n ≤ a+w ∧ m ≤ a*w :=
-  Ducci.FiniteStart.finite_trace_sound T hp oh pr tr
+theorem localPresentation [Nontrivial A] {q l : ℕ} (hq : q ≠ 0) (hl : l ≠ 0)
+    (b : Bijective (shortMap q (cycleRel A q)))
+    (c : Bijective (shortMap l (cycleRel (CyclicBlock A q) l))) :
+    Nonempty ((Symbol2 A ⧸ Ideal.span {Polynomial.C (shifted A q),shifted (Polynomial A) l}) ≃+*
+      Block A q l) := by
+  exact ⟨presentation hq hl b c⟩
+
+theorem localTruncated (hp : p.Prime) [Nontrivial A] (hz : (p:A) = 0) (s r : ℕ) :
+    Nonempty ((Symbol2 A ⧸ Ideal.span {Polynomial.C ((Z : Polynomial A)^(p^s)),Z^(p^r)}) ≃+*
+      Block A (p^s) (p^r)) := by
+  exact ⟨truncated hp hz s r⟩
+
+end
+
+section
+variable (T : Tower p) (hp : p.Prime) (s r : ℕ)
 
 include hp in
-theorem finiteStartFiniteTrace (oh : InitialOrder (p:T.Limit) w h) (pr : Profile T w h z xs) (a : ℕ) :
-    ∃ n, Run T a w (seriesPrefix (a*w+1) h) (seriesPrefix (a*w) z) (truncMass a xs) n ∧
-      InputTrace T a w h z (truncMass a xs) n ∧ n ≤ a+w ∧ truncMass a xs ≤ a*w :=
-  Ducci.FiniteStart.finite_trace T hp oh pr a
-
-theorem finiteStartXInP (oh : InitialOrder (p:T.Limit) w h) :
-    (p:SeriesBlock h) ∣ blockMap h (X^w) :=
-  Ducci.FiniteStart.x_in_p T oh
-
-theorem finiteStartRankSplit (xs : List (Option ℕ)) :
-    truncMass 1 xs + xs.count (some 0) = xs.length :=
-  Ducci.FiniteStart.rank_split xs
+theorem localIntegralPresentation :
+    Nonempty ((Symbol2 T.Limit ⧸ Ideal.span {Polynomial.C (shifted T.Limit (p^s)),
+      shifted (Polynomial T.Limit) (p^r)}) ≃+* Block T.Limit (p^s) (p^r)) := by
+  exact ⟨integral_presentation T hp s r⟩
 
 include hp in
-theorem finiteStartResidueRank (oh : InitialOrder (p:T.Limit) w h) (px : Profile T w h z xs) :
-    xs.count (some 0) =
-      w - (min (w : ℕ∞) (PowerSeries.map T.red z).order).toNat ∧
-    Nat.card (Set.range fun x : SeriesBlock (atLevel T h 1) =>
-      x * blockMap (atLevel T h 1) (atLevel T z 1)) = p^(T.f*xs.count (some 0)) :=
-  Ducci.FiniteStart.residue_rank T hp oh px
-
-theorem finiteStartFirstDifference (j : ℕ) (xs : List (Option ℕ)) :
-    truncMass (j+1) xs - truncMass j xs = aboveLevel j xs :=
-  Ducci.FiniteStart.first_difference j xs
-
-theorem finiteStartRecoverDifferences (len : xs.length = ys.length)
-    (diff : ∀ j < a, aboveLevel j xs = aboveLevel j ys) :
-    (capEntries a xs).Perm (capEntries a ys) :=
-  Ducci.FiniteStart.recover_differences len diff
+theorem localFullLevels :
+    ∃ V : Levels p (Block T.Limit (p^s) (p^r)),
+      ∀ a, ∃ e : V.R a ≃+* Block (T.R a) (p^s) (p^r),
+        ∀ z, e (V.proj a z) = mapCycle (mapCycle (T.proj a) (p^s)) (p^r) z := by
+  exact ⟨fullLevels T hp s r,fun _ => ⟨RingEquiv.refl _,fun _ => rfl⟩⟩
 
 include hp in
-theorem finiteStartRecoverRuns (oh : InitialOrder (p:T.Limit) w h) (pr : Profile T w h z xs)
-    (mass : ℕ → ℕ) (runs : ∀ j ≤ a, ∃ n, InputTrace T j w h z (mass j) n) :
-    mass 0 = 0 ∧
-    (∀ j < a, mass (j+1) - mass j = aboveLevel j xs) ∧
-    (∀ ys : List (Option ℕ), ys.length = w →
-      (∀ j < a, mass (j+1) - mass j = aboveLevel j ys) →
-      (capEntries a xs).Perm (capEntries a ys)) :=
-  Ducci.FiniteStart.recover_runs T hp oh pr mass runs
+theorem localReduction (a : ℕ) :
+    Nonempty (ModBy (Block T.Limit (p^s) (p^r)) ((p:Block T.Limit (p^s) (p^r))^a) ≃+*
+      Block (T.R a) (p^s) (p^r)) := by
+  exact ⟨reduction T hp s r a⟩
 
 include hp in
-theorem finiteStartFromSeries (hn : (PowerSeries.map T.red h).order < ⊤) (z : PowerSeries T.Limit) :
-    ∃ (w : ℕ) (xs : List (Option ℕ)),
-      (PowerSeries.map T.red h).order = w ∧ InitialOrder (p:T.Limit) w h ∧
-      Bijective (shortMap w h) ∧ Profile T w h z xs ∧
-      (∀ ys, Profile T w h z ys → xs.Perm ys) ∧
-      (∀ a, ∃ n, Run T a w h z (truncMass a xs) n ∧
-        KernelTrace p T.π a w (atLevel T h a) (atLevel T z a) (truncMass a xs) n ∧ n ≤ a+w) ∧
-      (∀ a, ∃ n, InputTrace T a w h z (truncMass a xs) n) ∧
-      (∀ a m n, InputTrace T a w h z m n →
-        m = truncMass a xs ∧ n ≤ a+w ∧ m ≤ a*w) :=
-  Ducci.FiniteStart.from_series T hp hn z
+theorem localReductionModPrime :
+    Nonempty (ModBy (Block T.Limit (p^s) (p^r)) p ≃+*
+      (Symbol2 (T.R 1) ⧸ Ideal.span {Polynomial.C ((Polynomial.X : Polynomial (T.R 1))^(p^s)),Polynomial.X^(p^r)})) := by
+  exact ⟨reduction_mod_prime T hp s r⟩
+
+end
+
+section
+open Matrix
+variable {I : Type*} [Fintype I] [DecidableEq I]
+
+theorem localMatrixUnit (M : Matrix I I A) (h : IsUnit M.det) : IsUnit M := by
+  exact Ducci.LocalAlgebra.matrix_unit M h
+
+theorem localCramerElimination (M : Matrix I I A) (i : I) (v : I → A)
+    (h : IsUnit (M.cramer v i)) :
+    ∃ L R : (Matrix I I A)ˣ, (L : Matrix I I A) * M * R = diag i M.det := by
+  exact Ducci.LocalAlgebra.cramer_elimination M i v h
+
+theorem localSimpleElimination [IsLocalRing A] (φ : Polynomial B →+* A)
+    (M : Matrix I I (Polynomial B)) (h : IsUnit (φ M.det.derivative)) :
+    ∃ i j : I, IsUnit ((φ.mapMatrix M).adjugate i j) ∧
+      ∃ L R : (Matrix I I A)ˣ, (L : Matrix I I A) * φ.mapMatrix M * R = diag i (φ M.det) := by
+  exact Ducci.LocalAlgebra.simple_elimination φ M h
+
+end
+
+theorem localLinearFactor [Nontrivial A] {l : ℕ} (hl : l ≠ 0)
+    (basis : Bijective (shortMap l (cycleRel A l)))
+    (u : A) {C : Type} [CommRing C] (g : CyclicBlock A l →+* C)
+    (onto : Surjective g)
+    (ker : ∀ z, g z = 0 ↔ cycleRoot A l - intoX A l u ∣ z) :
+    Surjective (g.comp (intoX A l)) ∧
+      ∀ a, g (intoX A l a) = 0 ↔ u^l-1 ∣ a := by
+  exact Ducci.LocalAlgebra.linear_factor hl basis u g onto ker
+
+theorem localBlockEvalUnit (q l : ℕ) (P : Polynomial (PowerSeries A)) :
+    IsUnit (blockEval A q l P) ↔ IsUnit (constantCoeff (P.eval 1)) := by
+  exact Ducci.LocalAlgebra.blockEval_unit q l P
+
+theorem localBlockEvalFactor (q l : ℕ) (P Q : Polynomial (PowerSeries A)) (U : PowerSeries A)
+    (eq : P = (Polynomial.X - Polynomial.C U)*Q) (unit : IsUnit (Q.eval 1))
+    (z : Block A q l) :
+    blockEval A q l P ∣ z ↔
+      cycleRoot (CyclicBlock A q) l - intoY A q l (blockMap (cycleRel A q) U) ∣ z := by
+  exact Ducci.LocalAlgebra.blockEval_factor q l P Q U eq unit z
+
+theorem localModProjOnto (a : A) : Surjective (modProj a) := by
+  exact Ducci.LocalAlgebra.modProj_onto a
+
+theorem localModProjKer (a z : A) : modProj a z = 0 ↔ a ∣ z := by
+  exact Ducci.LocalAlgebra.modProj_ker a z
+
+theorem localScalarQuotient [Nontrivial A] {q l : ℕ} (hl : l ≠ 0)
+    (basis : Bijective (shortMap l (cycleRel (CyclicBlock A q) l)))
+    (P Q : Polynomial (PowerSeries A)) (U : PowerSeries A)
+    (eq : P = (Polynomial.X - Polynomial.C U)*Q) (unit : IsUnit (Q.eval 1)) :
+    ∃ e : TwoRelations q l U ≃+* ModBy (Block A q l) (blockEval A q l P),
+      ∀ z, e (twoProj q l U z) =
+        modProj (A := Block A q l) (blockEval A q l P)
+          (intoY A q l (blockMap (cycleRel A q) z)) := by
+  exact ⟨scalar_quotient hl basis P Q U eq unit,
+    scalar_quotient_mk hl basis P Q U eq unit⟩
+
+section
+open Matrix
+variable {I : Type*} [Fintype I] [DecidableEq I]
+
+theorem localDiagonalCokernel (M : Matrix I I A) (φ : A →+* B)
+    (onto : Surjective φ) (d : A) (ker : ∀ a, φ a = 0 ↔ d ∣ a)
+    (i : I) (L R : (Matrix I I A)ˣ)
+    (eq : (L : Matrix I I A)*M*R = diag i d) : Presents M φ := by
+  exact Ducci.LocalAlgebra.diagonal_cokernel M φ onto d ker i L R eq
+
+theorem localEliminateTime [Nontrivial A] {q l : ℕ} (hl : l ≠ 0)
+    (basis : Bijective (shortMap l (cycleRel (CyclicBlock A q) l)))
+    (M : Matrix I I (Polynomial (PowerSeries A))) (Q : Polynomial (PowerSeries A))
+    (U : PowerSeries A) (eq : M.det = (Polynomial.X - Polynomial.C U)*Q)
+    (unit : IsUnit (Q.eval 1)) (i : I) (L R : (Matrix I I (Block A q l))ˣ)
+    (elim : (L : Matrix I I (Block A q l)) * (blockEval A q l).mapMatrix M * R =
+      diag i (blockEval A q l M.det)) : BlockCokernel M q l U := by
+  exact Ducci.LocalAlgebra.eliminate_time hl basis M Q U eq unit i L R elim
+
+theorem localMatrixUnitMap (φ : B →+* A) (M : Matrix I I B) (h : IsUnit (φ M.det)) :
+    IsUnit (φ.mapMatrix M) := by
+  exact Ducci.LocalAlgebra.matrix_unit_map φ M h
+
+variable (T : Tower p) (hp : p.Prime)
+    (M : Matrix I I (Polynomial (PowerSeries T.Limit)))
 
 include hp in
-theorem finiteStartPrefixMonotone {a j k l : ℕ} (hj : j ≤ a) (hk : k ≤ l)
-    (eq : seriesPrefix l (atLevel T h a) = seriesPrefix l (atLevel T t a)) :
-    seriesPrefix k (atLevel T h j) = seriesPrefix k (atLevel T t j) :=
-  Ducci.FiniteStart.prefix_monotone T hp hj hk eq
+theorem localOutside (nonzero : T.red (constantCoeff (M.det.eval 1)) ≠ 0) (s r : ℕ) :
+    IsUnit ((blockEval T.Limit (p^s) (p^r)).mapMatrix M) := by
+  exact Ducci.LocalAlgebra.outside T hp M nonzero s r
 
 include hp in
-theorem finiteStartFiniteInputDetermines (oh : InitialOrder (p:T.Limit) w h)
-    (ot : InitialOrder (p:T.Limit) w t) (px : Profile T w h z xs) (py : Profile T w t u ys)
-    (eh : seriesPrefix (a*w+1) (atLevel T h a) = seriesPrefix (a*w+1) (atLevel T t a))
-    (ez : seriesPrefix (a*w) (atLevel T z a) = seriesPrefix (a*w) (atLevel T u a)) :
-    (capEntries a xs).Perm (capEntries a ys) :=
-  Ducci.FiniteStart.finite_input_determines T hp oh ot px py eh ez
+theorem localBranch (zero : T.red (constantCoeff (M.det.eval 1)) = 0)
+    (simple : T.red (constantCoeff (M.det.derivative.eval 1)) ≠ 0) :
+    ∃ U, T.red (constantCoeff U) = 1 ∧ M.det.IsRoot U ∧
+      (∃ Q, M.det = (Polynomial.X - Polynomial.C U)*Q ∧ IsUnit (Q.eval 1)) ∧
+      ∀ V, T.red (constantCoeff V) = 1 → M.det.IsRoot V → V = U := by
+  exact Ducci.LocalAlgebra.branch T hp M zero simple
 
 include hp in
-theorem finiteStartWidthZero (oh : InitialOrder (p:T.Limit) 0 h) (z : PowerSeries T.Limit) :
-    Profile T 0 h z [] ∧ ∀ a, ∃ n ≤ a, InputTrace T a 0 h z 0 n :=
-  Ducci.FiniteStart.width_zero T hp oh z
+theorem localMatrixBlock (zero : T.red (constantCoeff (M.det.eval 1)) = 0)
+    (simple : T.red (constantCoeff (M.det.derivative.eval 1)) ≠ 0) :
+    ∃ U, T.red (constantCoeff U) = 1 ∧ M.det.IsRoot U ∧
+      ∀ s r : ℕ, let φ := blockEval T.Limit (p^s) (p^r)
+      (∃ i j : I, IsUnit ((φ.mapMatrix M).adjugate i j) ∧
+        ∃ L R : (Matrix I I (Block T.Limit (p^s) (p^r)))ˣ,
+          (L : Matrix I I (Block T.Limit (p^s) (p^r))) * φ.mapMatrix M * R = diag i (φ M.det)) ∧
+        BlockCokernel M (p^s) (p^r) U := by
+  exact Ducci.LocalAlgebra.matrix_block T hp M zero simple
+
+end
+
+theorem localIntegralRoots (T : Tower p) (hp : p.Prime) {b : ℕ} (hb : Nat.Coprime b p)
+    (z : Roots (T.R 1) b) :
+    ∃ w : Roots T.Limit b, ∀ i, T.red (w.val i) = z.val i := by
+  exact Ducci.LocalAlgebra.integral_roots T hp hb z
 
 end
 end DucciClaims

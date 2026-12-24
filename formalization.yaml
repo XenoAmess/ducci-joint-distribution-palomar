@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers finite initial lists, precisions and the exchange algorithm in Section 3.
+    shifts to local symbols. This comparison covers the two-variable local algebra, maximal ideal and matrix reduction in Section 2.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers finite initial lists, precisions and the exchange algorithm in Section 3.
+    This comparison covers the two-variable local algebra, maximal ideal and matrix reduction in Section 2.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,123 +50,223 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Section 3, lines 755\u2013758, residue order criterion"
-      lean: DucciClaims.finiteStartWidthIff
+    - source: "Coordinates and augmentation"
+      lean: DucciClaims.localShiftParameters
       module: Solution
       status: proved
-    - source: "Section 3, lines 755\u2013758, existence and uniqueness of the width"
-      lean: DucciClaims.finiteStartInitialWidth
+    - source: "Coordinates and augmentation"
+      lean: DucciClaims.localAugC
       module: Solution
       status: proved
-    - source: "Section 3, lines 755\u2013759, profiles at all precisions"
-      lean: DucciClaims.finiteStartProfileExists
+    - source: "Coordinates and augmentation"
+      lean: DucciClaims.localAugX
       module: Solution
       status: proved
-    - source: "Section 3, lines 755\u2013759, normalized kernel logarithm"
-      lean: DucciClaims.finiteStartMassOfCount
+    - source: "Coordinates and augmentation"
+      lean: DucciClaims.localAugY
       module: Solution
       status: proved
-    - source: "Section 3, lines 760\u2013776, tests on a short remainder"
-      lean: DucciClaims.finiteStartRemainderTest
+    - source: "Coordinates and augmentation"
+      lean: DucciClaims.localAugUnit
       module: Solution
       status: proved
-    - source: "Section 3, lines 760\u2013779, construction of exact integral runs"
-      lean: DucciClaims.finiteStartRunExists
+    - source: "Coordinates and augmentation"
+      lean: DucciClaims.localAugDecomposition
       module: Solution
       status: proved
-    - source: "Section 3, lines 760\u2013779, projection to the residue tower"
-      lean: DucciClaims.finiteStartRunProject
+    - source: "Coordinates and augmentation"
+      lean: DucciClaims.localDecomposition
       module: Solution
       status: proved
-    - source: "Section 3, lines 760\u2013779, correctness and bounds for all integral runs"
-      lean: DucciClaims.finiteStartRunSound
+    - source: "The residue field and the maximal ideal"
+      lean: DucciClaims.localResidueSurj
       module: Solution
       status: proved
-    - source: "Section 3, lines 762\u2013772, effect of multiplication by p"
-      lean: DucciClaims.finiteStartDropProfile
+    - source: "The residue field and the maximal ideal"
+      lean: DucciClaims.localUnitIff
       module: Solution
       status: proved
-    - source: "Section 3, lines 762\u2013772, content recurrence"
-      lean: DucciClaims.finiteStartContentStep
+    - source: "The residue field and the maximal ideal"
+      lean: DucciClaims.localBlockLocal
       module: Solution
       status: proved
-    - source: "Section 3, lines 762\u2013774, exchange recurrence"
-      lean: DucciClaims.finiteStartExchangeStep
+    - source: "The residue field and the maximal ideal"
+      lean: DucciClaims.localResidueKernel
       module: Solution
       status: proved
-    - source: "Section 3, lines 771\u2013773, precision needed for the divided remainder"
-      lean: DucciClaims.finiteStartQuotientPrecision
+    - source: "The residue field and the maximal ideal"
+      lean: DucciClaims.localMaximalIdeal
       module: Solution
       status: proved
-    - source: "Section 3, lines 755\u2013759, residue nullity"
-      lean: DucciClaims.finiteStartResidueMass
+    - source: "Explicit p-adic convergence"
+      lean: DucciClaims.localCoordPower
       module: Solution
       status: proved
-    - source: "Section 3, lines 769\u2013770, cardinal of a principal quotient"
-      lean: DucciClaims.finiteStartPrincipalQuotientCard
+    - source: "Explicit p-adic convergence"
+      lean: DucciClaims.localPowBound
       module: Solution
       status: proved
-    - source: "Section 3, lines 769\u2013770, coefficient reduction kernel"
-      lean: DucciClaims.finiteStartSeriesKernel
+    - source: "Explicit p-adic convergence"
+      lean: DucciClaims.localTopologicalNilpotence
       module: Solution
       status: proved
-    - source: "Section 3, lines 769\u2013770, quotient by the three relations"
-      lean: DucciClaims.finiteStartCommonQuotientCard
+    - source: "Explicit p-adic convergence"
+      lean: DucciClaims.localEvaluatePrefix
       module: Solution
       status: proved
-    - source: "Section 3, lines 779\u2013784, series and coefficient truncations commute"
-      lean: DucciClaims.finiteStartProjectionPrefix
+    - source: "Change of coefficients"
+      lean: DucciClaims.localMapCycleMk
       module: Solution
       status: proved
-    - source: "Section 3, lines 779\u2013784, preservation of the ideal and kernel size"
-      lean: DucciClaims.finiteStartTruncateRelations
+    - source: "Change of coefficients"
+      lean: DucciClaims.localMapCycleShort
       module: Solution
       status: proved
-    - source: "Section 3, lines 779\u2013784, bounds for every finite trace"
-      lean: DucciClaims.finiteStartFiniteTraceSound
+    - source: "Change of coefficients"
+      lean: DucciClaims.localMapCycleOnto
       module: Solution
       status: proved
-    - source: "Section 3, lines 779\u2013784, existence of a trace on finite input"
-      lean: DucciClaims.finiteStartFiniteTrace
+    - source: "Division and passage to the inverse limit"
+      lean: DucciClaims.localSeriesExt
       module: Solution
       status: proved
-    - source: "Section 3, lines 780\u2013781, divisibility in the integral quotient"
-      lean: DucciClaims.finiteStartXInP
+    - source: "Division and passage to the inverse limit"
+      lean: DucciClaims.localSeriesComp
       module: Solution
       status: proved
-    - source: "Section 3, lines 784\u2013787, unit entries from the rank"
-      lean: DucciClaims.finiteStartRankSplit
+    - source: "Division and passage to the inverse limit"
+      lean: DucciClaims.localSeriesComplete
       module: Solution
       status: proved
-    - source: "Section 3, lines 784\u2013787, residue image cardinal and unit multiplicity"
-      lean: DucciClaims.finiteStartResidueRank
+    - source: "Division and passage to the inverse limit"
+      lean: DucciClaims.localFiniteBasis
       module: Solution
       status: proved
-    - source: "Section 3, lines 784\u2013787, layer counts from first differences"
-      lean: DucciClaims.finiteStartFirstDifference
+    - source: "Division and passage to the inverse limit"
+      lean: DucciClaims.localDivision
       module: Solution
       status: proved
-    - source: "Section 3, lines 784\u2013787, uniqueness from layer counts and rank"
-      lean: DucciClaims.finiteStartRecoverDifferences
+    - source: "Division and passage to the inverse limit"
+      lean: DucciClaims.localBasis
       module: Solution
       status: proved
-    - source: "Section 3, lines 784\u2013787, recovery from arbitrary traces"
-      lean: DucciClaims.finiteStartRecoverRuns
+    - source: "Division and passage to the inverse limit"
+      lean: DucciClaims.localCycleLevels
       module: Solution
       status: proved
-    - source: "Section 3, lines 752\u2013787, complete construction from the raw pair"
-      lean: DucciClaims.finiteStartFromSeries
+    - source: "The polynomial presentation"
+      lean: DucciClaims.localPairKer
       module: Solution
       status: proved
-    - source: "Section 3, lines 779\u2013787, passage to lower precision"
-      lean: DucciClaims.finiteStartPrefixMonotone
+    - source: "The polynomial presentation"
+      lean: DucciClaims.localShiftedMonic
       module: Solution
       status: proved
-    - source: "Section 3, lines 779\u2013787, one finite input determines the capped list"
-      lean: DucciClaims.finiteStartFiniteInputDetermines
+    - source: "The polynomial presentation"
+      lean: DucciClaims.localPolyLow
       module: Solution
       status: proved
-    - source: "Section 3, lines 752\u2013787, width zero and arbitrary precision"
-      lean: DucciClaims.finiteStartWidthZero
+    - source: "The polynomial presentation"
+      lean: DucciClaims.localPolyOnto
+      module: Solution
+      status: proved
+    - source: "The polynomial presentation"
+      lean: DucciClaims.localPolyKer
+      module: Solution
+      status: proved
+    - source: "The polynomial presentation"
+      lean: DucciClaims.localTwoPolyKernel
+      module: Solution
+      status: proved
+    - source: "The polynomial presentation"
+      lean: DucciClaims.localShiftedChar
+      module: Solution
+      status: proved
+    - source: "The polynomial presentation"
+      lean: DucciClaims.localPresentation
+      module: Solution
+      status: proved
+    - source: "The polynomial presentation"
+      lean: DucciClaims.localTruncated
+      module: Solution
+      status: proved
+    - source: "Full integral and reduced blocks"
+      lean: DucciClaims.localIntegralPresentation
+      module: Solution
+      status: proved
+    - source: "Full integral and reduced blocks"
+      lean: DucciClaims.localFullLevels
+      module: Solution
+      status: proved
+    - source: "Full integral and reduced blocks"
+      lean: DucciClaims.localReduction
+      module: Solution
+      status: proved
+    - source: "Full integral and reduced blocks"
+      lean: DucciClaims.localReductionModPrime
+      module: Solution
+      status: proved
+    - source: "Cramer pivot and the two invertible basis changes"
+      lean: DucciClaims.localMatrixUnit
+      module: Solution
+      status: proved
+    - source: "Cramer pivot and the two invertible basis changes"
+      lean: DucciClaims.localCramerElimination
+      module: Solution
+      status: proved
+    - source: "Cramer pivot and the two invertible basis changes"
+      lean: DucciClaims.localSimpleElimination
+      module: Solution
+      status: proved
+    - source: "Eliminating the time relation"
+      lean: DucciClaims.localLinearFactor
+      module: Solution
+      status: proved
+    - source: "Eliminating the time relation"
+      lean: DucciClaims.localBlockEvalUnit
+      module: Solution
+      status: proved
+    - source: "Eliminating the time relation"
+      lean: DucciClaims.localBlockEvalFactor
+      module: Solution
+      status: proved
+    - source: "Eliminating the time relation"
+      lean: DucciClaims.localModProjOnto
+      module: Solution
+      status: proved
+    - source: "Eliminating the time relation"
+      lean: DucciClaims.localModProjKer
+      module: Solution
+      status: proved
+    - source: "Eliminating the time relation"
+      lean: DucciClaims.localScalarQuotient
+      module: Solution
+      status: proved
+    - source: "Matrix and scalar cokernels"
+      lean: DucciClaims.localDiagonalCokernel
+      module: Solution
+      status: proved
+    - source: "Matrix and scalar cokernels"
+      lean: DucciClaims.localEliminateTime
+      module: Solution
+      status: proved
+    - source: "Matrix and scalar cokernels"
+      lean: DucciClaims.localMatrixUnitMap
+      module: Solution
+      status: proved
+    - source: "The normalized block away from the zero locus"
+      lean: DucciClaims.localOutside
+      module: Solution
+      status: proved
+    - source: "Unique characteristic-zero branch and complementary unit"
+      lean: DucciClaims.localBranch
+      module: Solution
+      status: proved
+    - source: "Full local matrix reduction and exact cokernel at every pair of orders"
+      lean: DucciClaims.localMatrixBlock
+      module: Solution
+      status: proved
+    - source: "Integral lifts of separated roots of unity"
+      lean: DucciClaims.localIntegralRoots
       module: Solution
       status: proved

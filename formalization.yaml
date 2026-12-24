@@ -4,7 +4,7 @@ project:
   description: >-
     Count labelled starts of the modular Ducci map by preperiod and
     least eventual period. Compute Smith profiles by reducing two cyclic
-    shifts to local symbols. This comparison covers the residue field degree criterion and the construction in Section 2.
+    shifts to local symbols. This comparison covers the full truncated Smith lists of the four sampling families in Section 9.
   authors: [Jin Xu]
   responsible_maintainers: [Jin Xu]
   license: MIT
@@ -24,7 +24,7 @@ sources:
 status:
   scope: >-
     Partial formalization. The explicit targets are in Challenge.lean.
-    This comparison covers the residue field degree criterion and the construction in Section 2.
+    This comparison covers the full truncated Smith lists of the four sampling families in Section 9.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -50,71 +50,175 @@ review:
 alignment:
   namespace: DucciClaims
   statements:
-    - source: "Every positive common multiple, and only these"
-      lean: DucciClaims.degreeSplitting
+    - source: "Exhaustive lifts, positivity of a single depth"
+      lean: DucciClaims.listsLabelPos
       module: Solution
       status: proved
-    - source: "Realization of any prescribed positive degree"
-      lean: DucciClaims.degreePrescribed
+    - source: "Exhaustive lifts, the threshold at a signed record"
+      lean: DucciClaims.listsLabelGe
       module: Solution
       status: proved
-    - source: "Cardinality of the residue field"
-      lean: DucciClaims.degreeResidueSize
+    - source: "Exhaustive lifts, multiplicity above a threshold"
+      lean: DucciClaims.listsCopies
       module: Solution
       status: proved
-    - source: "One order and the divisibility test"
-      lean: DucciClaims.degreeRootsIff
+    - source: "Exhaustive lifts, the one-orbit layout"
+      lean: DucciClaims.listsSolo
       module: Solution
       status: proved
-    - source: "Both orders and the divisibility test"
-      lean: DucciClaims.degreeTwoOrders
+    - source: "Exhaustive lifts, two groups in sorted order"
+      lean: DucciClaims.listsSortedTwo
       module: Solution
       status: proved
-    - source: "Order modulo each index"
-      lean: DucciClaims.degreeOrderCondition
+    - source: "Exhaustive lifts, the two-orbit layout"
+      lean: DucciClaims.listsPairLayout
       module: Solution
       status: proved
-    - source: "Both orders and the common multiple criterion"
-      lean: DucciClaims.degreeCriterion
+    - source: "Exhaustive lifts, the four-sign single-orbit layout"
+      lean: DucciClaims.listsSingleLayout
       module: Solution
       status: proved
-    - source: "No restriction at modulus one"
-      lean: DucciClaims.degreeOne
+    - source: "Exhaustive lifts, the odd-prime layout"
+      lean: DucciClaims.listsThirdLayout
       module: Solution
       status: proved
-    - source: "Simultaneous realization of tame orders"
-      lean: DucciClaims.degreeCommon
+    - source: "Exhaustive lifts, no thresholds above the recorded range"
+      lean: DucciClaims.listsAboveZero
       module: Solution
       status: proved
-    - source: "Counting distinct roots"
-      lean: DucciClaims.degreeRootBound
+    - source: "Exhaustive lifts, equivalence of one sorted tail and its visible thresholds"
+      lean: DucciClaims.listsTailsIff
       module: Solution
       status: proved
-    - source: "Divisors inherit a full set of distinct roots"
-      lean: DucciClaims.degreeDivisorRoots
+    - source: "Exhaustive lifts, equivalence of an entire capped list and its tail"
+      lean: DucciClaims.listsReadoutIff
       module: Solution
       status: proved
-    - source: "Splitting test for arbitrary finite fields"
-      lean: DucciClaims.degreeRootsInField
+    - source: "Exhaustive lifts, equivalence for all four ordered observations"
+      lean: DucciClaims.listsTupleIff
       module: Solution
       status: proved
-    - source: "Excluding all shorter periods at once"
-      lean: DucciClaims.degreeAvoidingPolynomial
+    - source: "Exhaustive lifts, additivity of the spatial action"
+      lean: DucciClaims.listsSpatialAdd
       module: Solution
       status: proved
-    - source: "A full Frobenius orbit"
-      lean: DucciClaims.degreeFullOrbit
+    - source: "Exhaustive lifts, coefficient reduction of the spatial action"
+      lean: DucciClaims.listsSpatialReduce
       module: Solution
       status: proved
-    - source: "Frobenius invariant coefficients"
-      lean: DucciClaims.degreeOrbitPolynomial
+    - source: "Exhaustive lifts, coefficient reduction after flattening the return matrix"
+      lean: DucciClaims.listsFlatReduce
       module: Solution
       status: proved
-    - source: "Irreducibility by the orbit length"
-      lean: DucciClaims.degreeOrbitIrreducible
+    - source: "Exhaustive lifts, compatible linear Smith coordinates from all kernel sizes"
+      lean: DucciClaims.listsSmithIff
       module: Solution
       status: proved
-    - source: "Descending the orbit polynomial to the prime field"
-      lean: DucciClaims.degreeIrreducible
+    - source: "Exhaustive lifts, invariance under changes above the last input digit"
+      lean: DucciClaims.listsObservedCongr
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, unique representatives by digit sections"
+      lean: DucciClaims.listsSections
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, equivalence of integral and finite digit attainment"
+      lean: DucciClaims.listsAttainable
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, uniqueness of the tuple, including units"
+      lean: DucciClaims.listsPresentsUnique
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, counting by the equality relation on fibres"
+      lean: DucciClaims.listsSameCard
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, number of integral tuples from the record chart and frequency law"
+      lean: DucciClaims.listsCountImage
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, canonical coefficient representatives"
+      lean: DucciClaims.listsRepresentatives
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, equality of finite and integral tuple images"
+      lean: DucciClaims.listsBounded
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, exhaustive binary signs"
+      lean: DucciClaims.listsAllBinary
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, exhaustive odd signs at three"
+      lean: DucciClaims.listsAllPlain
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, all four cardinalities for actual return matrices"
+      lean: DucciClaims.listsFullLists
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, reduction of canonical representatives"
+      lean: DucciClaims.listsStandard
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, input reduction discards higher digits"
+      lean: DucciClaims.listsTruncateAddition
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, bijective passage from any digit section to the residue arrays"
+      lean: DucciClaims.listsDigitBijection
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, actual record frequencies agree under every allowed digit section"
+      lean: DucciClaims.listsResidueFrequency
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, construction from residue data with all lifts and signed tests"
+      lean: DucciClaims.listsCertify
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, the binary scalar case with tame orders 3 and 3 at precision four"
+      lean: DucciClaims.listsFirstLists
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, the binary scalar case with tame orders 7 and 7 at precision three"
+      lean: DucciClaims.listsSecondLists
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, the ternary scalar case with tame orders 4 and 8 at precision three"
+      lean: DucciClaims.listsThirdLists
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, the binary two by two case with tame orders 3 and 3 at precision two"
+      lean: DucciClaims.listsFourthLists
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, the residue determinant is unchanged by a coefficient lift"
+      lean: DucciClaims.listsUnchanged
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, the number of coefficient arrays for every matrix dimension"
+      lean: DucciClaims.listsInputSize
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, entry count of a full list after truncation"
+      lean: DucciClaims.listsLength
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, combined entry count of the four lists from one lift"
+      lean: DucciClaims.listsTupleSize
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, one unique complete tuple per residue input and the integral image count"
+      lean: DucciClaims.listsRunOfCertificate
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, all four rows with the counts of lifts, outputs and entries per input"
+      lean: DucciClaims.listsTable
+      module: Solution
+      status: proved
+    - source: "Exhaustive lifts, the numbers of comparisons and truncated entries over the four rows"
+      lean: DucciClaims.listsComparisonSizes
       module: Solution
       status: proved

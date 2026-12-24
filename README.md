@@ -20,8 +20,8 @@ run is separate from permanent registration.
 
 ## Scope
 
-This comparison covers the residue field degree criterion and the construction in Section 2.
-See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/187255487fdabae74f7e844e9ecf35de686881ff)
+This comparison covers the full truncated Smith lists of the four sampling families in Section 9.
+See the [preceding comparison](https://github.com/XenoAmess/ducci-joint-distribution-palomar/tree/cb8e78c67a333450a0d991f1c11e7dad68053a9d)
 for earlier results. Further claims in the article lie outside this comparison.
 
 Jin Xu is the responsible maintainer. OpenAI Codex assisted with the
